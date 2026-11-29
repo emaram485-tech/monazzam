@@ -1476,6 +1476,14 @@ function readStoredJSON(key, fallback) {
       <p class="page-sub" id="dashGreeting">تنظيم وقتك هو أول خطوة للنجاح</p>
     </div>
 
+    <!-- REMINDER BANNER -->
+    <div class="card" id="reminderBanner" style="display:none;align-items:center;gap:.75rem;margin-bottom:1rem;padding:.8rem 1rem;background:linear-gradient(135deg,var(--green-light),var(--surface));border-color:var(--green)">
+      <div style="font-size:1.5rem">🔔</div>
+      <div style="flex:1;font-size:.85rem;font-weight:600;color:var(--ink2);line-height:1.6">فعّل التذكير اليومي والموقع يفكرك بوقت المذاكرة كل يوم</div>
+      <button onclick="goToReminder()" style="padding:.5rem 1rem;background:var(--green);color:white;border:none;border-radius:8px;font-family:Tajawal,sans-serif;font-weight:700;font-size:.82rem;cursor:pointer;white-space:nowrap">فعّل 🔔</button>
+      <button onclick="dismissReminderBanner()" title="إخفاء" style="background:none;border:none;color:var(--ink3);font-size:1rem;cursor:pointer;padding:.25rem">✕</button>
+    </div>
+
     <!-- STREAK BANNER -->
     <div class="card" id="streakBanner" style="margin-bottom:1rem;background:linear-gradient(135deg,var(--amber-light),var(--surface));border-color:var(--amber);display:flex;align-items:center;gap:1rem;padding:1rem 1.25rem">
       <div style="font-size:2rem" id="streakFireIcon">🔥</div>
@@ -2370,6 +2378,19 @@ function readStoredJSON(key, fallback) {
     <button id="installAppBtn" onclick="installApp()" style="display:none;width:100%;align-items:center;justify-content:center;gap:.5rem;padding:.85rem;background:var(--green);color:white;border:none;border-radius:12px;font-family:Tajawal,sans-serif;font-weight:700;font-size:.92rem;cursor:pointer;margin-bottom:.75rem">
       📲 ثبّت التطبيق على جهازك
     </button>
+
+    <!-- التذكير اليومي -->
+    <div class="card" style="margin-bottom:1rem">
+      <div class="section-head" style="margin-bottom:.5rem">
+        <h2 class="section-title">🔔 التذكير اليومي</h2>
+      </div>
+      <p style="font-size:.85rem;color:var(--ink3);margin:0 0 .75rem">يفكرك بوقت المذاكرة كل يوم، حتى لو قافل الموقع.</p>
+      <div style="display:flex;gap:.75rem;align-items:center;flex-wrap:wrap">
+        <input type="time" id="reminderTime" value="16:00" onchange="changeReminderTime()" style="padding:.65rem .9rem;border:1px solid var(--border);border-radius:10px;font-family:Tajawal,sans-serif;font-size:.9rem;background:var(--surface2);color:var(--ink);outline:none">
+        <button id="reminderBtn" onclick="toggleReminder()" style="flex:1;min-width:160px;padding:.7rem 1rem;background:var(--green);color:white;border:none;border-radius:10px;font-family:Tajawal,sans-serif;font-weight:700;cursor:pointer">🔔 فعّل التذكير</button>
+      </div>
+      <div id="reminderStatus" style="font-size:.78rem;color:var(--ink3);margin-top:.6rem;line-height:1.6"></div>
+    </div>
 
     <!-- صورة البروفايل والاسم -->
     <div class="card" style="text-align:center;padding:1.25rem 1rem;margin-bottom:.75rem">
@@ -6868,6 +6889,68 @@ function installApp() {
     if(btn) btn.style.display = 'none';
   });
 }
+
+// ─── DAILY REMINDER (WEB PUSH) ──────────────────────
+const REMINDER_API = 'https://monazzam-reminders.monazzam976.workers.dev';
+let reminderVapidKey = null;
+function b64ToUint8(b){const s=atob(b.replace(/-/g,'+').replace(/_/g,'/'));const a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return a;}
+function isIOSDevice(){return /iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);}
+function isStandalone(){return window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;}
+function fmtTimeAr(t){const p=t.split(':');const h=parseInt(p[0],10);const m=p[1];const hh=h%12===0?12:h%12;const period=h<12?'الصبح':(h<17?'الضهر':'بالليل');return hh+':'+m+' '+period;}
+function setReminderUI(on,msg){const btn=document.getElementById('reminderBtn');const st=document.getElementById('reminderStatus');if(!btn||!st)return;if(on){btn.textContent='🔕 وقف التذكير';btn.style.background='var(--red-light)';btn.style.color='var(--red)';}else{btn.textContent='🔔 فعّل التذكير';btn.style.background='var(--green)';btn.style.color='white';}st.textContent=msg||'';}
+async function getReminderSub(){if(!('serviceWorker' in navigator)||!('PushManager' in window))return null;try{const reg=await navigator.serviceWorker.ready;return await reg.pushManager.getSubscription();}catch(e){return null;}}
+async function initReminder(){
+  const st=document.getElementById('reminderStatus');if(!st)return;
+  const saved=localStorage.getItem('reminderTime');if(saved){const inp=document.getElementById('reminderTime');if(inp)inp.value=saved;}
+  updateReminderBanner();
+  if(!('serviceWorker' in navigator)||!('PushManager' in window)){setReminderUI(false,'متصفحك مش بيدعم الإشعارات. جرّب كروم على الموبايل.');const b=document.getElementById('reminderBtn');if(b)b.style.display='none';return;}
+  if(isIOSDevice()&&!isStandalone()){setReminderUI(false,'على الآيفون: ضيف الموقع للشاشة الرئيسية الأول (زرار المشاركة ← "إضافة إلى الشاشة الرئيسية") وبعدين افتحه من الأيقونة وفعّل التذكير.');return;}
+  if(Notification.permission==='denied'){setReminderUI(false,'الإشعارات مقفولة من إعدادات المتصفح. فعّلها للموقع ده من الإعدادات الأول.');return;}
+  const sub=await getReminderSub();
+  if(sub){const t=localStorage.getItem('reminderTime')||'16:00';setReminderUI(true,'بيفكرك كل يوم الساعة '+fmtTimeAr(t)+'.');}
+}
+async function toggleReminder(){
+  const sub=await getReminderSub();
+  if(sub){
+    try{await fetch(REMINDER_API+'/unsubscribe',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({endpoint:sub.endpoint})});}catch(e){}
+    await sub.unsubscribe();setReminderUI(false,'');updateReminderBanner();showToast('اتوقف التذكير اليومي');return;
+  }
+  if(isIOSDevice()&&!isStandalone()){showToast('على الآيفون: ضيف الموقع للشاشة الرئيسية الأول');return;}
+  const inp=document.getElementById('reminderTime');const time=(inp&&inp.value)||'16:00';
+  setReminderUI(false,'بيفعّل...');
+  try{
+    const perm=await Notification.requestPermission();
+    if(perm!=='granted'){setReminderUI(false,'الإذن اترفض. فعّل الإشعارات من إعدادات المتصفح الأول.');return;}
+    if(!reminderVapidKey){const r=await fetch(REMINDER_API+'/vapid.json');reminderVapidKey=(await r.json()).publicKey;}
+    const reg=await navigator.serviceWorker.ready;
+    const newSub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64ToUint8(reminderVapidKey)});
+    const j=newSub.toJSON();
+    const res=await fetch(REMINDER_API+'/subscribe',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({endpoint:newSub.endpoint,keys:{p256dh:j.keys.p256dh,auth:j.keys.auth},time})});
+    if(!res.ok)throw new Error('subscribe failed');
+    localStorage.setItem('reminderTime',time);
+    setReminderUI(true,'بيفكرك كل يوم الساعة '+fmtTimeAr(time)+'.');
+    updateReminderBanner();showToast('🔔 تمام! هيفكرك كل يوم الساعة '+fmtTimeAr(time));
+  }catch(e){console.log('reminder error',e);setReminderUI(false,'حصلت مشكلة في التفعيل. جرّب تاني.');showToast('تعذر تفعيل التذكير، جرّب تاني');}
+}
+async function changeReminderTime(){
+  const inp=document.getElementById('reminderTime');const time=(inp&&inp.value)||'16:00';
+  localStorage.setItem('reminderTime',time);
+  const sub=await getReminderSub();
+  if(sub){
+    try{const j=sub.toJSON();await fetch(REMINDER_API+'/subscribe',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({endpoint:sub.endpoint,keys:{p256dh:j.keys.p256dh,auth:j.keys.auth},time})});}catch(e){}
+    setReminderUI(true,'بيفكرك كل يوم الساعة '+fmtTimeAr(time)+'.');showToast('اتحدث ميعاد التذكير');
+  }
+}
+
+function updateReminderBanner(){
+  const b=document.getElementById('reminderBanner');if(!b)return;
+  if(localStorage.getItem('reminderBannerDismissed')==='1'){b.style.display='none';return;}
+  if(!('serviceWorker' in navigator)||!('PushManager' in window)){b.style.display='none';return;}
+  getReminderSub().then(sub=>{b.style.display=sub?'none':'flex';}).catch(()=>{});
+}
+function dismissReminderBanner(){localStorage.setItem('reminderBannerDismissed','1');const b=document.getElementById('reminderBanner');if(b)b.style.display='none';}
+function goToReminder(){goPage('profile');setTimeout(()=>{const c=document.getElementById('reminderBtn');if(c)c.scrollIntoView({behavior:'smooth',block:'center'});},150);}
+window.addEventListener('load',()=>{initReminder().catch(e=>console.log('reminder init',e));});
 </script>
 <script>
 /* Cloudflare integration. Set API_BASE after deployment. No secret belongs here. */
