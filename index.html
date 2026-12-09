@@ -7440,16 +7440,145 @@ function planAiEnabled() {
   return !!PLAN_AI_API && typeof fetch === 'function' && typeof AbortController === 'function';
 }
 
+
+/* ── حالة الجلسة: تم / فاتت ──
+   "تم" بتتقرا من المهمة نفسها (المهمة اللي خلصت = الجلسة تمت)، عشان مفيش نظام تتبع تاني.
+   "فاتت" بتتخزن على الجلسة في الخطة المحفوظة، ولو الجلسة ليها مهمة لسه مش خلصت ويومها عدّى تبقى فاتت لوحدها. */
+/* صياغة عربية سليمة لعدد الجلسات: جلسة واحدة / جلستين / 4 جلسات */
+function planArCount(n, verb) {
+  if(!n) return '';
+  const word = n === 1 ? 'جلسة واحدة' : n === 2 ? 'جلستين' : (n <= 10 ? n + ' جلسات' : n + ' جلسة');
+  return verb + ' ' + word;
+}
+
+function planSlotTask(day, slot) {
+  const list = Array.isArray(tasks) ? tasks : [];
+  if(slot && slot.taskId !== undefined && slot.taskId !== null) {
+    const byId = list.find(t => String(t.id) === String(slot.taskId));
+    if(byId) return byId;
+  }
+  if(!slot || !day || !day.date) return null;
+  const prefix = 'مذاكرة ' + slot.name;
+  return list.find(t => t.date === day.date && t.subject === slot.name && String(t.name || '').indexOf(prefix) === 0) || null;
+}
+
+function planSlotState(day, slot) {
+  if(!day || !slot) return 'pending';
+  const t = planSlotTask(day, slot);
+  if(t) return t.done ? 'done' : (slot.state === 'missed' ? 'missed' : (day.date < localDateKey() ? 'missed' : 'pending'));
+  if(slot.state === 'done' || slot.state === 'missed') return slot.state;
+  return day.date < localDateKey() ? 'missed' : 'pending';
+}
+
+/* اللي خلص واللي فات بالشكل اللي الوركر بيفهمه */
+function planProgressFromState(plan) {
+  if(!plan || !Array.isArray(plan.days)) return [];
+  const today = localDateKey();
+  const out = [];
+  plan.days.forEach(day => {
+    if(!day || !day.date || day.date > today) return;
+    const completed = [], missed = [];
+    (day.slots || []).forEach(slot => {
+      if(!slot || !slot.name) return;
+      const st = planSlotState(day, slot);
+      const minutes = Math.max(0, Math.round(Number(slot.minutes) || 0));
+      if(!minutes) return;
+      if(st === 'done') completed.push({ name: slot.name, minutes });
+      else if(st === 'missed') missed.push({ name: slot.name, minutes });
+    });
+    if(completed.length || missed.length) out.push({ date: day.date, completed, missed });
+  });
+  return out.slice(0, 7);
+}
+
+/* المادة اللي فاتت جلساتها تاخد وزن أكبر، فالخطة الأساسية كمان بتعوّضها */
+function planApplyHistoryBoost(subs) {
+  const progress = planProgressFromState(planReadJSON('weeklyPlan', null));
+  if(!progress.length) return;
+  const missed = {};
+  progress.forEach(day => {
+    (day.missed || []).forEach(x => { missed[x.name] = (missed[x.name] || 0) + Math.max(1, Math.round(x.minutes / 50)); });
+  });
+  subs.forEach(s => {
+    const m = missed[s.name] || 0;
+    if(m) s.weight = Math.min(9, s.weight * (1 + Math.min(0.8, m * 0.25)));
+  });
+}
+
+function planCreateTask(date, slot) {
+  const name = 'مذاكرة ' + slot.name + ' (' + slot.minutes + ' د)';
+  const t = {
+    id: Date.now() + Math.floor(Math.random() * 1000),
+    name,
+    subject: slot.name,
+    priority: 'high',
+    date,
+    status: 'todo',
+    done: false,
+    rewarded: false,
+    created: new Date().toISOString(),
+    createdAtMs: Date.now()
+  };
+  tasks.unshift(t);
+  saveTasks();
+  return t;
+}
+
+/* بنمشي على نفس دورة حالة المهمة في التطبيق (todo → progress → done) عشان النجوم تفضل متسقة */
+function planTaskComplete(id) {
+  for(let i = 0; i < 3; i++) {
+    const t = tasks.find(x => String(x.id) === String(id));
+    if(!t || t.done) break;
+    toggleTask(t.id);
+  }
+}
+
+function planRefreshTasks() {
+  renderTasks();
+  renderDashboard();
+  if(typeof updatePomoTaskSelect === 'function') updatePomoTaskSelect();
+}
+
+function planMarkSlot(date, idx, mark) {
+  const plan = planReadJSON('weeklyPlan', null);
+  if(!plan || !Array.isArray(plan.days)) return;
+  const day = plan.days.find(d => d && d.date === date);
+  if(!day || !Array.isArray(day.slots) || !day.slots[idx]) return;
+  const slot = day.slots[idx];
+  if(mark === 'done') {
+    let t = planSlotTask(day, slot);
+    if(!t) { t = planCreateTask(day.date, slot); planRefreshTasks(); }
+    if(t) {
+      planTaskComplete(t.id);
+      slot.taskId = t.id;
+      slot.state = 'done';
+    }
+  } else if(mark === 'missed') {
+    slot.state = 'missed';
+  } else {
+    const t = planSlotTask(day, slot);
+    if(t && t.done) toggleTask(t.id);
+    delete slot.state;
+  }
+  localStorage.setItem('weeklyPlan', JSON.stringify(plan));
+  renderPlanResult(plan, plan.subs || null, plan.unscheduled || 0);
+  showToast(mark === 'done' ? '✅ تمام، الجلسة اتحسبت' : mark === 'missed' ? '✗ اتسجلت إنها فاتت' : '↩️ رجعت الجلسة زي ما كانت');
+}
+
 function planAiPayload(subs, hours) {
-  return {
+  const payload = {
     days: planWeekDays(hours).map(d => ({ date: d.date, hours: d.hours })),
     subjects: subs.map(s => ({
       name: s.name,
       daysLeft: (s.daysLeft === null || s.daysLeft === undefined) ? null : s.daysLeft,
       pct: (s.pct === null || s.pct === undefined) ? null : s.pct,
       strength: s.strength || 'mid'
-    }))
+    })),
+    today: localDateKey()
   };
+  const progress = planProgressFromState(planReadJSON('weeklyPlan', null));
+  if(progress.length) payload.progress = progress;
+  return payload;
 }
 
 /* بتتحقق من شكل اللي رجع من الوركر قبل العرض. أي حاجة مش مظبوطة معناها رجوع للقواعد. */
@@ -7569,6 +7698,9 @@ async function generateWeeklyPlan() {
     return Object.assign({}, meta, { strength, urgency, weakness, weight: urgency * weakness });
   });
 
+  /* جلسات فاتت = وزن أكبر للمادة عشان تتعوّض */
+  planApplyHistoryBoost(subs);
+
   const label = btn ? btn.textContent : '';
   if(btn) { btn.disabled = true; btn.textContent = '⏳ بجهز خطتك...'; }
   let plan = null, aiTried = false;
@@ -7590,6 +7722,8 @@ async function generateWeeklyPlan() {
   }
   if(btn) { btn.disabled = false; btn.textContent = label; }
 
+  plan.subs = subs.map(s => ({ name: s.name, daysLeft: s.daysLeft }));
+  plan.unscheduled = unscheduled;
   localStorage.setItem('weeklyPlan', JSON.stringify(plan));
   renderPlanResult(plan, subs, unscheduled);
   showToast(plan.source === 'ai' ? '✨ خطتك جاهزة!'
@@ -7603,6 +7737,12 @@ function renderPlanResult(plan, subs, unscheduled) {
   if(!res) return;
   if(!plan || !plan.days) { res.innerHTML = ''; return; }
   const today = localDateKey();
+  const progress = planProgressFromState(plan);
+  let doneCount = 0, missedCount = 0;
+  progress.forEach(p => { doneCount += (p.completed || []).length; missedCount += (p.missed || []).length; });
+  const hasHistory = progress.length > 0;
+  const genBtn = document.getElementById('planGenBtn');
+  if(genBtn) genBtn.textContent = hasHistory ? '🔄 حدّث باقي الأسبوع' : '✨ اعملي الخطة';
   let chips = '';
   if(subs) {
     chips = subs.filter(s => s.daysLeft !== null && s.daysLeft <= 7)
@@ -7618,16 +7758,33 @@ function renderPlanResult(plan, subs, unscheduled) {
       ${plan.days.map(d => `
         <div style="padding:.65rem .75rem;background:${d.date === today ? 'var(--green-light)' : 'var(--surface2)'};border-radius:10px;margin-bottom:.5rem;border:${d.date === today ? '1.5px solid var(--green)' : '1px solid var(--border)'}">
           <div style="font-weight:800;font-size:.88rem;color:var(--ink);margin-bottom:.3rem">${d.date === today ? '📍 ' : ''}${escapeHTML(d.label)}</div>
-          ${d.slots.length ? d.slots.map(s => {
+          ${d.slots.length ? d.slots.map((s, i) => {
             const sessions = Math.round(s.minutes / 50);
-            return `<div style="font-size:.82rem;color:var(--ink2);padding:.15rem 0">📖 ${escapeHTML(s.name)} - ${s.minutes} د (${sessions > 1 ? sessions + ' جلسات' : 'جلسة'} 50 د)</div>`;
+            const st = planSlotState(d, s);
+            const markable = d.date <= today;
+            const chip = st === 'done'
+              ? '<span style="font-size:.68rem;font-weight:700;color:var(--green);background:var(--green-light);padding:.1rem .45rem;border-radius:6px">✓ خلصت</span>'
+              : st === 'missed'
+                ? '<span style="font-size:.68rem;font-weight:700;color:var(--red);background:var(--red-light);padding:.1rem .45rem;border-radius:6px">✗ فاتت</span>'
+                : '';
+            const controls = !markable ? '' : (st === 'pending'
+              ? `<button class="btn-sm" title="خلصت الجلسة" aria-label="خلصت الجلسة" style="font-size:.72rem;padding:.05rem .45rem;color:var(--green);border-color:var(--green)" onclick="planMarkSlot('${d.date}',${i},'done')">✓</button>`
+                + `<button class="btn-sm" title="الجلسة فاتت" aria-label="الجلسة فاتت" style="font-size:.72rem;padding:.05rem .45rem;color:var(--red);border-color:var(--red)" onclick="planMarkSlot('${d.date}',${i},'missed')">✗</button>`
+              : `<button class="btn-sm" title="تراجع" aria-label="تراجع" style="font-size:.72rem;padding:.05rem .4rem" onclick="planMarkSlot('${d.date}',${i},'undo')">↩️</button>`);
+            return `<div style="display:flex;align-items:center;gap:.4rem;font-size:.82rem;color:var(--ink2);padding:.15rem 0;${st === 'done' ? 'opacity:.8' : ''}">
+              <span style="flex:1;${st === 'done' ? 'text-decoration:line-through' : ''}">📖 ${escapeHTML(s.name)} - ${s.minutes} د (${sessions > 1 ? sessions + ' جلسات' : 'جلسة'} 50 د)</span>
+              ${chip}${controls}
+            </div>`;
           }).join('') : '<div style="font-size:.78rem;color:var(--ink3)">راحة أو مفيش ساعات متاحة 😌</div>'}
         </div>`).join('')}
       ${unscheduled > 0 ? `<div style="font-size:.75rem;color:var(--amber);margin:.5rem 0">⚠️ ${unscheduled} جلسة متلحقتش عشان ساعاتك قليلة أو الامتحانات قريبة، زوّد ساعاتك واعمل الخطة تاني.</div>` : ''}
+      ${hasHistory ? `<div style="font-size:.75rem;color:var(--ink3);margin-top:.7rem">📊 في الأيام اللي فاتت: ${planArCount(doneCount, 'خلصت')}${doneCount && missedCount ? ' و' : ''}${planArCount(missedCount, 'فاتت')}. التحديث بيراعي الاتنين.</div>` : ''}
       <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.85rem">
         <button class="btn-primary" onclick="planAddTodayTasks()" style="font-size:.85rem;padding:.6rem 1.1rem">📋 أضف جلسات النهارده لمهامي</button>
+        <button class="btn-sm" onclick="generateWeeklyPlan()" style="font-size:.85rem;padding:.6rem 1.1rem">${hasHistory ? '🔄 حدّث باقي الأسبوع' : '🔄 اعمل الخطة تاني'}</button>
         <button class="btn-sm" onclick="localStorage.removeItem('weeklyPlan');document.getElementById('planResult').innerHTML=''" style="color:var(--red);border-color:var(--red)">🗑️ مسح الخطة</button>
       </div>
+      ${hasHistory ? '<p style="font-size:.72rem;color:var(--ink3);margin-top:.5rem">التحديث بيعيد تخطيط الأيام الجاية بس، على أساس اللي خلص واللي فات، والوقت اللي فضل النهارده.</p>' : ''}
       <p style="font-size:.72rem;color:var(--ink3);margin-top:.6rem">${plan.source === 'ai' ? 'الخطة دي اتبنت على امتحاناتك وساعاتك الفاضية ومستواك في كل مادة. كل جلسة 50 دقيقة تركيز.' : 'كل جلسة 50 دقيقة تركيز. التوزيع بيراعي قرب الامتحان ومستواك في المادة ومتوسط درجاتك، والمادة ما تتكررش أكتر من جلستين في نفس اليوم إلا لو مفيش غيرها.'}</p>
     </div>`;
 }
@@ -7639,27 +7796,16 @@ function planAddTodayTasks() {
   const day = (plan.days || []).find(d => d.date === today);
   if(!day || !day.slots.length) { showToast('مفيش جلسات مخططة للنهارده'); return; }
   let added = 0;
-  day.slots.forEach((s, i) => {
-    const name = 'مذاكرة ' + s.name + ' (' + s.minutes + ' د)';
-    if(tasks.some(t => !t.done && t.name === name)) return;
-    tasks.unshift({
-      id: Date.now() + i,
-      name,
-      subject: s.name,
-      priority: 'high',
-      date: today,
-      status: 'todo',
-      done: false,
-      rewarded: false,
-      created: new Date().toISOString(),
-      createdAtMs: Date.now()
-    });
+  day.slots.forEach(s => {
+    const existing = planSlotTask(day, s);
+    if(existing) { s.taskId = existing.id; return; }
+    const t = planCreateTask(today, s);
+    s.taskId = t.id;
     added++;
   });
-  saveTasks();
-  renderTasks();
-  renderDashboard();
-  if(typeof updatePomoTaskSelect === 'function') updatePomoTaskSelect();
+  planRefreshTasks();
+  localStorage.setItem('weeklyPlan', JSON.stringify(plan));
+  renderPlanResult(plan, plan.subs || null, plan.unscheduled || 0);
   showToast(added ? '✅ اتضافت ' + added + ' مهمة للنهارده' : 'مهام النهارده موجودة بالفعل في قايمتك');
 }
 
