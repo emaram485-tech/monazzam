@@ -4,6 +4,38 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>مُنَظَّمْ</title>
+<!--
+  ══════════════════════════════════════════════════════════════════════════
+  مُنَظَّمْ — ملف واحد، من غير build step. ارفعه زي ما هو.
+  الأقسام بالترتيب، وكل قسم بيملك حاجة واحدة:
+
+    1  UTIL        الدوال المشتركة: نصوص، تواريخ، تخزين، أرقام — مرة واحدة بس
+    2  AUTH        Firebase: دخول / تسجيل / زائر
+    3  STATE       متغيرات التطبيق كلها في مكان واحد
+    4  DAILY STREAKS · DATE · NAVIGATION
+    5  TASKS       المهام
+    6  POMODORO    مؤقت التركيز
+    7  SCHEDULE    جدول الحصص
+    8  WEEKLY GOAL · EXAM TIMER · THEME · AVATAR
+    9  FOCUS SOUNDS · STARS · STAR STORE · QUESTS
+   10  PROFILE · FLASHCARDS · ANALYTICS · PROJECTS · WEEKLY REPORT
+   11  AMBIENT SOUNDS · BRAIN DUMP · CONFETTI
+   12  COMMUNITY · QUICK NOTES · GRADES · HEATMAP · STUDY ROOMS
+   13  PDF LIBRARY
+   14  THEMES · PWA · REMINDERS
+   15  AI CHAT
+   16  SMART WEEKLY PLAN   ← الخطة الأسبوعية
+   17  AI FLASHCARDS
+   18  WEEKLY SHARE CARD · PARENTS REPORT · FRIEND STREAK
+
+  قواعد الملف:
+  - أي دالة مشتركة تعيش في UTIL ومرة واحدة بس. مفيش نسختين.
+  - الخطة بتتقرأ وتتكتب من planLoad / planSave بس، وبتمر على planNormalize
+    اللي بيصلّح أي شكل قديم أو تالف.
+  - الامتحانات بتتضاف من addExamRecord بس، وكل الشاشات بتتحدث من refreshExams.
+  - طول الجلسة ثابت في PLAN_SESSION_MIN، وسقف اليوم في PLAN_MAX_DAY_HOURS.
+  ══════════════════════════════════════════════════════════════════════════
+-->
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#4a7c59">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1151,23 +1183,83 @@ html, body {
 html[data-theme=dark] .btn-primary, html[data-theme=dark] button[style*='background:var(--green)'], html[data-theme=dark] button[style*='background: var(--green)'] { color:#132a1b !important; }
 html[data-theme=dark] .bn-item { color:var(--ink2); }
 html[data-theme=dark] .bn-item.active { color:var(--green); }
+
+/* ── AI chat (كان في بلوك <style> لوحده في نص الصفحة) ── */
+.ai-shell{max-width:940px;margin:0 auto}.ai-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:20px}.ai-heading h2{margin:0;font-size:1.65rem}.ai-kicker{color:var(--green);font-size:.82rem;font-weight:800;letter-spacing:1px}.ai-heading p{color:var(--ink2);margin:8px 0 0}.ai-orb{background:var(--green-light);border:1px solid var(--border);border-radius:20px;width:56px;height:56px;display:grid;place-items:center;font-size:26px;flex:none}.ai-disclaimer{font-size:.8rem;line-height:1.85;color:var(--ink2);background:var(--surface2);padding:12px 16px;border-radius:14px;margin:14px 0}.ai-prompts{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}.ai-prompts button{font-family:inherit;border:1px solid var(--border);background:var(--surface);color:var(--ink2);padding:9px 13px;border-radius:30px;cursor:pointer}.ai-chat{background:var(--surface);border:1px solid var(--border);border-radius:22px;overflow:hidden;box-shadow:0 8px 32px #00000005}.ai-messages{height:390px;overflow-y:auto;padding:22px;display:flex;flex-direction:column;gap:16px;scroll-behavior:smooth}.ai-bubble{max-width:88%;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.9;padding:13px 17px;font-size:.94rem;border-radius:18px;background:var(--surface2);color:var(--ink);align-self:flex-start;border-bottom-right-radius:5px}.ai-bubble.user{align-self:flex-end;background:var(--green);color:white;border-radius:18px;border-bottom-left-radius:5px}.ai-compose{border-top:1px solid var(--border);padding:14px;display:flex;gap:10px;align-items:flex-end}.ai-compose textarea{resize:vertical;min-height:58px;max-height:180px;flex:1;min-width:0;border:1px solid var(--border);border-radius:13px;background:var(--surface2);color:var(--ink);font:inherit;padding:12px;line-height:1.6}.ai-compose button{height:48px;white-space:nowrap}.ai-foot{display:flex;justify-content:space-between;gap:10px;align-items:center;margin:12px 0;color:var(--ink3);font-size:.78rem}.ai-foot button{font:inherit}.ai-privacy{font-size:.77rem;line-height:1.8;color:var(--ink3)}
+@media(max-width:600px){.ai-messages{height:360px;padding:14px}.ai-bubble{max-width:94%}.ai-heading h2{font-size:1.35rem}.ai-compose{padding:10px;gap:7px}.ai-compose button{padding:0 12px}.ai-prompts{gap:6px}.ai-prompts button{font-size:.75rem}.ai-orb{width:48px;height:48px}.ai-foot{align-items:flex-start}}
 </style>
 <!-- Firebase -->
 <script>
+/* ═══════════════════════════════════════════════════════════════════════
+   BAND 1 — UTIL
+   كل دالة مشتركة تعيش هنا ومرة واحدة بس. مفيش نسخة تانية في الملف.
+   ═══════════════════════════════════════════════════════════════════════ */
+
+/* ── نصوص ── */
 function escapeHTML(value) {
   return String(value == null ? '' : value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
 function jsArg(value) { return escapeHTML(JSON.stringify(String(value))); }
 
+/* ── تواريخ: مفتاح اليوم، تحليل، فرق الأيام ── */
 function localDateKey(date = new Date()) {
   return date.getFullYear() + '-' + String(date.getMonth()+1).padStart(2,'0') + '-' + String(date.getDate()).padStart(2,'0');
 }
-function readStoredJSON(key, fallback) {
+/* 'YYYY-MM-DD' → منتصف ليل اليوم ده بالتوقيت المحلي، أو null لو الشكل غلط.
+   بنحلله يدوي بدل new Date(str) عشان ده بيفسّره UTC وبيزحف يوم في توقيت مصر. */
+function parseDateKey(str) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(str == null ? '' : str));
+  if(!m) return null;
+  const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+  d.setHours(0,0,0,0);
+  return isNaN(d.getTime()) ? null : d;
+}
+/* الأيام الباقية لتاريخ، أو null لو التاريخ مش مفهوم. ده المصدر الوحيد للحساب. */
+function daysUntil(dateStr) {
+  const target = parseDateKey(dateStr);
+  if(!target) return null;
+  const today = new Date(); today.setHours(0,0,0,0);
+  return Math.round((target - today) / 86400000);
+}
+/* ── تخزين: قراءة خام، قراءة بشكل متحقق منه، وكتابة آمنة ── */
+function readJSON(key, fallback) {
   try {
     const value = JSON.parse(localStorage.getItem(key) || 'null');
-    if(Array.isArray(fallback)) return Array.isArray(value) ? value.filter(x => x && typeof x === 'object') : fallback;
-    return value && typeof value === 'object' && !Array.isArray(value) ? value : fallback;
-  } catch(e) { console.warn('تعذر قراءة بيانات محفوظة:', key); return fallback; }
+    return value === null ? fallback : value;
+  } catch(e) { return fallback; }
+}
+function readStoredJSON(key, fallback) {
+  const value = readJSON(key, null);
+  if(Array.isArray(fallback)) return Array.isArray(value) ? value.filter(x => x && typeof x === 'object') : fallback;
+  return value && typeof value === 'object' && !Array.isArray(value) ? value : fallback;
+}
+function writeStoredJSON(key, value) {
+  try { localStorage.setItem(key, JSON.stringify(value)); return true; }
+  catch(e) { console.warn('تعذر حفظ بيانات:', key); return false; }
+}
+
+/* ── أرقام وعناصر ── */
+function clampNumber(value, min, max, fallback) {
+  const n = Number(value);
+  if(!isFinite(n)) return fallback;
+  return Math.min(max, Math.max(min, n));
+}
+function uid() { return Date.now() + Math.floor(Math.random() * 1000); }
+
+/* أي مهمة قديمة من غير تاريخ بتاخد تاريخ إنشائها بدل ما تفضل فاضية */
+function tasksNormalize(list) {
+  return (Array.isArray(list) ? list : []).filter(t => t && typeof t === 'object').map(t => {
+    const out = Object.assign({}, t);
+    if(!out.date || parseDateKey(out.date) === null) {
+      let ms = Number(out.createdAtMs);
+      if(!isFinite(ms)) ms = Date.parse(out.created);
+      if(!isFinite(ms)) ms = Date.now();
+      out.date = localDateKey(new Date(ms));
+    }
+    if(out.done === undefined) out.done = out.status === 'done';
+    if(!out.status) out.status = out.done ? 'done' : 'todo';
+    return out;
+  });
 }
 </script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
@@ -1634,10 +1726,6 @@ function readStoredJSON(key, fallback) {
   </div>
 
   <!-- ══ PDF LIBRARY (STUDENT BOOKS & HANDOUTS) ══ -->
-<style>
-.ai-shell{max-width:940px;margin:0 auto}.ai-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:20px}.ai-heading h2{margin:0;font-size:1.65rem}.ai-kicker{color:var(--green);font-size:.82rem;font-weight:800;letter-spacing:1px}.ai-heading p{color:var(--ink2);margin:8px 0 0}.ai-orb{background:var(--green-light);border:1px solid var(--border);border-radius:20px;width:56px;height:56px;display:grid;place-items:center;font-size:26px;flex:none}.ai-disclaimer{font-size:.8rem;line-height:1.85;color:var(--ink2);background:var(--surface2);padding:12px 16px;border-radius:14px;margin:14px 0}.ai-prompts{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}.ai-prompts button{font-family:inherit;border:1px solid var(--border);background:var(--surface);color:var(--ink2);padding:9px 13px;border-radius:30px;cursor:pointer}.ai-chat{background:var(--surface);border:1px solid var(--border);border-radius:22px;overflow:hidden;box-shadow:0 8px 32px #00000005}.ai-messages{height:390px;overflow-y:auto;padding:22px;display:flex;flex-direction:column;gap:16px;scroll-behavior:smooth}.ai-bubble{max-width:88%;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.9;padding:13px 17px;font-size:.94rem;border-radius:18px;background:var(--surface2);color:var(--ink);align-self:flex-start;border-bottom-right-radius:5px}.ai-bubble.user{align-self:flex-end;background:var(--green);color:white;border-radius:18px;border-bottom-left-radius:5px}.ai-compose{border-top:1px solid var(--border);padding:14px;display:flex;gap:10px;align-items:flex-end}.ai-compose textarea{resize:vertical;min-height:58px;max-height:180px;flex:1;min-width:0;border:1px solid var(--border);border-radius:13px;background:var(--surface2);color:var(--ink);font:inherit;padding:12px;line-height:1.6}.ai-compose button{height:48px;white-space:nowrap}.ai-foot{display:flex;justify-content:space-between;gap:10px;align-items:center;margin:12px 0;color:var(--ink3);font-size:.78rem}.ai-foot button{font:inherit}.ai-privacy{font-size:.77rem;line-height:1.8;color:var(--ink3)}
-@media(max-width:600px){.ai-messages{height:360px;padding:14px}.ai-bubble{max-width:94%}.ai-heading h2{font-size:1.35rem}.ai-compose{padding:10px;gap:7px}.ai-compose button{padding:0 12px}.ai-prompts{gap:6px}.ai-prompts button{font-size:.75rem}.ai-orb{width:48px;height:48px}.ai-foot{align-items:flex-start}}
-</style>
 <section class="page" id="page-ai"><div class="ai-shell">
 <div class="ai-heading"><div><div class="ai-kicker">مساحة للفهم والإنجاز</div><h2>مساعد مُنَظَّمْ</h2><p>سؤال صغير. خطوة أوضح. مذاكرة أهدى.</p></div><div class="ai-orb" aria-hidden="true">✦</div></div>
 <div class="ai-prompts"><button type="button" data-ai-prompt="اشرحلي درس صعب بطريقة بسيطة، وابدأ بسؤالي عن الموضوع">افهم درس</button><button type="button" data-ai-prompt="ساعدني أعمل خطة مذاكرة واقعية، اسألني عن المواد والوقت المتاح">رتّب يومي</button><button type="button" data-ai-prompt="اعمللي أسئلة مراجعة، اسألني الأول عن المادة والدرس">اختبر فهمي</button><button type="button" data-ai-prompt="ساعدني أحسن كتابة فقرة، هبعتلك النص">حسّن كتابتي</button></div>
@@ -2611,8 +2699,10 @@ function readStoredJSON(key, fallback) {
 <!-- Toast -->
 <div class="toast" id="toast"></div>
 <script>
-// ─── STATE ───────────────────────────────────────────
-let tasks = readStoredJSON('tasks', []);
+/* ══════════════════════════════════════════════════════════════════════
+   STATE
+   ══════════════════════════════════════════════════════════════════════ */
+let tasks = tasksNormalize(readStoredJSON('tasks', []));
 let pomodoroSessions = parseInt(localStorage.getItem('pomoSessions') || '0');
 let currentFilter = 'all';
 let userStars = parseInt(localStorage.getItem('userStars') || '0');
@@ -2643,8 +2733,12 @@ const subjectColors = {
   'دين':'color-religion','راحة':'color-free','استراحة':'color-free','مراجعة':'color-free'
 };
 
-// ─── INIT ───────────────────────────────────────────
-// ─── DAILY STREAKS ────────────────────────────────────
+/* ══════════════════════════════════════════════════════════════════════
+   INIT
+   ══════════════════════════════════════════════════════════════════════ */
+/* ══════════════════════════════════════════════════════════════════════
+   DAILY STREAKS
+   ══════════════════════════════════════════════════════════════════════ */
 function todayStr() {
   return localDateKey();
 }
@@ -2741,7 +2835,9 @@ function init() {
   document.getElementById('taskDate').value = today;
 }
 
-// ─── DATE ────────────────────────────────────────────
+/* ══════════════════════════════════════════════════════════════════════
+   DATE
+   ══════════════════════════════════════════════════════════════════════ */
 function updateDate() {
   const now = new Date();
   const days = ['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
@@ -2756,7 +2852,9 @@ function updateDate() {
   document.getElementById('dashTitle').textContent = userName ? 'أهلاً 👋 يا ' + userName : 'أهلاً 👋 يلا نذاكر';
 }
 
-// ─── NAVIGATION ─────────────────────────────────────
+/* ══════════════════════════════════════════════════════════════════════
+   NAVIGATION
+   ══════════════════════════════════════════════════════════════════════ */
 
 const LESSONS_CHANNEL_ID='UCoORzBF8_FMab2W2Gk0h0xg';
 const LESSONS_TEACHERS=[
@@ -2773,7 +2871,7 @@ const LESSONS_API='https://monazzam-yt.monazzam976.workers.dev';
 const LESSONS_STAGES=[['','الكل'],['إعدادي','🟢 إعدادي'],['ثانوي عام','🔵 ثانوي']];
 const LESSONS_SUBJECTS=['عربي','إنجليزي','رياضيات','علوم','دراسات اجتماعية','تاريخ','جغرافيا','فيزياء','كيمياء','أحياء','جيولوجيا','فلسفة ومنطق','فرنسي','ألماني','حاسب آلي'];
 let lessonsSubject='الكل',lessonsStage='',lessonsTeacherId=null,lessonsNext=null,lessonsBusy=false,lessonsPlaying='';
-function lessonsEsc(x){return String(x==null?'':x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function lessonsEsc(x){return escapeHTML(x);}
 function lessonsChip(on){return 'cursor:pointer;'+(on?'background:var(--green);color:#fff;':'');}
 function lessonsDrawChips(){
  document.getElementById('lessonsStages').innerHTML=LESSONS_STAGES.map(x=>'<button type="button" class="btn-sm" data-stage="'+lessonsEsc(x[0])+'" style="'+lessonsChip(x[0]===lessonsStage)+'">'+lessonsEsc(x[1])+'</button>').join('');
@@ -2837,16 +2935,20 @@ async function lessonsSelect(id,name){
  }
 }
 async function lessonsLoadMore(){
- if(lessonsBusy||!lessonsNext)return;lessonsBusy=true;
- const id=lessonsTeacherId,btn=document.getElementById('lessonsMore');btn.textContent='⏳...';
+ if(lessonsBusy||!lessonsNext)return;
+ lessonsBusy=true;
+ const id=lessonsTeacherId,btn=document.getElementById('lessonsMore');
+ btn.textContent='⏳...';
  try{
   const j=await lessonsApi('/videos?t='+encodeURIComponent(lessonsNext));
-  if(lessonsTeacherId!==id)return;
-  const seen=new Set([...document.querySelectorAll('#lessonsVideos [data-vid]')].map(e=>e.dataset.vid));
-  lessonsDrawVideos(j.videos.filter(v=>!seen.has(v.id)),true);
-  lessonsNext=j.next;btn.style.display=j.next?'inline-block':'none';
+  /* لو الطالب غيّر المدرس وهو مستني، النتيجة دي مالهاش لازمة — بس الحالة لازم ترجع */
+  if(lessonsTeacherId===id){
+   const seen=new Set([...document.querySelectorAll('#lessonsVideos [data-vid]')].map(e=>e.dataset.vid));
+   lessonsDrawVideos(j.videos.filter(v=>!seen.has(v.id)),true);
+   lessonsNext=j.next;btn.style.display=j.next?'inline-block':'none';
+  }
  }catch(e){}
- btn.textContent='⬇️ فيديوهات أكتر';lessonsBusy=false;
+ finally{ btn.textContent='⬇️ فيديوهات أكتر'; lessonsBusy=false; }
 }
 function renderLessons(){
  const box=document.getElementById('lessonsPlayerBox');
@@ -2889,8 +2991,13 @@ function goPage(name, btn) {
   window.scrollTo(0, 0);
 }
 
-// ─── TASKS ──────────────────────────────────────────
+/* ══════════════════════════════════════════════════════════════════════
+   TASKS
+   ══════════════════════════════════════════════════════════════════════ */
 const MIN_TASK_STUDY_MS = 10 * 60 * 1000; // 10 minutes minimum before a task can grant stars (unless a Pomodoro session ran)
+/* لو التطبيق كان مقفول أكتر من كده بعد نهاية الجلسة، منعدّش الساعات اللي فاتت:
+   بنحسب الجلسة اللي خلصت بس، وبعدها بنوقف المؤقت. */
+const POMO_MAX_CATCHUP_MS = 60 * 1000;
 const MAX_DAILY_TASK_STARS = 40; // Max 8 rewarded tasks per day (40 stars)
 
 function getDailyTaskStarsKey() {
@@ -2905,12 +3012,17 @@ function addTask() {
   const isDuplicate = tasks.some(t => !t.done && t.name.trim().toLowerCase() === name.toLowerCase());
   if(isDuplicate) { showToast('⚠️ هذه المهمة موجودة بالفعل في قائمتك!'); return; }
 
+  /* المهمة لازم يكون ليها تاريخ: لو الخانة فاضية بناخد النهارده */
+  const dateEl = document.getElementById('taskDate');
+  const dateVal = (dateEl && parseDateKey(dateEl.value) !== null) ? dateEl.value : localDateKey();
+  if(dateEl && !dateEl.value) dateEl.value = dateVal;
+
   const task = {
-    id: Date.now(),
+    id: uid(),
     name,
     subject: document.getElementById('taskSubject').value,
     priority: document.getElementById('taskPriority').value,
-    date: document.getElementById('taskDate').value,
+    date: dateVal,
     status: 'todo',
     done: false,
     rewarded: false,
@@ -3118,11 +3230,13 @@ function renderDashboard() {
 }
 
 function saveTasks() {
-  localStorage.setItem('tasks', JSON.stringify(tasks));
+  writeStoredJSON('tasks', tasks);
   saveUserData();
 }
 
-// ─── POMODORO ────────────────────────────────────────
+/* ══════════════════════════════════════════════════════════════════════
+   POMODORO
+   ══════════════════════════════════════════════════════════════════════ */
 function setPomoMode(mode, btn) {
   if(pomoRunning) { stopPomo(); }
   pomoMode = mode;
@@ -3258,6 +3372,21 @@ function markSelectedTaskStudied() {
 }
 
 // Processes timer transitions accurately using wall-clock timestamps even if phone screen was locked
+/* بتتنده لما جلسة تركيز تخلص فعلاً — مكان واحد بس لاحتساب الجلسة والنجوم */
+function creditWorkSession() {
+  sessionsToday++;
+  pomodoroSessions++;
+  localStorage.setItem('pomoSessions', pomodoroSessions);
+  updateSessionDots();
+  const statEl = document.getElementById('statPomo');
+  if(statEl) statEl.textContent = pomodoroSessions;
+  addStars(10);
+  incrementPomoToday();
+  trackFocusMinutes(pomoSettings.work);
+  markSelectedTaskStudied();
+  saveUserData();
+}
+
 function tickPomoClock() {
   if(!pomoRunning) return;
   let storedEnd = parseInt(localStorage.getItem('pomoEndTime'));
@@ -3270,22 +3399,27 @@ function tickPomoClock() {
     return;
   }
 
-  // Phase finished (or multiple phases finished while screen was locked)
+  // Phase finished.
+  // If the app was closed or the phone was locked for a long time, we do NOT
+  // fast-forward hours of sessions and stars. Credit the one phase that really
+  // ended, then stop and say so.
+  if(now - storedEnd > POMO_MAX_CATCHUP_MS) {
+    if(pomoMode === 'work') creditWorkSession();
+    stopPomo();
+    pomoMode = 'work';
+    syncActivePomoTabUI();
+    pomoTotal = getModeDurationSec('work');
+    pomoRemaining = pomoTotal;
+    updatePomoUI();
+    showToast('⏸️ وقفت المؤقت لأن التطبيق كان مقفول. لو لسه بتذاكر ابدأ جلسة جديدة.');
+    return;
+  }
+
   let safetyCounter = 0;
   while(now >= storedEnd && safetyCounter < 12) {
     safetyCounter++;
     if(pomoMode === 'work') {
-      sessionsToday++;
-      pomodoroSessions++;
-      localStorage.setItem('pomoSessions', pomodoroSessions);
-      updateSessionDots();
-      const statEl = document.getElementById('statPomo');
-      if(statEl) statEl.textContent = pomodoroSessions;
-      addStars(10);
-      incrementPomoToday();
-      trackFocusMinutes(pomoSettings.work);
-      markSelectedTaskStudied();
-      saveUserData();
+      creditWorkSession();
 
       pomoMode = (sessionsToday % pomoSettings.longBreakAfter === 0) ? 'long' : 'short';
       localStorage.setItem('pomoMode', pomoMode);
@@ -3439,7 +3573,9 @@ function updatePomoTaskSelect() {
     pending.map(t => `<option value="${Number(t.id)}">${escapeHTML(t.name)} (${escapeHTML(t.subject)})</option>`).join('');
 }
 
-// ─── SCHEDULE ────────────────────────────────────────
+/* ══════════════════════════════════════════════════════════════════════
+   SCHEDULE
+   ══════════════════════════════════════════════════════════════════════ */
 function saveSchedule() {
   localStorage.setItem('scheduleData', JSON.stringify(scheduleData));
   saveUserData();
@@ -3503,7 +3639,9 @@ function getSchedColor(val) {
   return subjectColors[val.trim()] || '';
 }
 
-// ─── TOAST ───────────────────────────────────────────
+/* ══════════════════════════════════════════════════════════════════════
+   TOAST
+   ══════════════════════════════════════════════════════════════════════ */
 let toastTimeout = null;
 function showToast(msg) {
   const t = document.getElementById('toast');
@@ -3517,7 +3655,9 @@ function showToast(msg) {
 }
 
 
-// ─── AUTH ────────────────────────────────────────────
+/* ══════════════════════════════════════════════════════════════════════
+   AUTH
+   ══════════════════════════════════════════════════════════════════════ */
 // NOTE: window.currentUser is set by the Firebase onAuthStateChanged handler in <head>.
 // We intentionally do NOT redeclare a separate local `currentUser` here to avoid
 // a second, out-of-sync variable shadowing window.currentUser.
@@ -3622,7 +3762,9 @@ async function saveUserData() {
   } catch(e) { console.log('save error', e); }
 }
 
-// ─── WEEKLY GOAL ─────────────────────────────────────
+/* ══════════════════════════════════════════════════════════════════════
+   WEEKLY GOAL
+   ══════════════════════════════════════════════════════════════════════ */
 function saveWeeklyGoal() {
   const val = document.getElementById('weeklyGoalInput').value.trim();
   if(!val) return;
@@ -3643,28 +3785,50 @@ function showWeeklyGoal() {
   }
 }
 
-// ─── EXAM TIMER ──────────────────────────────────────
+/* ══════════════════════════════════════════════════════════════════════
+   EXAM TIMER
+   ══════════════════════════════════════════════════════════════════════ */
+/* ═══════════════════════════════════════════════════════════════════════
+   BAND: EXAMS
+   المكان الوحيد اللي بيضيف/يمسح امتحان وبيحدّث كل الشاشات اللي بتعرضه.
+   ═══════════════════════════════════════════════════════════════════════ */
 let exams = readStoredJSON('exams', []);
 
-function addExam() {
-  const name = document.getElementById('examName').value.trim();
-  const date = document.getElementById('examDate').value;
-  if(!name || !date) { showToast('اكتب اسم المادة والتاريخ'); return; }
-  exams.push({ id: Date.now(), name, date });
-  localStorage.setItem('exams', JSON.stringify(exams));
-  document.getElementById('examName').value = '';
-  document.getElementById('examDate').value = '';
+function saveExams() { writeStoredJSON('exams', exams); }
+
+/* كل عرض للامتحانات بيتم من هنا: قايمة البروفايل، كارت الداشبورد، صفحة الخطة */
+function refreshExams() {
   renderExams();
   renderDashExam();
+  renderPlanPage();
   saveUserData();
 }
 
+function addExamRecord(name, date) {
+  const clean = String(name == null ? '' : name).trim();
+  if(!clean) return false;
+  if(parseDateKey(date) === null) return false;
+  exams.push({ id: Date.now(), name: clean, date });
+  saveExams();
+  refreshExams();
+  return true;
+}
+
+function addExam() {
+  const nameEl = document.getElementById('examName');
+  const dateEl = document.getElementById('examDate');
+  if(!addExamRecord(nameEl ? nameEl.value : '', dateEl ? dateEl.value : '')) {
+    showToast('اكتب اسم المادة والتاريخ');
+    return;
+  }
+  if(nameEl) nameEl.value = '';
+  if(dateEl) dateEl.value = '';
+}
+
 function deleteExam(id) {
-  exams = exams.filter(e => e.id !== id);
-  localStorage.setItem('exams', JSON.stringify(exams));
-  renderExams();
-  renderDashExam();
-  saveUserData();
+  exams = exams.filter(e => String(e.id) !== String(id));
+  saveExams();
+  refreshExams();
 }
 
 function renderExams() {
@@ -3674,13 +3838,11 @@ function renderExams() {
     el.innerHTML = '<div style="text-align:center;padding:1rem;color:var(--ink3);font-size:.88rem">مفيش امتحانات مضافة</div>';
     return;
   }
-  const today = new Date(); today.setHours(0,0,0,0);
-  exams.sort((a,b) => new Date(a.date) - new Date(b.date));
-  el.innerHTML = exams.map(e => {
-    const d = new Date(e.date); d.setHours(0,0,0,0);
-    const diff = Math.ceil((d - today) / (1000*60*60*24));
-    const color = diff <= 3 ? 'var(--red)' : diff <= 7 ? 'var(--amber)' : 'var(--green)';
-    const label = diff < 0 ? 'انتهى' : diff === 0 ? 'اليوم! 🔥' : `باقي ${diff} يوم`;
+  const sorted = [...exams].sort((a,b) => (parseDateKey(a.date) || 0) - (parseDateKey(b.date) || 0));
+  el.innerHTML = sorted.map(e => {
+    const diff = daysUntil(e.date);
+    const color = diff === null || diff < 0 ? 'var(--ink3)' : diff <= 3 ? 'var(--red)' : diff <= 7 ? 'var(--amber)' : 'var(--green)';
+    const label = diff === null ? '—' : diff < 0 ? 'انتهى' : diff === 0 ? 'اليوم! 🔥' : `باقي ${diff} يوم`;
     return `<div style="display:flex;align-items:center;justify-content:space-between;padding:.65rem .75rem;background:var(--surface2);border-radius:10px;margin-bottom:.5rem">
       <div>
         <div style="font-weight:700;font-size:.9rem;color:var(--ink)">${escapeHTML(e.name)}</div>
@@ -3694,7 +3856,9 @@ function renderExams() {
   }).join('');
 }
 
-// ─── THEME COLOR ─────────────────────────────────────
+/* ══════════════════════════════════════════════════════════════════════
+   THEME COLOR
+   ══════════════════════════════════════════════════════════════════════ */
 function setThemeColor(primary, light) {
   document.documentElement.style.setProperty('--green', primary);
   document.documentElement.style.setProperty('--green-light', light);
@@ -3745,7 +3909,9 @@ function initThemeColor() {
   }
 }
 
-// ─── AVATAR ──────────────────────────────────────────
+/* ══════════════════════════════════════════════════════════════════════
+   AVATAR
+   ══════════════════════════════════════════════════════════════════════ */
 function uploadAvatar(input) {
   const file = input.files[0];
   if(!file) return;
@@ -3773,7 +3939,9 @@ function initAvatar() {
   if(data) showAvatarImg(data);
 }
 
-// ─── WEEKLY COMPARISON ───────────────────────────────
+/* ══════════════════════════════════════════════════════════════════════
+   WEEKLY COMPARISON
+   ══════════════════════════════════════════════════════════════════════ */
 function renderWeeklyComparison() {
   const el = document.getElementById('weeklyComparison');
   if(!el) return;
@@ -3825,7 +3993,9 @@ function renderWeeklyComparison() {
     </div>`;
 }
 
-// ─── FOCUS SOUNDS ────────────────────────────────────
+/* ══════════════════════════════════════════════════════════════════════
+   FOCUS SOUNDS
+   ══════════════════════════════════════════════════════════════════════ */
 let audioCtx = null;
 let currentSound = null;
 let soundVolume = 0.5;
@@ -3967,7 +4137,9 @@ function resumeSound() {
 }
 
 
-// ─── STARS ───────────────────────────────────────────
+/* ══════════════════════════════════════════════════════════════════════
+   STARS
+   ══════════════════════════════════════════════════════════════════════ */
 function addStars(n) {
   userStars += n;
   localStorage.setItem('userStars', userStars);
@@ -4016,8 +4188,12 @@ function renderFocusTimeStats() {
   if(weekEl) weekEl.textContent = weekMin + ' د';
 }
 
-// ─── DAILY QUESTS ────────────────────────────────────
-// ─── STAR STORE ──────────────────────────────────────
+/* ══════════════════════════════════════════════════════════════════════
+   DAILY QUESTS
+   ══════════════════════════════════════════════════════════════════════ */
+/* ══════════════════════════════════════════════════════════════════════
+   STAR STORE
+   ══════════════════════════════════════════════════════════════════════ */
 let rewards = readStoredJSON('rewards', []);
 
 function addReward() {
@@ -4113,7 +4289,9 @@ function renderQuests() {
   if(starsEl) starsEl.textContent = '⭐ ' + earned + '/' + total;
 }
 
-// ─── DASHBOARD EXAM ──────────────────────────────────
+/* ══════════════════════════════════════════════════════════════════════
+   DASHBOARD EXAM
+   ══════════════════════════════════════════════════════════════════════ */
 function renderDashExam() {
   const el = document.getElementById('dashExamDisplay');
   const card = document.getElementById('dashExamCard');
@@ -4124,10 +4302,9 @@ function renderDashExam() {
     return;
   }
 
-  const today = new Date(); today.setHours(0,0,0,0);
   const upcoming = exams
-    .map(e => ({ ...e, diff: Math.ceil((new Date(e.date).setHours(0,0,0,0) - today) / (1000*60*60*24)) }))
-    .filter(e => e.diff >= 0)
+    .map(e => ({ ...e, diff: daysUntil(e.date) }))
+    .filter(e => e.diff !== null && e.diff >= 0)
     .sort((a,b) => a.diff - b.diff);
 
   if(!upcoming.length) {
@@ -4150,7 +4327,9 @@ function renderDashExam() {
     ${upcoming.length > 1 ? `<div style="font-size:.78rem;color:var(--ink3);text-align:center;margin-top:.5rem">و ${upcoming.length-1} امتحان تاني قادم</div>` : ''}`;
 }
 
-// ─── PROFILE ─────────────────────────────────────────
+/* ══════════════════════════════════════════════════════════════════════
+   PROFILE
+   ══════════════════════════════════════════════════════════════════════ */
 function renderProfile() {
   const user = window.currentUser;
   const name = localStorage.getItem('userName') || '—';
@@ -4194,8 +4373,12 @@ function saveName() {
   showToast('أهلاً بيك يا ' + val + ' 👋');
 }
 
-// ─── FLASHCARDS ──────────────────────────────────────
-// ─── SPACED REPETITION (Leitner-style) ───────────────
+/* ══════════════════════════════════════════════════════════════════════
+   FLASHCARDS
+   ══════════════════════════════════════════════════════════════════════ */
+/* ══════════════════════════════════════════════════════════════════════
+   SPACED REPETITION (Leitner-style)
+   ══════════════════════════════════════════════════════════════════════ */
 let fcFilter = 'due';
 const SR_INTERVALS = { hard: 0.02, medium: 3, easy: 7 };
 
@@ -4370,7 +4553,9 @@ function deleteFlashcard(i) {
   saveUserData();
 }
 
-// ─── ANALYTICS ───────────────────────────────────────
+/* ══════════════════════════════════════════════════════════════════════
+   ANALYTICS
+   ══════════════════════════════════════════════════════════════════════ */
 function renderAnalytics() {
   renderFocusChart(window._currentFocusChartDays || 7);
   renderHeatmap();
@@ -4463,7 +4648,9 @@ function renderAnalytics() {
   }
 }
 
-// ─── PROJECTS ────────────────────────────────────────
+/* ══════════════════════════════════════════════════════════════════════
+   PROJECTS
+   ══════════════════════════════════════════════════════════════════════ */
 let projects = readStoredJSON('projects', []);
 
 function addProject() {
@@ -4506,7 +4693,9 @@ function renderProjects() {
   `).join('');
 }
 
-// ─── WEEKLY REPORT ────────────────────────────────────
+/* ══════════════════════════════════════════════════════════════════════
+   WEEKLY REPORT
+   ══════════════════════════════════════════════════════════════════════ */
 function renderWeeklyReport() {
   const el = document.getElementById('weeklyReportContent');
   if(!el) return;
@@ -4567,7 +4756,9 @@ function renderWeeklyReport() {
     </div>`;
 }
 
-// ─── LANGUAGE ────────────────────────────────────────
+/* ══════════════════════════════════════════════════════════════════════
+   LANGUAGE
+   ══════════════════════════════════════════════════════════════════════ */
 function setLang(lang) {
   localStorage.setItem('lang', lang);
   document.querySelectorAll('.t').forEach(el => {
@@ -4581,7 +4772,9 @@ function setLang(lang) {
   showToast(lang==='ar' ? 'تم التغيير للعربية' : 'Switched to English');
 }
 
-// ─── FOCUS MODE ──────────────────────────────────────
+/* ══════════════════════════════════════════════════════════════════════
+   FOCUS MODE
+   ══════════════════════════════════════════════════════════════════════ */
 function toggleFocusMode() {
   document.body.classList.add('focus-mode');
   goPage('pomodoro', null);
@@ -4593,7 +4786,9 @@ function exitFocusMode() {
   showToast('خرجت من وضع التركيز');
 }
 
-// ─── FEEDBACK ────────────────────────────────────────
+/* ══════════════════════════════════════════════════════════════════════
+   FEEDBACK
+   ══════════════════════════════════════════════════════════════════════ */
 function openFeedback() {
   const modal = document.getElementById('feedbackModal');
   if(modal) modal.style.display = 'flex';
@@ -4629,8 +4824,6 @@ async function sendFeedback() {
 </script>
 
 <script>
-function openMobSidebar() { /* kept for compatibility */ }
-function closeMobSidebar() { /* kept for compatibility */ }
 function mobGo(page) { goPage(page, null); }
 
 function openMobDrawer() {
@@ -4864,7 +5057,9 @@ function showFab() {
 <canvas id="confettiCanvas" style="position:fixed;inset:0;pointer-events:none;z-index:99998;display:none"></canvas>
 
 <script>
-// ─── DAILY MOTIVATION ────────────────────────────────
+/* ══════════════════════════════════════════════════════════════════════
+   DAILY MOTIVATION
+   ══════════════════════════════════════════════════════════════════════ */
 const motivationQuotes = [
   'النجاح ليس نهاية الطريق، بل هو جزء من الرحلة. 🚀',
   'كل دقيقة تقضيها في التعلم هي استثمار في مستقبلك. 📚',
@@ -4886,7 +5081,9 @@ function initMotivation() {
   el.textContent = motivationQuotes[todayIdx];
 }
 
-// ─── AMBIENT SOUNDS (Web Audio - Distinct Sounds) ───────
+/* ══════════════════════════════════════════════════════════════════════
+   AMBIENT SOUNDS (Web Audio - Distinct Sounds)
+   ══════════════════════════════════════════════════════════════════════ */
 let ambCtx = null;
 let ambVolume = 0.5;
 let ambActive = {};
@@ -5228,7 +5425,9 @@ function setAmbVolume(val) {
 }
 
 
-// ─── BRAIN DUMP ───────────────────────────────────────
+/* ══════════════════════════════════════════════════════════════════════
+   BRAIN DUMP
+   ══════════════════════════════════════════════════════════════════════ */
 function saveBrainDump() {
   const val = document.getElementById('brainDump').value;
   localStorage.setItem('brainDump', val);
@@ -5247,7 +5446,9 @@ function initBrainDump() {
   if(el) el.value = localStorage.getItem('brainDump') || '';
 }
 
-// ─── CONFETTI ─────────────────────────────────────────
+/* ══════════════════════════════════════════════════════════════════════
+   CONFETTI
+   ══════════════════════════════════════════════════════════════════════ */
 let confettiAnim = null;
 
 function launchConfetti() {
@@ -5308,7 +5509,9 @@ document.addEventListener('DOMContentLoaded', function() {
 
 
 <script>
-// ─── COMMUNITY ──────────────────────────────────────
+/* ══════════════════════════════════════════════════════════════════════
+   COMMUNITY
+   ══════════════════════════════════════════════════════════════════════ */
 function switchCommTab(tab, btn) {
   document.querySelectorAll('#page-community .filter-tab').forEach(b => b.classList.remove('active'));
   if(btn) btn.classList.add('active');
@@ -5547,7 +5750,9 @@ async function submitDeckComment(deckId) {
   }
 }
 
-// ─── FOCUS TIME WEEKLY & MONTHLY CHART ───────────────
+/* ══════════════════════════════════════════════════════════════════════
+   FOCUS TIME WEEKLY & MONTHLY CHART
+   ══════════════════════════════════════════════════════════════════════ */
 window._currentFocusChartDays = 7;
 function renderFocusChart(days) {
   window._currentFocusChartDays = days;
@@ -5604,7 +5809,9 @@ function renderFocusChart(days) {
   }).join('');
 }
 
-// ─── QUICK NOTES PER SUBJECT ─────────────────────────
+/* ══════════════════════════════════════════════════════════════════════
+   QUICK NOTES PER SUBJECT
+   ══════════════════════════════════════════════════════════════════════ */
 let quickNotes = readStoredJSON('quickNotes', []);
 let currentNoteSubjFilter = 'all';
 
@@ -5742,7 +5949,9 @@ function renderQuickNotes() {
   `).join('');
 }
 
-// ─── GRADE / GPA CALCULATOR ──────────────────────────
+/* ══════════════════════════════════════════════════════════════════════
+   GRADE / GPA CALCULATOR
+   ══════════════════════════════════════════════════════════════════════ */
 let gradeItems = readStoredJSON('gradeItems', []);
 
 function addGradeItem() {
@@ -5860,7 +6069,9 @@ function renderGrades() {
 }
 
 
-// ─── 84-DAY (12 WEEKS) STUDY HEATMAP ─────────────────
+/* ══════════════════════════════════════════════════════════════════════
+   84-DAY (12 WEEKS) STUDY HEATMAP
+   ══════════════════════════════════════════════════════════════════════ */
 function renderHeatmap() {
   const el = document.getElementById('anHeatmapGrid');
   if(!el) return;
@@ -5887,7 +6098,9 @@ function renderHeatmap() {
   el.innerHTML = cells.join('');
 }
 
-// ─── FLASHCARD INTERACTIVE QUIZ MODE (اختبر نفسك) ────
+/* ══════════════════════════════════════════════════════════════════════
+   FLASHCARD INTERACTIVE QUIZ MODE (اختبر نفسك)
+   ══════════════════════════════════════════════════════════════════════ */
 let fcQuizState = { questions: [], index: 0, score: 0 };
 
 function startFlashcardQuiz() {
@@ -5976,7 +6189,9 @@ function answerFcQuiz(selectedIndex) {
   }, 1300);
 }
 
-// ─── COMMUNITY SHARED NOTES & LIVE STUDY ROOMS ───────
+/* ══════════════════════════════════════════════════════════════════════
+   COMMUNITY SHARED NOTES & LIVE STUDY ROOMS
+   ══════════════════════════════════════════════════════════════════════ */
 async function publishCommunityNote() {
   if(!window.currentUser || window.currentUser.isAnonymous) return showToast('سجّل بحساب عشان تشارك في المجتمع؛ بيانات الزائر بتفضل على الجهاز.');
   if(!window._db) return;
@@ -6194,7 +6409,9 @@ async function cheerStudent(docId) {
   } catch(e) {}
 }
 
-// ─── INTERACTIVE LIVE STUDY ROOMS (NO DUPLICATE USERS, NO FAKE STARS) ────
+/* ══════════════════════════════════════════════════════════════════════
+   INTERACTIVE LIVE STUDY ROOMS (NO DUPLICATE USERS, NO FAKE STARS)
+   ══════════════════════════════════════════════════════════════════════ */
 let currentRoomId = null;
 let currentRoomUnsub = null;
 let roomTimerInterval = null;
@@ -6520,7 +6737,9 @@ async function sendRoomMessage(quickText) {
   }
 }
 
-// ─── BULLETPROOF STUDENT PDF LIBRARY (IndexedDB + PDF.js Canvas) ────
+/* ══════════════════════════════════════════════════════════════════════
+   BULLETPROOF STUDENT PDF LIBRARY (IndexedDB + PDF.js Canvas)
+   ══════════════════════════════════════════════════════════════════════ */
 let allUserPDFs = readStoredJSON('localUserPDFs', []);
 let currentViewingPdfId = null;
 let currentPdfDoc = null;
@@ -6828,7 +7047,9 @@ function closePDFViewer() {
 
 
 <script>
-// ─── BACKGROUND THEMES ───────────────────────────────
+/* ══════════════════════════════════════════════════════════════════════
+   BACKGROUND THEMES
+   ══════════════════════════════════════════════════════════════════════ */
 const bgThemes = {
   default: { '--bg':'#f0ede8','--surface':'#faf8f5','--surface2':'#f5f2ed','--ink':'#1e1c1a','--ink2':'#6b6560','--ink3':'#a09890' },
   night:   { '--bg':'#0d0d1a','--surface':'#1a1a2e','--surface2':'#16213e','--ink':'#e8e8ff','--ink2':'#a0a0cc','--ink3':'#6060aa' },
@@ -6865,7 +7086,9 @@ function initBgTheme() {
 </script>
 
 <script>
-// ─── PWA SERVICE WORKER ──────────────────────────────
+/* ══════════════════════════════════════════════════════════════════════
+   PWA SERVICE WORKER
+   ══════════════════════════════════════════════════════════════════════ */
 if('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('sw.js', {updateViaCache:'none'}).then(reg => reg.update()).catch(e => console.log('SW registration failed:', e));
@@ -6891,7 +7114,9 @@ function installApp() {
   });
 }
 
-// ─── DAILY REMINDER (WEB PUSH) ──────────────────────
+/* ══════════════════════════════════════════════════════════════════════
+   DAILY REMINDER (WEB PUSH)
+   ══════════════════════════════════════════════════════════════════════ */
 const REMINDER_API = 'https://monazzam-reminders.monazzam976.workers.dev';
 let reminderVapidKey = null;
 function b64ToUint8(b){const s=atob(b.replace(/-/g,'+').replace(/_/g,'/'));const a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return a;}
@@ -6959,7 +7184,7 @@ window.addEventListener('load',()=>{initReminder().catch(e=>console.log('reminde
 'use strict';
 const API_BASE = 'https://monazzam-api.monazzam976.workers.dev';
 let cache={items:[],board:[],me:null},busy=false,authUid=null;
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const esc = escapeHTML;
 const el=id=>document.getElementById(id);
 function current(){return window._auth?.currentUser;}
 async function api(path,body,method){
@@ -7084,12 +7309,132 @@ window._auth.onAuthStateChanged(()=>{uid=null;reset();});reset();
 <script>
 /* ─── NEW FEATURES: AI flashcards, smart weekly plan, weekly share card ─── */
 const PLAN_DAY_NAMES = ['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+const PLAN_VERSION = 2;
+const PLAN_MAX_DAY_HOURS = 12;  // أقصى ساعات فاضية في اليوم
+const PLAN_HISTORY_DAYS = 14;   // أقصى أيام فاتت بنحتفظ بيها
 
 function planReadJSON(key, fallback) {
-  try {
-    const v = JSON.parse(localStorage.getItem(key) || 'null');
-    return v === null ? fallback : v;
-  } catch(e) { return fallback; }
+  return readJSON(key, fallback);
+}
+
+function planDateLabel(dateKey) {
+  const d = parseDateKey(dateKey);
+  if(!d) return String(dateKey == null ? '' : dateKey);
+  return PLAN_DAY_NAMES[d.getDay()] + ' ' + d.getDate() + '/' + (d.getMonth() + 1);
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   PLAN STATE — المكان الوحيد اللي بيقرأ ويكتب الخطة
+   planNormalize بيقبل أي شكل قديم أو تالف ويرجّع خطة سليمة أو null.
+   ده اللي بيخلي صفحة الخطة ما تقعش على بيانات قديمة، وبيحوّل خطط
+   النسخة القديمة من غير ما تضيع.
+   ═══════════════════════════════════════════════════════════════════════ */
+function planNormalize(raw) {
+  if(!raw || typeof raw !== 'object' || !Array.isArray(raw.days)) return null;
+  const seen = new Set();
+  const days = [];
+  raw.days.forEach(d => {
+    if(!d || typeof d !== 'object') return;
+    const key = String(d.date == null ? '' : d.date);
+    if(parseDateKey(key) === null || seen.has(key)) return;
+    seen.add(key);
+    const slots = [];
+    (Array.isArray(d.slots) ? d.slots : []).forEach(s => {
+      if(!s || typeof s !== 'object') return;
+      const name = String(s.name == null ? '' : s.name).trim();
+      if(!name) return;
+      const minutes = Math.round(Number(s.minutes));
+      if(!isFinite(minutes) || minutes <= 0) return;
+      const slot = { name: name, minutes: minutes };
+      if(s.state === 'done' || s.state === 'missed' || s.state === 'pending') slot.state = s.state;
+      if(s.taskId !== undefined && s.taskId !== null && s.taskId !== '') slot.taskId = s.taskId;
+      slots.push(slot);
+    });
+    days.push({ date: key, label: (typeof d.label === 'string' && d.label) ? d.label : planDateLabel(key), slots: slots });
+  });
+  if(!days.length) return null;
+  days.sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0);
+
+  /* بنحتفظ بآخر PLAN_HISTORY_DAYS يوم فاتوا + كل الأيام الجاية */
+  const today = localDateKey();
+  const past = days.filter(d => d.date < today).slice(-PLAN_HISTORY_DAYS);
+  const future = days.filter(d => d.date >= today);
+
+  const subs = [];
+  (Array.isArray(raw.subs) ? raw.subs : []).forEach(s => {
+    if(!s || typeof s !== 'object' || !s.name) return;
+    const dl = (s.daysLeft === null || s.daysLeft === undefined) ? null : Math.round(Number(s.daysLeft));
+    subs.push({ name: String(s.name), daysLeft: isFinite(dl) ? dl : null });
+  });
+
+  return {
+    v: PLAN_VERSION,
+    generatedAt: Number(raw.generatedAt) || Date.now(),
+    source: raw.source === 'ai' ? 'ai' : 'rules',
+    subs: subs,
+    unscheduled: Math.max(0, Math.round(Number(raw.unscheduled)) || 0),
+    days: past.concat(future)
+  };
+}
+
+function planLoad() { return planNormalize(planReadJSON('weeklyPlan', null)); }
+
+function planSave(plan) {
+  const clean = planNormalize(plan);
+  if(!clean) return null;
+  writeStoredJSON('weeklyPlan', clean);
+  return clean;
+}
+
+/* شيبس الأولوية بتتحسب من الامتحانات الحالية، مش من رقم قديم متخزن */
+function planChipSubs(plan, subs) {
+  const src = (Array.isArray(subs) && subs.length) ? subs : ((plan && Array.isArray(plan.subs)) ? plan.subs : []);
+  const out = [];
+  src.forEach(s => {
+    if(!s || !s.name) return;
+    const meta = planSubjectMeta(s.name);
+    if(meta.daysLeft !== null && meta.daysLeft <= 7) out.push({ name: s.name, daysLeft: meta.daysLeft });
+  });
+  return out;
+}
+
+/* مسح الخطة بيمسح كمان المهام اللي الخطة نفسها ضافتها، مش مهام الطالب */
+function planClear() {
+  const plan = planLoad();
+  let removed = 0;
+  if(plan) {
+    const ids = new Set(), keys = new Set();
+    plan.days.forEach(d => (d.slots || []).forEach(s => {
+      if(s.taskId !== undefined && s.taskId !== null) ids.add(String(s.taskId));
+      if(s.name) keys.add(String(d.date) + '|' + s.name);
+    }));
+    const before = tasks.length;
+    tasks = tasks.filter(t => {
+      if(ids.has(String(t.id))) return false;
+      const looksPlanned = t.fromPlan === true ||
+        (typeof t.name === 'string' && t.name.indexOf('مذاكرة ') === 0 && keys.has(String(t.date || '') + '|' + String(t.subject || '')));
+      return !looksPlanned;
+    });
+    removed = before - tasks.length;
+    if(removed) { saveTasks(); planRefreshTasks(); }
+  }
+  localStorage.removeItem('weeklyPlan');
+  const res = document.getElementById('planResult');
+  if(res) res.innerHTML = '';
+  const genBtn = document.getElementById('planGenBtn');
+  if(genBtn) genBtn.textContent = '✨ اعملي الخطة';
+  showToast(removed ? '🗑️ الخطة اتسمحت، وشيلت معاها ' + removed + ' مهمة كانت متضافة منها' : '🗑️ الخطة اتسمحت');
+}
+
+/* بنحفظ ساعات اليوم قبل أي إعادة رسم، عشان تعديلات الطالب ما تضيعش */
+function planSaveHoursFromUI() {
+  const hours = [];
+  for(let wd = 0; wd < 7; wd++) {
+    const inp = document.getElementById('planHours_' + wd);
+    if(!inp) return;
+    hours[wd] = clampNumber(parseFloat(inp.value), 0, PLAN_MAX_DAY_HOURS, 0);
+  }
+  writeStoredJSON('planHours', hours);
 }
 
 /* ─── AI FLASHCARDS ─── */
@@ -7235,14 +7580,11 @@ function planAddExam() {
   const name = nameEl ? nameEl.value.trim() : '';
   const date = dateEl ? dateEl.value : '';
   if(!name || !date) { showToast('اكتب اسم المادة والتاريخ'); return; }
-  exams.push({ id: Date.now(), name, date });
-  localStorage.setItem('exams', JSON.stringify(exams));
+  /* بنحفظ ساعات الطالب قبل إعادة الرسم عشان تعديلاته ما تضيعش */
+  planSaveHoursFromUI();
+  if(!addExamRecord(name, date)) { showToast('راجع تاريخ الامتحان'); return; }
   if(nameEl) nameEl.value = '';
   if(dateEl) dateEl.value = '';
-  renderExams();
-  renderDashExam();
-  saveUserData();
-  renderPlanPage();
   showToast('✅ تمت إضافة الامتحان');
 }
 
@@ -7261,6 +7603,8 @@ function planAddCustomSubject() {
     localStorage.setItem('planSubjects', JSON.stringify(selected));
   }
   if(el) el.value = '';
+  /* بنحفظ ساعات الطالب قبل إعادة الرسم عشان تعديلاته ما تضيعش */
+  planSaveHoursFromUI();
   renderPlanPage();
 }
 
@@ -7273,22 +7617,21 @@ function planAllSubjects() {
 }
 
 function planSubjectMeta(name) {
-  const today = new Date(); today.setHours(0,0,0,0);
-  const future = exams.filter(e => e.name === name && new Date(e.date) >= today)
-    .sort((a,b) => new Date(a.date) - new Date(b.date));
+  const future = exams
+    .filter(e => e && e.name === name && daysUntil(e.date) !== null && daysUntil(e.date) >= 0)
+    .sort((a,b) => daysUntil(a.date) - daysUntil(b.date));
   let daysLeft = null, examDate = null;
   if(future.length) {
     examDate = future[0].date;
-    const d = new Date(future[0].date); d.setHours(0,0,0,0);
-    daysLeft = Math.round((d - today) / 86400000);
+    daysLeft = daysUntil(examDate);
   }
   const gi = gradeItems.filter(g => g.name === name);
   let pct = null;
   if(gi.length) {
-    const s = gi.reduce((n,g) => n + g.score, 0), m = gi.reduce((n,g) => n + g.max, 0);
+    const s = gi.reduce((n,g) => n + (Number(g.score) || 0), 0), m = gi.reduce((n,g) => n + (Number(g.max) || 0), 0);
     if(m > 0) pct = Math.round(s / m * 100);
   }
-  return { name, daysLeft, examDate, pct };
+  return { name: name, daysLeft: daysLeft, examDate: examDate, pct: pct };
 }
 
 function renderPlanPage() {
@@ -7297,13 +7640,11 @@ function renderPlanPage() {
   const subsEl = document.getElementById('planSubjectsList');
   if(!examsEl || !hoursEl || !subsEl) return;
 
-  const today = new Date(); today.setHours(0,0,0,0);
-  const sorted = [...exams].sort((a,b) => new Date(a.date) - new Date(b.date));
+  const sorted = [...exams].sort((a,b) => (parseDateKey(a.date) || 0) - (parseDateKey(b.date) || 0));
   examsEl.innerHTML = sorted.length ? sorted.map(e => {
-    const d = new Date(e.date); d.setHours(0,0,0,0);
-    const diff = Math.round((d - today) / 86400000);
-    const color = diff < 0 ? 'var(--ink3)' : diff <= 3 ? 'var(--red)' : diff <= 7 ? 'var(--amber)' : 'var(--green)';
-    const label = diff < 0 ? 'عدّى' : diff === 0 ? 'النهارده! 🔥' : 'باقي ' + diff + ' يوم';
+    const diff = daysUntil(e.date);
+    const color = diff === null || diff < 0 ? 'var(--ink3)' : diff <= 3 ? 'var(--red)' : diff <= 7 ? 'var(--amber)' : 'var(--green)';
+    const label = diff === null ? '—' : diff < 0 ? 'عدّى' : diff === 0 ? 'النهارده! 🔥' : 'باقي ' + diff + ' يوم';
     return `<div style="display:flex;align-items:center;justify-content:space-between;padding:.55rem .75rem;background:var(--surface2);border-radius:10px;margin-bottom:.45rem">
       <div>
         <div style="font-weight:700;font-size:.88rem;color:var(--ink)">${escapeHTML(e.name)}</div>
@@ -7345,8 +7686,10 @@ function renderPlanPage() {
   }).join('') : '<div style="text-align:center;padding:.75rem;color:var(--ink3);font-size:.85rem">المواد بتتجمع من امتحاناتك وحاسبة الدرجات، أو أضف مادة يدوي تحت</div>';
 
   planHoursSummary();
-  const savedPlan = planReadJSON('weeklyPlan', null);
-  if(savedPlan) renderPlanResult(savedPlan, null, 0);
+  /* الخطة المحفوظة بترجع بالكامل: المواد والأولوية والجلسات اللي متلحقتش */
+  const savedPlan = planLoad();
+  if(savedPlan) renderPlanResult(savedPlan, savedPlan.subs, savedPlan.unscheduled);
+  else { const r = document.getElementById('planResult'); if(r) r.innerHTML = ''; }
 }
 
 function planUrgency(daysLeft) {
@@ -7414,7 +7757,7 @@ function planHoursSummary() {
   let total = 0;
   for(let wd = 0; wd < 7; wd++) {
     const inp = document.getElementById('planHours_' + wd);
-    total += Math.max(0, Math.min(12, parseFloat(inp ? inp.value : '0') || 0));
+    total += clampNumber(parseFloat(inp ? inp.value : '0'), 0, PLAN_MAX_DAY_HOURS, 0);
   }
   out.textContent = total > 0
     ? ' المجموع: ' + (Math.round(total * 10) / 10) + ' ساعة في الأسبوع (' + Math.round(total * 60 / 50) + ' جلسة 50 د).'
@@ -7430,7 +7773,7 @@ function planWeekDays(hours) {
     days.push({
       date: localDateKey(d),
       label: PLAN_DAY_NAMES[wd] + ' ' + d.getDate() + '/' + (d.getMonth() + 1),
-      hours: Math.max(0, Math.min(12, Number(hours[wd]) || 0))
+      hours: clampNumber(hours[wd], 0, PLAN_MAX_DAY_HOURS, 0)
     });
   }
   return days;
@@ -7453,21 +7796,26 @@ function planArCount(n, verb) {
 
 function planSlotTask(day, slot) {
   const list = Array.isArray(tasks) ? tasks : [];
-  if(slot && slot.taskId !== undefined && slot.taskId !== null) {
+  if(!slot || !day) return null;
+  if(slot.taskId !== undefined && slot.taskId !== null) {
     const byId = list.find(t => String(t.id) === String(slot.taskId));
     if(byId) return byId;
   }
-  if(!slot || !day || !day.date) return null;
+  if(!day.date) return null;
   const prefix = 'مذاكرة ' + slot.name;
   return list.find(t => t.date === day.date && t.subject === slot.name && String(t.name || '').indexOf(prefix) === 0) || null;
 }
 
+/* حالة الجلسة: تم / فاتت / لسه.
+   "تم" بتتقرا من المهمة نفسها. "فاتت" بس لما الطالب يقول كده بنفسه.
+   اليوم اللي عدّى من غير ما الطالب يعلّم حاجة بيفضل "لسه" — السكوت مش فشل،
+   ومش بيزوّد وزن المادة في التحديث اللي بعده. */
 function planSlotState(day, slot) {
   if(!day || !slot) return 'pending';
   const t = planSlotTask(day, slot);
-  if(t) return t.done ? 'done' : (slot.state === 'missed' ? 'missed' : (day.date < localDateKey() ? 'missed' : 'pending'));
-  if(slot.state === 'done' || slot.state === 'missed') return slot.state;
-  return day.date < localDateKey() ? 'missed' : 'pending';
+  if(t) return t.done ? 'done' : (slot.state === 'missed' ? 'missed' : 'pending');
+  if(slot.state === 'done' || slot.state === 'missed' || slot.state === 'pending') return slot.state;
+  return 'pending';
 }
 
 /* اللي خلص واللي فات بالشكل اللي الوركر بيفهمه */
@@ -7493,7 +7841,7 @@ function planProgressFromState(plan) {
 
 /* المادة اللي فاتت جلساتها تاخد وزن أكبر، فالخطة الأساسية كمان بتعوّضها */
 function planApplyHistoryBoost(subs) {
-  const progress = planProgressFromState(planReadJSON('weeklyPlan', null));
+  const progress = planProgressFromState(planLoad());
   if(!progress.length) return;
   const missed = {};
   progress.forEach(day => {
@@ -7508,14 +7856,15 @@ function planApplyHistoryBoost(subs) {
 function planCreateTask(date, slot) {
   const name = 'مذاكرة ' + slot.name + ' (' + slot.minutes + ' د)';
   const t = {
-    id: Date.now() + Math.floor(Math.random() * 1000),
-    name,
+    id: uid(),
+    name: name,
     subject: slot.name,
     priority: 'high',
-    date,
+    date: date || localDateKey(),
     status: 'todo',
     done: false,
     rewarded: false,
+    fromPlan: true,
     created: new Date().toISOString(),
     createdAtMs: Date.now()
   };
@@ -7540,29 +7889,43 @@ function planRefreshTasks() {
 }
 
 function planMarkSlot(date, idx, mark) {
-  const plan = planReadJSON('weeklyPlan', null);
-  if(!plan || !Array.isArray(plan.days)) return;
+  const plan = planLoad();
+  if(!plan) return;
   const day = plan.days.find(d => d && d.date === date);
   if(!day || !Array.isArray(day.slots) || !day.slots[idx]) return;
   const slot = day.slots[idx];
+  let toast = '';
+
   if(mark === 'done') {
     let t = planSlotTask(day, slot);
     if(!t) { t = planCreateTask(day.date, slot); planRefreshTasks(); }
     if(t) {
+      const starsBefore = userStars;
       planTaskComplete(t.id);
       slot.taskId = t.id;
       slot.state = 'done';
+      const gained = userStars - starsBefore;
+      toast = gained > 0
+        ? '✅ تمام، الجلسة اتحسبت +' + gained + ' ⭐'
+        : '✅ تمام، الجلسة اتحسبت — النجوم بتتحسب لما تذاكر المهمة ١٠ دقايق أو بجلسة تركيز';
+    } else {
+      slot.state = 'done';
+      toast = '✅ تمام، الجلسة اتحسبت';
     }
   } else if(mark === 'missed') {
     slot.state = 'missed';
+    toast = '✗ اتسجلت إنها فاتت — هعوّضها في تحديث الخطة';
   } else {
+    /* تراجع: بنرجّع الجلسة "لسه" بشكل صريح، فبتشتغل حتى على يوم عدّى */
     const t = planSlotTask(day, slot);
     if(t && t.done) toggleTask(t.id);
-    delete slot.state;
+    slot.state = 'pending';
+    toast = '↩️ رجعت الجلسة زي ما كانت';
   }
-  localStorage.setItem('weeklyPlan', JSON.stringify(plan));
-  renderPlanResult(plan, plan.subs || null, plan.unscheduled || 0);
-  showToast(mark === 'done' ? '✅ تمام، الجلسة اتحسبت' : mark === 'missed' ? '✗ اتسجلت إنها فاتت' : '↩️ رجعت الجلسة زي ما كانت');
+
+  planSave(plan);
+  renderPlanResult(plan, plan.subs, plan.unscheduled);
+  showToast(toast);
 }
 
 function planAiPayload(subs, hours) {
@@ -7576,7 +7939,7 @@ function planAiPayload(subs, hours) {
     })),
     today: localDateKey()
   };
-  const progress = planProgressFromState(planReadJSON('weeklyPlan', null));
+  const progress = planProgressFromState(planLoad());
   if(progress.length) payload.progress = progress;
   return payload;
 }
@@ -7680,7 +8043,7 @@ async function generateWeeklyPlan() {
   const hours = [];
   for(let wd = 0; wd < 7; wd++) {
     const inp = document.getElementById('planHours_' + wd);
-    hours[wd] = Math.max(0, Math.min(12, parseFloat(inp ? inp.value : '0') || 0));
+    hours[wd] = clampNumber(parseFloat(inp ? inp.value : '0'), 0, PLAN_MAX_DAY_HOURS, 0);
   }
   localStorage.setItem('planHours', JSON.stringify(hours));
   const selected = [];
@@ -7722,10 +8085,16 @@ async function generateWeeklyPlan() {
   }
   if(btn) { btn.disabled = false; btn.textContent = label; }
 
+  /* الأيام اللي عدّت بتفضل في الخطة: الطالب يشوفها، والتحديث الجاي يعرف يعوّضها.
+     بنستبدل من النهارده ورايح بس. */
+  const today = localDateKey();
+  const previous = planLoad();
+  const pastDays = previous ? previous.days.filter(d => d.date < today) : [];
   plan.subs = subs.map(s => ({ name: s.name, daysLeft: s.daysLeft }));
   plan.unscheduled = unscheduled;
-  localStorage.setItem('weeklyPlan', JSON.stringify(plan));
-  renderPlanResult(plan, subs, unscheduled);
+  plan.days = pastDays.concat((plan.days || []).filter(d => d && d.date >= today));
+  const saved = planSave(plan) || plan;
+  renderPlanResult(saved, saved.subs, saved.unscheduled);
   showToast(plan.source === 'ai' ? '✨ خطتك جاهزة!'
     : aiTried ? 'الذكاء الاصطناعي مش متاح دلوقتي، عملتلك خطة بالنظام الأساسي' : '✨ خطتك جاهزة!');
   const res = document.getElementById('planResult');
@@ -7735,7 +8104,11 @@ async function generateWeeklyPlan() {
 function renderPlanResult(plan, subs, unscheduled) {
   const res = document.getElementById('planResult');
   if(!res) return;
-  if(!plan || !plan.days) { res.innerHTML = ''; return; }
+  /* الخطة المحفوظة هي المصدر الوحيد للعرض. أي شكل قديم أو تالف بيتصلّح هنا،
+     ولو مش قابل للتصليح بنعرض فاضي — الصفحة ما تقعش. */
+  const clean = planNormalize(plan);
+  if(!clean) { res.innerHTML = ''; return; }
+  plan = clean;
   const today = localDateKey();
   const progress = planProgressFromState(plan);
   let doneCount = 0, missedCount = 0;
@@ -7743,11 +8116,18 @@ function renderPlanResult(plan, subs, unscheduled) {
   const hasHistory = progress.length > 0;
   const genBtn = document.getElementById('planGenBtn');
   if(genBtn) genBtn.textContent = hasHistory ? '🔄 حدّث باقي الأسبوع' : '✨ اعملي الخطة';
-  let chips = '';
-  if(subs) {
-    chips = subs.filter(s => s.daysLeft !== null && s.daysLeft <= 7)
-      .map(s => `<span style="font-size:.72rem;background:var(--red-light);color:var(--red);padding:.25rem .6rem;border-radius:8px;font-weight:700">🔥 أولوية: ${escapeHTML(s.name)} (امتحان ${s.daysLeft === 0 ? 'النهارده' : 'بعد ' + s.daysLeft + ' يوم'})</span>`).join(' ');
-  }
+
+  const futureDays = plan.days.filter(d => d.date >= today);
+  const futureSlots = futureDays.reduce((n, d) => n + d.slots.length, 0);
+  const shownDays = futureSlots ? plan.days : plan.days.filter(d => d.date < today);
+  const unsched = (unscheduled === undefined || unscheduled === null) ? (plan.unscheduled || 0) : unscheduled;
+  const chips = planChipSubs(plan, subs).map(s =>
+    `<span style="font-size:.72rem;background:var(--red-light);color:var(--red);padding:.25rem .6rem;border-radius:8px;font-weight:700">🔥 أولوية: ${escapeHTML(s.name)} (امتحان ${s.daysLeft === 0 ? 'النهارده' : 'بعد ' + s.daysLeft + ' يوم'})</span>`).join(' ');
+  /* مفيش ولا جلسة في الأيام الجاية: نقول السبب الحقيقي بدل ما نعرض سبع أيام فاضية */
+  const emptyState = futureSlots ? '' : `<div style="padding:.9rem 1rem;background:var(--amber-light);border:1px solid var(--amber);border-radius:12px;margin-bottom:.6rem">
+        <div style="font-weight:800;font-size:.88rem;color:var(--ink);margin-bottom:.35rem">⚠️ مفيش جلسات في الأيام الجاية</div>
+        <div style="font-size:.8rem;color:var(--ink2);line-height:1.9">غالبًا امتحاناتك جاية قبل الساعات الفاضية اللي كتبتها، فمفيش وقت تذاكر فيه. زوّد ساعات النهارده وبكرة، أو راجع تواريخ الامتحانات لو واحدة منهم غلط.</div>
+      </div>`;
   res.innerHTML = `
     <div class="card" style="border:1.5px solid var(--green)">
       <div class="section-head" style="margin-bottom:.75rem">
@@ -7755,7 +8135,8 @@ function renderPlanResult(plan, subs, unscheduled) {
         ${plan.source ? `<span style="font-size:.72rem;font-weight:700;padding:.25rem .6rem;border-radius:8px;${plan.source === 'ai' ? 'color:var(--green);background:var(--green-light)' : 'color:var(--ink3);background:var(--surface2)'}">${plan.source === 'ai' ? '✨ بالذكاء الاصطناعي' : '⚙️ النظام الأساسي'}</span>` : ''}
       </div>
       ${chips ? `<div style="display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:.75rem">${chips}</div>` : ''}
-      ${plan.days.map(d => `
+      ${emptyState}
+      ${shownDays.map(d => `
         <div style="padding:.65rem .75rem;background:${d.date === today ? 'var(--green-light)' : 'var(--surface2)'};border-radius:10px;margin-bottom:.5rem;border:${d.date === today ? '1.5px solid var(--green)' : '1px solid var(--border)'}">
           <div style="font-weight:800;font-size:.88rem;color:var(--ink);margin-bottom:.3rem">${d.date === today ? '📍 ' : ''}${escapeHTML(d.label)}</div>
           ${d.slots.length ? d.slots.map((s, i) => {
@@ -7777,12 +8158,12 @@ function renderPlanResult(plan, subs, unscheduled) {
             </div>`;
           }).join('') : '<div style="font-size:.78rem;color:var(--ink3)">راحة أو مفيش ساعات متاحة 😌</div>'}
         </div>`).join('')}
-      ${unscheduled > 0 ? `<div style="font-size:.75rem;color:var(--amber);margin:.5rem 0">⚠️ ${unscheduled} جلسة متلحقتش عشان ساعاتك قليلة أو الامتحانات قريبة، زوّد ساعاتك واعمل الخطة تاني.</div>` : ''}
+      ${unsched > 0 ? `<div style="font-size:.75rem;color:var(--amber);margin:.5rem 0">⚠️ ${unsched} جلسة متلحقتش عشان ساعاتك قليلة أو الامتحانات قريبة، زوّد ساعاتك واعمل الخطة تاني.</div>` : ''}
       ${hasHistory ? `<div style="font-size:.75rem;color:var(--ink3);margin-top:.7rem">📊 في الأيام اللي فاتت: ${planArCount(doneCount, 'خلصت')}${doneCount && missedCount ? ' و' : ''}${planArCount(missedCount, 'فاتت')}. التحديث بيراعي الاتنين.</div>` : ''}
       <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.85rem">
         <button class="btn-primary" onclick="planAddTodayTasks()" style="font-size:.85rem;padding:.6rem 1.1rem">📋 أضف جلسات النهارده لمهامي</button>
         <button class="btn-sm" onclick="generateWeeklyPlan()" style="font-size:.85rem;padding:.6rem 1.1rem">${hasHistory ? '🔄 حدّث باقي الأسبوع' : '🔄 اعمل الخطة تاني'}</button>
-        <button class="btn-sm" onclick="localStorage.removeItem('weeklyPlan');document.getElementById('planResult').innerHTML=''" style="color:var(--red);border-color:var(--red)">🗑️ مسح الخطة</button>
+        <button class="btn-sm" onclick="planClear()" style="color:var(--red);border-color:var(--red)">🗑️ مسح الخطة</button>
       </div>
       ${hasHistory ? '<p style="font-size:.72rem;color:var(--ink3);margin-top:.5rem">التحديث بيعيد تخطيط الأيام الجاية بس، على أساس اللي خلص واللي فات، والوقت اللي فضل النهارده.</p>' : ''}
       <p style="font-size:.72rem;color:var(--ink3);margin-top:.6rem">${plan.source === 'ai' ? 'الخطة دي اتبنت على امتحاناتك وساعاتك الفاضية ومستواك في كل مادة. كل جلسة 50 دقيقة تركيز.' : 'كل جلسة 50 دقيقة تركيز. التوزيع بيراعي قرب الامتحان ومستواك في المادة ومتوسط درجاتك، والمادة ما تتكررش أكتر من جلستين في نفس اليوم إلا لو مفيش غيرها.'}</p>
@@ -7790,7 +8171,7 @@ function renderPlanResult(plan, subs, unscheduled) {
 }
 
 function planAddTodayTasks() {
-  const plan = planReadJSON('weeklyPlan', null);
+  const plan = planLoad();
   if(!plan) { showToast('اعمل الخطة الأول'); return; }
   const today = localDateKey();
   const day = (plan.days || []).find(d => d.date === today);
@@ -7804,8 +8185,8 @@ function planAddTodayTasks() {
     added++;
   });
   planRefreshTasks();
-  localStorage.setItem('weeklyPlan', JSON.stringify(plan));
-  renderPlanResult(plan, plan.subs || null, plan.unscheduled || 0);
+  planSave(plan);
+  renderPlanResult(plan, plan.subs, plan.unscheduled);
   showToast(added ? '✅ اتضافت ' + added + ' مهمة للنهارده' : 'مهام النهارده موجودة بالفعل في قايمتك');
 }
 
