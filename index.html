@@ -33,7 +33,10 @@
   - الخطة بتتقرأ وتتكتب من planLoad / planSave بس، وبتمر على planNormalize
     اللي بيصلّح أي شكل قديم أو تالف.
   - الامتحانات بتتضاف من addExamRecord بس، وكل الشاشات بتتحدث من refreshExams.
-  - طول الجلسة ثابت في PLAN_SESSION_MIN، وسقف اليوم في PLAN_MAX_DAY_HOURS.
+  - أصوات البيئة: حط الملفات في مجلد sounds/ جنب index.html بأسماء
+    rain / cafe / ocean / fire / forest / white  بصيغة .mp3 أو .ogg.
+    لو ملف مش موجود أو الشبكة واقفة، بيرجع للتوليد الداخلي تلقائيًا.
+  - طول الجلسة 50 دقيقة، وسقف اليوم في PLAN_MAX_DAY_HOURS.
   ══════════════════════════════════════════════════════════════════════════
 -->
 <link rel="manifest" href="manifest.json">
@@ -2447,9 +2450,9 @@ function tasksNormalize(list) {
       <div id="fcAiPdfWrap" style="display:none">
         <div style="display:flex;gap:.5rem;flex-wrap:wrap">
           <select id="fcAiPdfSelect" class="select-field" style="flex:2;min-width:160px"></select>
-          <input id="fcAiPdfPages" type="text" class="input-field" placeholder="الصفحات (مثال: 1-5)" style="flex:1;min-width:120px">
+          <input id="fcAiPdfPages" type="text" class="input-field" placeholder="الصفحات (1-5 أو 2,3,4,5)" style="flex:1;min-width:120px">
         </div>
-        <p style="font-size:.72rem;color:var(--ink3);margin-top:.4rem">سيب الصفحات فاضية لقراءة أول 8 صفحات. الملازم المصوّرة (سكانر) مفيهاش نص يتقري.</p>
+        <p style="font-size:.72rem;color:var(--ink3);margin-top:.4rem">اكتب صفحة واحدة (4)، أو مدى (1-5)، أو قايمة (2,3,4,5)، أو من صفحة لآخر الملزمة (4-). سيبها فاضية لقراءة أول 8 صفحات. الملازم المصوّرة (سكانر) مفيهاش نص يتقري.</p>
       </div>
       <button class="btn-primary" id="fcAiGenerateBtn" onclick="generateFlashcardsAI()" style="margin-top:.65rem;font-size:.88rem;padding:.65rem 1.2rem">✨ ولّد البطاقات</button>
       <div id="fcAiStatus" style="font-size:.78rem;color:var(--ink2);margin-top:.5rem"></div>
@@ -2828,6 +2831,7 @@ function init() {
   updateStarsDisplay();
   restorePomoState();
   initBgTheme();
+  initAmbUI();
   setInterval(updateDate, 60000);
 
   // Set today's date as default for task input
@@ -2969,6 +2973,13 @@ function renderLessons(){
  }
 }
 function goPage(name, btn) {
+  /* الخروج من صفحة التركيز بيوقف كل الصوت (بيئة + أصوات التركيز)
+     وبيرجّع الأزرار زي ما كانت. الرجوع مش بيرجّع أي صوت لوحده. */
+  const prevPage = document.querySelector('.page.active');
+  if(prevPage && prevPage.id === 'page-pomodoro' && name !== 'pomodoro') {
+    try { stopAllAmbience(); } catch(e) {}
+    try { stopSound(); } catch(e) {}
+  }
   document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
   document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
   document.getElementById('page-' + name).classList.add('active');
@@ -3307,8 +3318,19 @@ function togglePomo() {
   else startPomo();
 }
 
+/* صوت نهاية الجلسة.
+   سياق صوت واحد مشترك، مش سياق جديد كل مرة: كل new AudioContext بيرفع عدّاد
+   المتصفح، وعلى سفاري الموبايل لما يوصل للحد الصوت بيسكت خلاص ومش بيرجع. */
 function playSound(type) {
-  const ctx = new (window.AudioContext || window.webkitAudioContext)();
+  const ctx = getAudioCtx();
+  if(!ctx) return;
+  /* لو الجلسة خلصت والتاب في الخلفية أو الشاشة مقفولة السياق بيبقى suspended.
+     بنحاول نرجّعه، وبنجدول النغمة على طول — المتجدول بيشتغل أول ما السياق يرجع. */
+  if(ctx.state === 'suspended') { try { ctx.resume().catch(() => {}); } catch(e) {} }
+  try { chimeOn(ctx, type); } catch(e) {}
+}
+
+function chimeOn(ctx, type) {
   if(type === 'done') {
     // 3 ascending pleasant tones
     [0, 0.25, 0.5].forEach((delay, i) => {
@@ -4010,7 +4032,12 @@ const soundConfig = {
 };
 
 function getAudioCtx() {
-  if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if(!audioCtx) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if(!AC) return null;
+    try { audioCtx = new AC(); } catch(e) { return null; }
+  }
+  if(audioCtx.state === 'suspended') { try { audioCtx.resume().catch(() => {}); } catch(e) {} }
   return audioCtx;
 }
 
@@ -4105,9 +4132,9 @@ function toggleSound(type) {
   if(btn.classList.contains('active')) { stopSound(); return; }
   stopSound();
   try {
-    if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    getAudioCtx();
     // Resume context if suspended (browser policy)
-    if(audioCtx.state === 'suspended') {
+    if(audioCtx && audioCtx.state === 'suspended') {
       audioCtx.resume().then(() => {
         currentSound = soundConfig[type].fn(audioCtx, soundVolume);
         currentSound.type = type;
@@ -5085,8 +5112,78 @@ function initMotivation() {
    AMBIENT SOUNDS (Web Audio - Distinct Sounds)
    ══════════════════════════════════════════════════════════════════════ */
 let ambCtx = null;
-let ambVolume = 0.5;
+/* مستوى الصوت بيتحفظ ويرجع بعد إعادة التحميل */
+let ambVolume = (function(){
+  const v = Number(readJSON('ambVolume', 0.5));
+  return isFinite(v) ? Math.min(1, Math.max(0, v)) : 0.5;
+})();
 let ambActive = {};
+const ambElements = {};
+const ambPending = {};
+
+/* ══ أصوات البيئة الحقيقية ══
+   حط الملفات في مجلد sounds/ جنب index.html بنفس الأسماء دي (mp3 أو ogg).
+   لو ملف مش موجود، أو المتصفح مش قادر يشغّله، أو مفيش نت، بيرجع للتوليد
+   القديم لوحده — مفيش حاجة بتتكسر. */
+/* ogg (Opus) الأول: بيلف من غير فجوة، فاللوب مالهوش كليك.
+   mp3 احتياطي للمتصفحات اللي مش بتقبل Opus (سفاري القديم مثلاً). */
+const AMB_FILES = {
+  rain:   ['sounds/rain.ogg',   'sounds/rain.mp3'],
+  cafe:   ['sounds/cafe.ogg',   'sounds/cafe.mp3'],
+  ocean:  ['sounds/ocean.ogg',  'sounds/ocean.mp3'],
+  fire:   ['sounds/fire.ogg',   'sounds/fire.mp3'],
+  forest: ['sounds/forest.ogg', 'sounds/forest.mp3'],
+  white:  ['sounds/white.ogg',  'sounds/white.mp3']
+};
+
+function setAmbBtn(btn, on) {
+  if(!btn) return;
+  btn.style.background = on ? 'var(--green-light)' : 'var(--surface2)';
+  btn.style.borderColor = on ? 'var(--green)' : 'var(--border)';
+}
+
+/* عنصر صوت واحد لكل نوع، loop، ومستواه من السلايدر */
+function ambFileElement(type) {
+  if(ambElements[type]) return ambElements[type];
+  const list = AMB_FILES[type];
+  if(!list || !list.length) return null;
+  const el = new Audio();
+  el.loop = true;
+  el.preload = 'auto';
+  el.volume = ambVolume;
+  el.setAttribute('data-amb', type);
+  el.dataset.srcIndex = '';
+  ambElements[type] = el;
+  return el;
+}
+
+/* بيلف على الملفات بالترتيب: ogg الأول وبعده mp3.
+   بيرجّع العنصر لو واحد منهم اشتغل فعلاً، أو null عشان نرجع للتوليد. */
+async function startAmbFile(type) {
+  const list = AMB_FILES[type];
+  const el = ambFileElement(type);
+  if(!list || !el) return null;
+  for(let i = 0; i < list.length; i++) {
+    try {
+      if(el.dataset.srcIndex !== String(i)) {
+        el.dataset.srcIndex = String(i);
+        el.src = list[i];
+        try { el.load(); } catch(e) {}
+      }
+      el.volume = ambVolume;
+      await el.play();
+      return el;
+    } catch(e) {
+      /* الملف مش موجود أو المتصفح رافض الصيغة — جرّب اللي بعده */
+    }
+  }
+  return null;
+}
+
+function initAmbUI() {
+  const slider = document.getElementById('ambVolume');
+  if(slider) slider.value = String(ambVolume);
+}
 
 function getAmbCtx() {
   if(!ambCtx) ambCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -5388,39 +5485,69 @@ const ambStarters = {
   fire: startAmbFire, forest: startAmbForest, white: startAmbWhite
 };
 
-function toggleAmb(type) {
-  const btn = document.getElementById('amb-' + type);
-  if(ambActive[type]) {
-    // Stop
-    try {
-      ambActive[type].nodes.forEach(n => {
-        try { if(n.stop) n.stop(); } catch(e){}
-        try { if(n.disconnect) n.disconnect(); } catch(e){}
-      });
-      ambActive[type].gainNode.disconnect();
-    } catch(e){}
+function stopAmbience(type) {
+  const a = ambActive[type];
+  if(a) {
+    if(a.mode === 'file' && a.el) {
+      try { a.el.pause(); a.el.currentTime = 0; } catch(e){}
+    } else {
+      try {
+        a.nodes.forEach(n => {
+          try { if(n.stop) n.stop(); } catch(e){}
+          try { if(n.disconnect) n.disconnect(); } catch(e){}
+        });
+        if(a.gainNode) a.gainNode.disconnect();
+      } catch(e){}
+    }
     delete ambActive[type];
-    if(btn) { btn.style.background='var(--surface2)'; btn.style.borderColor='var(--border)'; }
-    return;
   }
-  // Start
+  setAmbBtn(document.getElementById('amb-' + type), false);
+}
+
+/* بيوقف كل حاجة: الأصوات الشغالة، والأزرار بترجع زي ما كانت */
+function stopAllAmbience() {
+  Object.keys(ambActive).forEach(stopAmbience);
+  Object.keys(ambPending).forEach(t => { delete ambPending[t]; });
+  document.querySelectorAll('.amb-btn').forEach(b => setAmbBtn(b, false));
+}
+
+async function toggleAmb(type) {
+  if(ambPending[type]) return;
+  if(ambActive[type]) { stopAmbience(type); return; }
+  const btn = document.getElementById('amb-' + type);
+  ambPending[type] = true;
   try {
+    /* صوت واحد بس في نفس الوقت: تبديل الصوت بيوقف اللي قبله */
+    Object.keys(ambActive).forEach(t => { if(t !== type) stopAmbience(t); });
+    /* ١) الملف الحقيقي لو موجود */
+    const el = await startAmbFile(type);
+    if(el) {
+      ambActive[type] = { mode: 'file', el: el, nodes: [], gainNode: null };
+      setAmbBtn(btn, true);
+      return;
+    }
+    /* ٢) مفيش ملف أو فشل تحميله: التوليد القديم */
     const ctx = getAmbCtx();
     const masterGain = ctx.createGain();
     masterGain.gain.value = ambVolume;
     masterGain.connect(ctx.destination);
     const nodes = ambStarters[type](ctx, masterGain);
-    ambActive[type] = { nodes, gainNode: masterGain };
-    if(btn) { btn.style.background='var(--green-light)'; btn.style.borderColor='var(--green)'; }
+    ambActive[type] = { mode: 'synth', nodes: nodes, gainNode: masterGain };
+    setAmbBtn(btn, true);
   } catch(e) {
     showToast('الصوت مش متاح على هذا الجهاز 😕');
+  } finally {
+    delete ambPending[type];
   }
 }
 
 function setAmbVolume(val) {
-  ambVolume = parseFloat(val);
-  Object.values(ambActive).forEach(a => {
-    if(a.gainNode) a.gainNode.gain.value = ambVolume;
+  ambVolume = clampNumber(parseFloat(val), 0, 1, 0.5);
+  writeStoredJSON('ambVolume', ambVolume);
+  Object.keys(ambActive).forEach(t => {
+    const a = ambActive[t];
+    if(a.mode === 'file' && a.el) { try { a.el.volume = ambVolume; } catch(e){} }
+    else if(a.gainNode) { try { a.gainNode.gain.value = ambVolume; } catch(e){} }
   });
 }
 
@@ -7462,28 +7589,92 @@ function prepareFcAiSources() {
     : '<option value="">مفيش ملازم في المكتبة، ارفع واحدة من صفحة PDF الأول</option>';
 }
 
+/* السيرفر بيرفض أي رسالة أطول من 2000 حرف بالظبط (invalid_text)،
+   والمجموع على الرسائل مقبول. الأرقام دي متقاسة على الوركر الفعلي. */
+const FC_AI_MSG_MAX = 2000;
+const FC_AI_SOURCE_MAX = 4000;
+const FC_AI_MAX_PAGES = 10;
+
+/* صفحات الملزمة: "1-5" و "2,3,4,5" و "4-" و "-3" و "7" كلها مفهومة.
+   بيرجّع الصفحات اللي هتتقري فعلاً + اللي مش مفهوم عشان نقوله للطالب. */
+function fcAiParsePageRange(rangeStr, numPages) {
+  const total = Math.max(1, Number(numPages) || 1);
+  const picked = [];
+  const push = n => {
+    const v = Number(n);
+    if(isFinite(v) && v >= 1 && v <= total && picked.indexOf(v) === -1) picked.push(v);
+  };
+  const defaultRange = () => { const out = []; for(let p = 1; p <= Math.min(total, 8); p++) out.push(p); return out; };
+  const raw = String(rangeStr == null ? '' : rangeStr).trim();
+  if(!raw) return { pages: defaultRange(), ignored: [], capped: false };
+
+  const ignored = [];
+  /* "1 - 3" لازم تتقرا مدى، فبنشيل المسافات حوالين الشرطة قبل التقسيم */
+  raw.replace(/\s*([-–—])\s*/g, '$1').split(/[,،;؛\s]+/).filter(Boolean).forEach(part => {
+    let m;
+    if((m = part.match(/^(\d+)\s*[-–—]\s*(\d+)$/))) {
+      let a = Number(m[1]), b = Number(m[2]);
+      if(b < a) { const t = a; a = b; b = t; }
+      for(let p = a; p <= b; p++) push(p);
+    } else if((m = part.match(/^(\d+)\s*[-–—]$/))) {
+      for(let p = Number(m[1]); p <= total; p++) push(p);
+    } else if((m = part.match(/^[-–—]\s*(\d+)$/))) {
+      for(let p = 1; p <= Number(m[1]); p++) push(p);
+    } else if(/^\d+$/.test(part)) {
+      push(part);
+    } else {
+      ignored.push(part);
+    }
+  });
+  picked.sort((a, b) => a - b);
+  let capped = false;
+  if(picked.length > FC_AI_MAX_PAGES) { picked.length = FC_AI_MAX_PAGES; capped = true; }
+  if(!picked.length) return { pages: defaultRange(), ignored: ignored, capped: capped, fellBack: true };
+  return { pages: picked, ignored: ignored, capped: capped };
+}
+
 async function fcAiExtractPdfText(pdfId, rangeStr) {
   if(!window.pdfjsLib) throw Error('قارئ الـPDF مش متاح دلوقتي، جرّب تحديث الصفحة.');
   const blob = await getPdfBlobFromIDB(pdfId);
   if(!blob) throw Error('الملف مش موجود على الجهاز.');
   const buf = await blob.arrayBuffer();
   const doc = await window.pdfjsLib.getDocument({ data: buf }).promise;
-  let from = 1, to = Math.min(doc.numPages, 8);
-  const m = (rangeStr || '').trim().match(/^(\d+)\s*[-–]\s*(\d+)$/);
-  if(m) {
-    from = Math.max(1, parseInt(m[1], 10));
-    to = Math.min(doc.numPages, parseInt(m[2], 10));
-    if(to < from) to = from;
-    if(to - from > 9) to = from + 9;
-  }
+  const range = fcAiParsePageRange(rangeStr, doc.numPages);
   let text = '';
-  for(let p = from; p <= to; p++) {
+  const read = [];
+  for(const p of range.pages) {
     const page = await doc.getPage(p);
     const content = await page.getTextContent();
     text += content.items.map(it => it.str).join(' ') + '\n';
-    if(text.length > 5000) break;
+    read.push(p);
+    if(text.length > FC_AI_SOURCE_MAX + 800) break;
   }
-  return { text: text.slice(0, 4000).trim(), from, to, pages: doc.numPages };
+  return {
+    text: text.slice(0, FC_AI_SOURCE_MAX).trim(),
+    read: read,
+    requested: range.pages,
+    ignored: range.ignored,
+    capped: range.capped,
+    total: doc.numPages
+  };
+}
+
+/* بنقسّم النص على رسائل، كل واحدة ≤ 2000 حرف، عشان السيرفر ما يرفضش */
+function fcAiBuildMessages(sourceText) {
+  const head = 'أنت مساعد بتعمل بطاقات مراجعة لطالب ثانوية عامة في مصر. حوّل النص التالي لبطاقات سؤال وجواب قصيرة ودقيقة باللغة العربية.\n'
+    + 'القواعد: ارد بصيغة JSON فقط بدون أي كلمة قبله أو بعده: مصفوفة عناصر بالشكل {"q":"السؤال","a":"الجواب"}. من 6 لـ 10 بطاقات. سؤال واضح وجواب مختصر في سطر واحد. بدون markdown وبدون ```.';
+  const messages = [{ role: 'user', content: head }];
+  let rest = String(sourceText == null ? '' : sourceText);
+  let first = true, guard = 0;
+  while(rest.length && guard++ < 8) {
+    const prefix = first ? 'النص:\n' : 'تكملة النص:\n';
+    const budget = Math.max(200, FC_AI_MSG_MAX - prefix.length);
+    const chunk = rest.slice(0, budget);
+    rest = rest.slice(budget);
+    messages.push({ role: 'user', content: prefix + chunk });
+    first = false;
+  }
+  return messages;
 }
 
 function fcAiParseCards(answer) {
@@ -7538,6 +7729,7 @@ async function generateFlashcardsAI() {
   if(!window.monazzamServer) { status.textContent = 'خدمة المساعد مش متاحة دلوقتي، جرّب بعد شوية.'; return; }
 
   let sourceText = '';
+  let readNote = '';
   try {
     if(fcAiMode === 'text') {
       sourceText = (document.getElementById('fcAiText').value || '').trim();
@@ -7548,26 +7740,45 @@ async function generateFlashcardsAI() {
       if(!pdfId) { status.textContent = 'اختار ملزمة من المكتبة الأول، أو ارفع واحدة من صفحة PDF.'; return; }
       status.textContent = '⏳ بقرأ الملزمة...';
       const ex = await fcAiExtractPdfText(pdfId, document.getElementById('fcAiPdfPages').value);
-      if(ex.text.length < 50) { status.textContent = 'الصفحات دي مفيهاش نص قابل للقراءة (غالباً ملزمة مصوّرة). جرّب صفحات تانية أو الصق النص بنفسك.'; return; }
+      /* بنقول للطالب الصفحات اللي اتقريت فعلاً، مش اللي كتبها */
+      if(ex.read.length) readNote = ' — قريت صفحة ' + ex.read.join('، ') + ' من ' + ex.total;
+      if(ex.ignored && ex.ignored.length) readNote += ' (مافهمتش: ' + ex.ignored.join('، ') + ')';
+      if(ex.text.length < 50) {
+        status.textContent = (ex.read.length ? 'الصفحات ' + ex.read.join('، ') : 'الصفحات دي') + ' مفيهاش نص قابل للقراءة (غالباً ملزمة مصوّرة). جرّب صفحات تانية أو الصق النص بنفسك.';
+        return;
+      }
       sourceText = ex.text;
     }
   } catch(e) { status.textContent = 'تعذرت قراءة المصدر: ' + e.message; return; }
 
-  const prompt = 'أنت مساعد بتعمل بطاقات مراجعة لطالب ثانوية عامة في مصر. حوّل النص التالي لبطاقات سؤال وجواب قصيرة ودقيقة باللغة العربية.\n'
-    + 'القواعد: ارد بصيغة JSON فقط بدون أي كلمة قبله أو بعده: مصفوفة عناصر بالشكل {"q":"السؤال","a":"الجواب"}. من 6 لـ 10 بطاقات. سؤال واضح وجواب مختصر في سطر واحد. بدون markdown وبدون ```.\n'
-    + 'النص:\n' + sourceText;
+  /* المصدر الكبير بيتقصّر بحد واضح بدل ما الطلب يفشل */
+  let trimNote = '';
+  if(sourceText.length > FC_AI_SOURCE_MAX) {
+    let cut = sourceText.slice(0, FC_AI_SOURCE_MAX);
+    const sp = cut.lastIndexOf(' ');
+    if(sp > FC_AI_SOURCE_MAX * 0.6) cut = cut.slice(0, sp);
+    sourceText = cut.trim();
+    trimNote = ' — قصّرت النص لأول ' + sourceText.length + ' حرف عشان يناسب حد المساعد';
+  }
 
   btn.disabled = true;
-  status.textContent = '⏳ المساعد بيطلع البطاقات...';
+  status.textContent = '⏳ المساعد بيطلع البطاقات...' + readNote;
   try {
-    const result = await window.monazzamServer.api('/chat', { messages: [{ role: 'user', content: prompt }] });
+    const result = await window.monazzamServer.api('/chat', { messages: fcAiBuildMessages(sourceText) });
     const cards = fcAiParseCards(result && result.answer);
     if(!cards.length) { status.textContent = 'المساعد مرجعش بطاقات مفهومة المرة دي، جرّب تاني أو قصّر النص.'; return; }
     fcAiPending = cards.map(c => ({ q: c.q, a: c.a, keep: true }));
     fcAiRenderPreview();
-    status.textContent = '✅ جاهزة! راجعها تحت واحفظ اللي يعجبك.' + (typeof result.remaining === 'number' ? ' (متبقي ' + result.remaining + ' طلب النهارده)' : '');
+    const left = (typeof result.remaining === 'number')
+      ? ' (متبقي ' + result.remaining + ' طلب النهارده' + (typeof result.dailyLimit === 'number' ? ' من ' + result.dailyLimit : '') + ')'
+      : '';
+    status.textContent = '✅ جاهزة! راجعها تحت واحفظ اللي يعجبك.' + left + readNote + trimNote;
   } catch(e) {
-    status.textContent = e.message || 'حصل خطأ، جرّب تاني.';
+    /* invalid_text جاي من حد السيرفر، مش من عنوان منشور — نوضّحها صح هنا */
+    const msg = String((e && e.message) || '');
+    status.textContent = /طول النص|invalid_text/.test(msg)
+      ? 'النص أطول من حد المساعد. قلّل النص أو اختار صفحات أقل وجرّب تاني.'
+      : (msg || 'حصل خطأ، جرّب تاني.');
   } finally {
     btn.disabled = false;
   }
@@ -8049,7 +8260,11 @@ async function generateWeeklyPlan() {
   const selected = [];
   document.querySelectorAll('#planSubjectsList input[type=checkbox]:checked').forEach(cb => selected.push(cb.value));
   localStorage.setItem('planSubjects', JSON.stringify(selected));
-  if(!selected.length) { showToast('اختار مادة واحدة على الأقل'); return; }
+  if(!selected.length) {
+    /* لو مفيش مواد أصلاً، الرسالة لازم تقول السبب الحقيقي مش تطلب منه يختار من لستة فاضية */
+    showToast(planAllSubjects().length ? 'اختار مادة واحدة على الأقل' : 'ضيف امتحان أو مادة الأول، وبعدها أقدر أعمللك خطة');
+    return;
+  }
   if(!planWeekDays(hours).some(d => d.hours > 0)) { showToast('حط ساعات فاضية ليوم واحد على الأقل'); return; }
 
   const subs = selected.map(name => {
