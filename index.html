@@ -27,6 +27,10 @@
    16  SMART WEEKLY PLAN   ← الخطة الأسبوعية
    17  AI FLASHCARDS
    18  WEEKLY SHARE CARD · PARENTS REPORT · FRIEND STREAK
+   19  SESSION REFLECTION  ← سؤال نهاية الجلسة (خلصت اللي كنت بتحاول تخلصه؟)
+   20  WEEK PROFILE        ← أسبوع الطالب الحقيقي: مدرسة + دروس
+   21  PLAN TIMES          ← الجلسة بتاخد وقت فاضي حقيقي في يومها
+   22  TIMETABLE           ← الخطة معروضة كجدول وقت، مش قايمة كلام
 
   قواعد الملف:
   - أي دالة مشتركة تعيش في UTIL ومرة واحدة بس. مفيش نسختين.
@@ -37,6 +41,9 @@
     rain / cafe / ocean / fire / forest / white  بصيغة .mp3 أو .ogg.
     لو ملف مش موجود أو الشبكة واقفة، بيرجع للتوليد الداخلي تلقائيًا.
   - طول الجلسة 50 دقيقة، وسقف اليوم في PLAN_MAX_DAY_HOURS.
+  - الوقت الفاضي بيتحسب من weekProfile بس (مدرسة + دروس + سقف المذاكرة).
+    الخطة بتحط الجلسات في الفراغات دي من planAssignTimes، واللي فات بيتنقل
+    من planRedistribute. الخطة من غير أسبوع مسجّل بتفضل زي ما كانت.
   ══════════════════════════════════════════════════════════════════════════
 -->
 <link rel="manifest" href="manifest.json">
@@ -1190,6 +1197,339 @@ html[data-theme=dark] .bn-item.active { color:var(--green); }
 /* ── AI chat (كان في بلوك <style> لوحده في نص الصفحة) ── */
 .ai-shell{max-width:940px;margin:0 auto}.ai-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:20px}.ai-heading h2{margin:0;font-size:1.65rem}.ai-kicker{color:var(--green);font-size:.82rem;font-weight:800;letter-spacing:1px}.ai-heading p{color:var(--ink2);margin:8px 0 0}.ai-orb{background:var(--green-light);border:1px solid var(--border);border-radius:20px;width:56px;height:56px;display:grid;place-items:center;font-size:26px;flex:none}.ai-disclaimer{font-size:.8rem;line-height:1.85;color:var(--ink2);background:var(--surface2);padding:12px 16px;border-radius:14px;margin:14px 0}.ai-prompts{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}.ai-prompts button{font-family:inherit;border:1px solid var(--border);background:var(--surface);color:var(--ink2);padding:9px 13px;border-radius:30px;cursor:pointer}.ai-chat{background:var(--surface);border:1px solid var(--border);border-radius:22px;overflow:hidden;box-shadow:0 8px 32px #00000005}.ai-messages{height:390px;overflow-y:auto;padding:22px;display:flex;flex-direction:column;gap:16px;scroll-behavior:smooth}.ai-bubble{max-width:88%;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.9;padding:13px 17px;font-size:.94rem;border-radius:18px;background:var(--surface2);color:var(--ink);align-self:flex-start;border-bottom-right-radius:5px}.ai-bubble.user{align-self:flex-end;background:var(--green);color:white;border-radius:18px;border-bottom-left-radius:5px}.ai-compose{border-top:1px solid var(--border);padding:14px;display:flex;gap:10px;align-items:flex-end}.ai-compose textarea{resize:vertical;min-height:58px;max-height:180px;flex:1;min-width:0;border:1px solid var(--border);border-radius:13px;background:var(--surface2);color:var(--ink);font:inherit;padding:12px;line-height:1.6}.ai-compose button{height:48px;white-space:nowrap}.ai-foot{display:flex;justify-content:space-between;gap:10px;align-items:center;margin:12px 0;color:var(--ink3);font-size:.78rem}.ai-foot button{font:inherit}.ai-privacy{font-size:.77rem;line-height:1.8;color:var(--ink3)}
 @media(max-width:600px){.ai-messages{height:360px;padding:14px}.ai-bubble{max-width:94%}.ai-heading h2{font-size:1.35rem}.ai-compose{padding:10px;gap:7px}.ai-compose button{padding:0 12px}.ai-prompts{gap:6px}.ai-prompts button{font-size:.75rem}.ai-orb{width:48px;height:48px}.ai-foot{align-items:flex-start}}
+
+/* ══════════════════════════════════════════════════════════════════════
+   POLISH v3 — مسافات وحركة موحّدة
+   كل حاجة هنا إضافة فوق اللي موجود. مفيش كلاس قديم اتغيّر اسمه،
+   ومفيش قيمة اتشالت — بس أهدى وأدق.
+   ══════════════════════════════════════════════════════════════════════ */
+:root {
+  /* حركة: منحنى واحد ومدد قصيرة، عشان الإحساس يبقى حاد مش زينة */
+  --ease: cubic-bezier(.2,.7,.3,1);
+  --ease-out: cubic-bezier(.16,1,.3,1);
+  --dur-1: 120ms;
+  --dur-2: 200ms;
+  --dur-3: 300ms;
+
+  /* نفس الهوية، أرضية أهدى وحدود أنعم */
+  --bg: #f1efeb;
+  --surface: #fbfaf8;
+  --surface2: #f4f2ee;
+  --ink2: #67615b;
+  --ink3: #9a938b;
+  --border: rgba(30,28,26,.075);
+  --shadow: 0 1px 2px rgba(30,28,26,.04), 0 6px 16px rgba(30,28,26,.045);
+  --shadow-md: 0 2px 6px rgba(30,28,26,.05), 0 16px 34px rgba(30,28,26,.075);
+}
+
+.page-title { letter-spacing: -.4px; }
+.section-title { letter-spacing: -.2px; }
+.card { transition: box-shadow var(--dur-2) var(--ease), border-color var(--dur-2) var(--ease); }
+.pomo-time, .stat-val, .date-day { font-variant-numeric: tabular-nums; }
+.pomo-time { letter-spacing: -1.5px; }
+
+/* ── أزرار: ضغطة حادة، ورفع خفيف على الأجهزة اللي فيها ماوس بس ── */
+.btn-primary, .btn-sm, .pomo-btn, .pomo-tab, .filter-tab, .nav-item, .bn-item, .bn-more-btn, .sheet-btn, .wb-chip {
+  transition: background var(--dur-1) var(--ease), color var(--dur-1) var(--ease),
+              border-color var(--dur-1) var(--ease), box-shadow var(--dur-2) var(--ease),
+              transform var(--dur-1) var(--ease);
+}
+.btn-primary:active, .btn-sm:active, .pomo-btn:active, .pomo-tab:active,
+.filter-tab:active, .sheet-btn:active, .wb-chip:active { transform: scale(.97); }
+@media (hover:hover) and (pointer:fine) {
+  .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(74,124,89,.2); }
+  .card:hover { box-shadow: var(--shadow-md); }
+  .tt-card:hover { border-color: rgba(30,28,26,.16); }
+}
+
+/* ── ظهور الصفحة: رفع ١٠px بمدة قصيرة، بترتيب بسيط ── */
+@media (prefers-reduced-motion: no-preference) {
+  .page.active > * {
+    animation: mz-rise var(--dur-3) var(--ease-out) both;
+  }
+  .page.active > *:nth-child(2) { animation-delay: 40ms; }
+  .page.active > *:nth-child(3) { animation-delay: 80ms; }
+  .page.active > *:nth-child(4) { animation-delay: 110ms; }
+  .page.active > *:nth-child(n+5) { animation-delay: 140ms; }
+}
+@keyframes mz-rise {
+  from { opacity: 0; translate: 0 10px; }
+  to   { opacity: 1; translate: 0 0; }
+}
+
+/* ── شريط التنقل السفلي: زجاج خفيف بدل لون مسطّح ── */
+.bottom-nav { background: var(--surface); }
+@supports (backdrop-filter: blur(1px)) {
+  .bottom-nav {
+    background: rgba(251,250,248,.86);
+    backdrop-filter: saturate(170%) blur(14px);
+    -webkit-backdrop-filter: saturate(170%) blur(14px);
+  }
+  html[data-theme="dark"] .bottom-nav { background: rgba(36,36,36,.86); }
+}
+.bn-item .bn-icon { transition: transform var(--dur-2) var(--ease-out); }
+.bn-item.active .bn-icon { transform: translateY(-2px); }
+
+/* ══════════════════════════════════════════════════════════════════════
+   SHEET — لوحة من تحت للأسئلة القصيرة (نهاية الجلسة)
+   ══════════════════════════════════════════════════════════════════════ */
+.sheet-wrap { position: fixed; inset: 0; z-index: 1000; display: none; }
+.sheet-wrap.open { display: block; }
+.sheet-backdrop {
+  position: absolute; inset: 0; background: rgba(24,22,20,.44);
+  opacity: 0; transition: opacity var(--dur-2) var(--ease);
+}
+.sheet-wrap.open .sheet-backdrop { opacity: 1; }
+.sheet {
+  position: absolute; left: 0; right: 0; bottom: 0;
+  max-height: 90vh; overflow-y: auto;
+  max-width: 520px; margin: 0 auto;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-bottom: none;
+  border-radius: 22px 22px 0 0;
+  padding: 0.6rem 1.15rem calc(1.15rem + env(safe-area-inset-bottom));
+  box-shadow: 0 -12px 44px rgba(0,0,0,.2);
+  transform: translateY(101%);
+  transition: transform var(--dur-3) var(--ease-out);
+}
+.sheet-wrap.open .sheet { transform: translateY(0); }
+.sheet-grip {
+  width: 38px; height: 4px; border-radius: 2px;
+  background: var(--border); margin: 0 auto 1rem;
+}
+.sheet-kicker {
+  font-size: .72rem; font-weight: 800; letter-spacing: .2px;
+  color: var(--green); margin-bottom: .4rem;
+}
+.sheet-title {
+  font-family: 'Cairo', sans-serif; font-weight: 900;
+  font-size: 1.15rem; line-height: 1.5; color: var(--ink); margin-bottom: .35rem;
+}
+.sheet-sub { font-size: .85rem; line-height: 1.8; color: var(--ink2); margin-bottom: 1rem; }
+.sheet-foot { font-size: .74rem; line-height: 1.8; color: var(--ink3); margin-top: .75rem; }
+.sheet-actions { display: flex; flex-direction: column; gap: .5rem; }
+.sheet-btn {
+  width: 100%; padding: .85rem 1rem; border-radius: 13px;
+  font-family: 'Tajawal', sans-serif; font-size: .95rem; font-weight: 700;
+  border: 1px solid var(--border); background: var(--surface2); color: var(--ink);
+  cursor: pointer; text-align: center;
+}
+.sheet-btn.primary { background: var(--green); border-color: var(--green); color: #fff; }
+.sheet-btn.ghost { background: transparent; color: var(--ink3); font-weight: 600; }
+
+/* ══════════════════════════════════════════════════════════════════════
+   WEEK BUILDER — أسبوعك الحقيقي في خمس دقايق
+   ══════════════════════════════════════════════════════════════════════ */
+.wb-row {
+  display: flex; align-items: center; gap: .5rem;
+  padding: .45rem .55rem; border-radius: 12px;
+  background: var(--surface2); border: 1px solid var(--border);
+  margin-bottom: .4rem;
+}
+.wb-row.off { opacity: .55; }
+.wb-day {
+  font-size: .8rem; font-weight: 700; color: var(--ink2);
+  min-width: 54px;
+}
+.wb-time {
+  flex: 1 1 0; min-width: 0; padding: .4rem .15rem;
+  border: 1px solid var(--border); border-radius: 9px;
+  background: var(--surface); color: var(--ink);
+  font-family: 'Cairo', sans-serif; font-size: .78rem; font-weight: 700;
+  text-align: center; outline: none;
+}
+.wb-time::-webkit-calendar-picker-indicator { width: 14px; margin: 0; padding: 0; opacity: .4; }
+.wb-time:disabled { opacity: .45; }
+.wb-chip {
+  border: 1px solid var(--border); background: var(--surface);
+  color: var(--ink3); border-radius: 9px; padding: .3rem .55rem;
+  font-family: 'Tajawal', sans-serif; font-size: .72rem; font-weight: 700;
+  cursor: pointer; white-space: nowrap;
+}
+.wb-chip.on { background: var(--green); border-color: var(--green); color: #fff; }
+.wb-free {
+  display: flex; flex-wrap: wrap; gap: .35rem; margin-top: .6rem;
+}
+.wb-free-item {
+  font-size: .72rem; font-weight: 700; color: var(--ink2);
+  background: var(--green-light); color: var(--green);
+  border-radius: 8px; padding: .25rem .5rem;
+}
+.wb-free-item.zero { background: var(--surface2); color: var(--ink3); }
+
+/* ══════════════════════════════════════════════════════════════════════
+   TIMETABLE — جدول الخطة بشكل مصمّم مش نص
+   ══════════════════════════════════════════════════════════════════════ */
+
+.tt-daybar { display: flex; flex-wrap: wrap; gap: .35rem; margin-bottom: .55rem; }
+.tt-chip {
+  font-size: .68rem; font-weight: 700; color: var(--ink3);
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 8px; padding: .22rem .5rem;
+}
+.tt-days {
+  display: flex; gap: .4rem; overflow-x: auto;
+  padding-bottom: .5rem; margin-bottom: .85rem;
+  scrollbar-width: none; -webkit-overflow-scrolling: touch;
+}
+.tt-days::-webkit-scrollbar { display: none; }
+.tt-day {
+  flex: 0 0 auto; min-width: 62px;
+  display: flex; flex-direction: column; align-items: center; gap: .15rem;
+  padding: .5rem .55rem; border-radius: 13px;
+  border: 1px solid var(--border); background: var(--surface2);
+  font-family: 'Tajawal', sans-serif; cursor: pointer;
+  transition: background var(--dur-1) var(--ease), border-color var(--dur-1) var(--ease), transform var(--dur-1) var(--ease);
+}
+.tt-day:active { transform: scale(.97); }
+.tt-day-name { font-size: .74rem; font-weight: 700; color: var(--ink2); }
+.tt-day-num { font-family: 'Cairo', sans-serif; font-size: .95rem; font-weight: 900; color: var(--ink); }
+.tt-day-count {
+  font-size: .62rem; font-weight: 800; color: var(--ink3);
+  display: flex; gap: 2px; align-items: center; min-height: 10px;
+}
+.tt-day-count i {
+  width: 5px; height: 5px; border-radius: 50%;
+  background: var(--green); display: inline-block; opacity: .75;
+}
+.tt-day.today { border-color: var(--green); background: var(--green-light); }
+.tt-day.today .tt-day-name { color: var(--green); }
+.tt-day.sel { border-color: var(--ink); background: var(--surface); box-shadow: var(--shadow); }
+.tt-day.sel .tt-day-name { color: var(--ink); }
+
+.tt-wrap {
+  position: relative;
+  max-width: 720px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface2);
+  padding: .6rem;
+  overflow: hidden;
+}
+.tt-grid { position: relative; }
+.tt-hour {
+  position: absolute; right: 0; width: 46px;
+  transform: translateY(-50%);
+  font-family: 'Cairo', sans-serif; font-size: .64rem; font-weight: 700;
+  color: var(--ink3); text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.tt-line {
+  position: absolute; right: 46px; left: 0; height: 1px;
+  background: var(--border);
+}
+.tt-line.half { background: transparent; border-top: 1px dashed var(--border); opacity: .6; }
+
+.tt-card {
+  position: absolute; right: 52px; left: 0;
+  justify-content: center;
+  border-radius: 11px;
+  border: 1px solid var(--border);
+  border-inline-start: 3px solid var(--c, var(--green));
+  background: var(--surface2);
+  background: color-mix(in srgb, var(--c, #4a7c59) 10%, var(--surface));
+  padding: .4rem .55rem;
+  overflow: hidden;
+  display: flex; flex-direction: column; gap: .1rem;
+  box-shadow: 0 1px 2px rgba(30,28,26,.05);
+}
+.tt-card .tt-name {
+  font-size: .8rem; font-weight: 800; color: var(--ink);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.tt-card .tt-meta {
+  font-size: .64rem; font-weight: 700; color: var(--ink2);
+  font-variant-numeric: tabular-nums;
+  display: flex; gap: .3rem; align-items: center;
+}
+.tt-card .tt-dur {
+  font-size: .6rem; font-weight: 800;
+  color: var(--c, var(--green));
+  background: var(--surface);
+  border-radius: 6px; padding: 0 .3rem;
+}
+.tt-card .tt-acts {
+  position: absolute; top: 50%; transform: translateY(-50%); left: .4rem;
+  display: flex; gap: .2rem;
+}
+.tt-card .tt-act {
+  width: 22px; height: 22px; border-radius: 7px;
+  border: 1px solid var(--border); background: var(--surface);
+  color: var(--ink3); font-size: .7rem; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; padding: 0;
+}
+.tt-card .tt-act.ok { color: var(--green); border-color: var(--green); }
+.tt-card .tt-act.no { color: var(--red); border-color: var(--red); }
+.tt-card.done { opacity: .62; }
+.tt-card.done .tt-name { text-decoration: line-through; }
+.tt-card.missed { opacity: .75; }
+.tt-card.missed .tt-name { text-decoration: line-through; color: var(--ink3); }
+
+.tt-busy {
+  position: absolute; right: 52px; left: 0;
+  border-radius: 11px;
+  border: 1px dashed var(--border);
+  background: repeating-linear-gradient(-45deg, transparent, transparent 5px, rgba(30,28,26,.035) 5px, rgba(30,28,26,.035) 10px);
+  padding: .3rem .55rem;
+  font-size: .68rem; font-weight: 700; color: var(--ink3);
+  display: flex; align-items: center; gap: .3rem;
+  overflow: hidden;
+}
+.tt-now {
+  position: absolute; right: 46px; left: 0; height: 2px;
+  background: var(--red); border-radius: 2px; z-index: 3;
+  box-shadow: 0 0 0 3px rgba(185,64,64,.12);
+}
+.tt-now::after {
+  content: ''; position: absolute; right: -4px; top: -3px;
+  width: 8px; height: 8px; border-radius: 50%; background: var(--red);
+}
+.tt-empty {
+  padding: 2.2rem 1rem; text-align: center;
+  color: var(--ink3); font-size: .85rem; line-height: 1.9;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tt-card { animation: tt-in 340ms var(--ease-out) both; }
+  .tt-busy { animation: tt-in 260ms var(--ease) both; }
+  .tt-card.flash { animation: tt-in 340ms var(--ease-out) both, tt-flash 1200ms var(--ease) 1; }
+  @keyframes tt-in {
+    from { opacity: 0; translate: 0 8px; scale: .985; }
+    to   { opacity: 1; translate: 0 0; scale: 1; }
+  }
+  @keyframes tt-flash {
+    0%   { box-shadow: 0 0 0 0 rgba(74,124,89,.45); }
+    60%  { box-shadow: 0 0 0 6px rgba(74,124,89,0); }
+    100% { box-shadow: 0 1px 2px rgba(30,28,26,.05); }
+  }
+}
+.tt-legend {
+  display: flex; flex-wrap: wrap; gap: .35rem .6rem;
+  margin-top: .7rem;
+}
+.tt-legend span {
+  display: flex; align-items: center; gap: .3rem;
+  font-size: .68rem; font-weight: 700; color: var(--ink2);
+}
+.tt-legend i {
+  width: 8px; height: 8px; border-radius: 3px; display: inline-block;
+  background: var(--c, var(--green));
+}
+.tt-time { direction: ltr; unicode-bidi: isolate; font-variant-numeric: tabular-nums; }
+.tt-moved {
+  display: flex; align-items: center; gap: .45rem;
+  padding: .5rem .65rem; margin-bottom: .7rem;
+  background: var(--amber-light); border: 1px solid var(--amber);
+  border-radius: 11px; font-size: .74rem; font-weight: 700; color: var(--ink2);
+  line-height: 1.7;
+}
+@media (max-width: 400px) {
+  .tt-day { min-width: 56px; padding: .45rem .4rem; }
+  .tt-card, .tt-busy, .tt-now { right: 46px; }
+  .tt-hour { width: 40px; }
+  .tt-card .tt-name { font-size: .76rem; }
+}
 </style>
 <!-- Firebase -->
 <script>
@@ -2355,7 +2695,42 @@ function tasksNormalize(list) {
   <div class="page" id="page-plan">
     <div class="page-header">
       <h1 class="page-title">🗓️ خطة الأسبوع الذكية</h1>
-      <p class="page-sub">سجّل امتحاناتك وساعاتك الفاضية ومستواك في كل مادة، والمساعد يبني خطتك على الأيام</p>
+      <p class="page-sub">سجّل أسبوعك الحقيقي مرة واحدة، والخطة بتتحط في الوقت الفاضي اللي فاضلك فعلاً</p>
+    </div>
+
+    <!-- ══ WEEK PROFILE — أسبوعك الحقيقي ══ -->
+    <div class="card" id="weekBuilder" style="margin-bottom:1rem">
+      <div class="section-head" style="margin-bottom:.4rem">
+        <h2 class="section-title">🕒 أسبوعك الحقيقي</h2>
+        <span id="wbState" style="font-size:.7rem;font-weight:700;color:var(--ink3)"></span>
+      </div>
+      <p style="font-size:.8rem;color:var(--ink2);line-height:1.9;margin-bottom:.9rem">خمس دقايق مرة واحدة، والخطة بتحسب الوقت اللي بيفضل بعدهم.</p>
+
+      <div style="font-size:.78rem;font-weight:800;color:var(--ink);margin-bottom:.45rem">١. المدرسة</div>
+      <div id="wbSchool"></div>
+
+      <div style="display:flex;align-items:center;justify-content:space-between;margin:.95rem 0 .45rem">
+        <div style="font-size:.78rem;font-weight:800;color:var(--ink)">٢. الدروس والسنتر</div>
+        <button class="btn-sm" onclick="wbAddLesson()" style="font-size:.72rem;padding:.25rem .65rem">+ ضيف درس</button>
+      </div>
+      <div id="wbLessons"></div>
+
+      <div style="font-size:.78rem;font-weight:800;color:var(--ink);margin:.95rem 0 .45rem">٣. يومك</div>
+      <div class="wb-row">
+        <span class="wb-day">بصحى</span>
+        <input class="wb-time" id="wbWake" type="time" lang="en-GB" value="07:00" onchange="wbReadForm()" aria-label="وقت الصحيان">
+        <span class="wb-day" style="text-align:center;min-width:34px">بنام</span>
+        <input class="wb-time" id="wbBed" type="time" lang="en-GB" value="23:00" onchange="wbReadForm()" aria-label="وقت النوم">
+      </div>
+      <div class="wb-row">
+        <span class="wb-day" style="min-width:auto">أقصى مذاكرة في اليوم</span>
+        <input class="wb-time" id="wbCap" type="number" min="1" max="12" step="0.5" value="4" onchange="wbReadForm()" aria-label="أقصى ساعات مذاكرة في اليوم" style="flex:0 0 64px">
+        <span class="wb-day" style="min-width:auto;text-align:left">ساعة</span>
+      </div>
+
+      <div class="wb-free" id="wbFree"></div>
+
+      <button class="btn-primary" onclick="wbBuildPlan()" style="width:100%;margin-top:.85rem;font-size:.9rem;padding:.75rem">✓ تمام، ابني الخطة على أسبوعي</button>
     </div>
 
     <div class="card" style="margin-bottom:1rem">
@@ -2375,7 +2750,7 @@ function tasksNormalize(list) {
         <h2 class="section-title">⏰ ساعاتك الفاضية كل يوم</h2>
       </div>
       <div id="planHoursGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:.5rem"></div>
-      <p style="font-size:.75rem;color:var(--ink3);margin-top:.6rem">حط 0 لليوم المشغول خالص. الخطة بتتعمل لسبعة أيام من النهارده.<span id="planHoursTotal" style="font-weight:700;color:var(--ink2)"></span></p>
+      <p style="font-size:.75rem;color:var(--ink3);margin-top:.6rem">محسوبة من أسبوعك فوق — عدّل أسبوعك لو مش مظبوطة. حط 0 لليوم المشغول خالص.<span id="planHoursTotal" style="font-weight:700;color:var(--ink2)"></span></p>
     </div>
 
     <div class="card" style="margin-bottom:1rem">
@@ -2701,6 +3076,37 @@ function tasksNormalize(list) {
 
 <!-- Toast -->
 <div class="toast" id="toast"></div>
+
+<!-- ══ END-OF-SESSION REFLECTION — سؤال واحد بعد كل جلسة ══ -->
+<div class="sheet-wrap" id="pomoReflect" aria-hidden="true">
+  <div class="sheet-backdrop" onclick="pomoReflectClose('later')"></div>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="pomoReflectQ">
+    <div class="sheet-grip" aria-hidden="true"></div>
+
+    <div id="pomoReflectStep1">
+      <div class="sheet-kicker" id="pomoReflectKicker">جلسة تركيز خلصت</div>
+      <h2 class="sheet-title" id="pomoReflectQ">خلصت اللي كنت بتحاول تخلصه؟</h2>
+      <p class="sheet-sub" id="pomoReflectSub">السؤال بيتسجّل مع الجلسة، والخطة بتتظبط عليه بعدين.</p>
+      <div class="sheet-actions">
+        <button class="sheet-btn primary" onclick="pomoReflectAnswer('yes')">أيوه، خلصته</button>
+        <button class="sheet-btn" onclick="pomoReflectAnswer('no')">لأ، لسه فاضل</button>
+        <button class="sheet-btn ghost" onclick="pomoReflectClose('skip')">مفيش مهمة محددة</button>
+      </div>
+    </div>
+
+    <div id="pomoReflectStep2" style="display:none">
+      <div class="sheet-kicker">المهمة أكبر من الجلسة</div>
+      <h2 class="sheet-title">أقسّمها لجزئين؟</h2>
+      <p class="sheet-sub" id="pomoReflectSplitSub"></p>
+      <div class="sheet-actions">
+        <button class="sheet-btn primary" id="pomoReflectSplitBtn" onclick="pomoReflectSplit()">أيوه، قسّمها</button>
+        <button class="sheet-btn" onclick="pomoReflectClose('keep')">سيّبها زي ما هي</button>
+      </div>
+      <p class="sheet-foot" id="pomoReflectFoot"></p>
+    </div>
+  </div>
+</div>
+
 <script>
 /* ══════════════════════════════════════════════════════════════════════
    STATE
@@ -3442,6 +3848,8 @@ function tickPomoClock() {
     safetyCounter++;
     if(pomoMode === 'work') {
       creditWorkSession();
+      /* الجلسة خلصت — نسأل سؤال واحد ونتعلم منه، قبل ما نبدأ الراحة */
+      try { pomoAskReflection(); } catch(e) {}
 
       pomoMode = (sessionsToday % pomoSettings.longBreakAfter === 0) ? 'long' : 'short';
       localStorage.setItem('pomoMode', pomoMode);
@@ -7178,7 +7586,7 @@ function closePDFViewer() {
    BACKGROUND THEMES
    ══════════════════════════════════════════════════════════════════════ */
 const bgThemes = {
-  default: { '--bg':'#f0ede8','--surface':'#faf8f5','--surface2':'#f5f2ed','--ink':'#1e1c1a','--ink2':'#6b6560','--ink3':'#a09890' },
+  default: { '--bg':'#f1efeb','--surface':'#fbfaf8','--surface2':'#f4f2ee','--ink':'#1e1c1a','--ink2':'#67615b','--ink3':'#9a938b' },
   night:   { '--bg':'#0d0d1a','--surface':'#1a1a2e','--surface2':'#16213e','--ink':'#e8e8ff','--ink2':'#a0a0cc','--ink3':'#6060aa' },
   ocean:   { '--bg':'#023e8a','--surface':'#0077b6','--surface2':'#0096c7','--ink':'#ffffff','--ink2':'#caf0f8','--ink3':'#90e0ef' },
   forest:  { '--bg':'#081c15','--surface':'#1b4332','--surface2':'#2d6a4f','--ink':'#d8f3dc','--ink2':'#95d5b2','--ink3':'#52b788' },
@@ -7473,6 +7881,10 @@ function planNormalize(raw) {
       const minutes = Math.round(Number(s.minutes));
       if(!isFinite(minutes) || minutes <= 0) return;
       const slot = { name: name, minutes: minutes };
+      /* وقت الجلسة (دقايق من نص الليل) اختياري — الخطط القديمة من غير وقت بتفضل شغالة */
+      const st = Number(s.start);
+      if(isFinite(st) && st >= 0 && st <= 24 * 60) slot.start = Math.round(st);
+      if(typeof s.carry === 'string' && s.carry) slot.carry = s.carry.slice(0, 80);
       if(s.state === 'done' || s.state === 'missed' || s.state === 'pending') slot.state = s.state;
       if(s.taskId !== undefined && s.taskId !== null && s.taskId !== '') slot.taskId = s.taskId;
       slots.push(slot);
@@ -7896,6 +8308,8 @@ function renderPlanPage() {
     </div>`;
   }).join('') : '<div style="text-align:center;padding:.75rem;color:var(--ink3);font-size:.85rem">المواد بتتجمع من امتحاناتك وحاسبة الدرجات، أو أضف مادة يدوي تحت</div>';
 
+  wbRender();
+  wbApplyHours(false);
   planHoursSummary();
   /* الخطة المحفوظة بترجع بالكامل: المواد والأولوية والجلسات اللي متلحقتش */
   const savedPlan = planLoad();
@@ -8061,6 +8475,18 @@ function planApplyHistoryBoost(subs) {
   subs.forEach(s => {
     const m = missed[s.name] || 0;
     if(m) s.weight = Math.min(9, s.weight * (1 + Math.min(0.8, m * 0.25)));
+  });
+}
+
+/* الجلسة اللي الطالب قال بعدها "لسه فاضل" معناها إن وقت المادة صغير —
+   الخطة الجاية بتدّيها وزن أكبر بدل ما نكرر نفس الغلطة كل أسبوع. */
+function planApplySlotFit(subs) {
+  const fit = reflectFitMap();
+  subs.forEach(s => {
+    const f = fit[s.name];
+    if(!f || typeof f !== 'object') return;
+    const short = Math.max(0, Number(f.short) || 0);
+    if(short) s.weight = Math.min(9, s.weight * (1 + Math.min(0.6, short * 0.15)));
   });
 }
 
@@ -8250,6 +8676,7 @@ function planBuildRules(subs, hours) {
 }
 
 async function generateWeeklyPlan() {
+  planMovedNote = '';
   const btn = document.getElementById('planGenBtn');
   const hours = [];
   for(let wd = 0; wd < 7; wd++) {
@@ -8278,6 +8705,8 @@ async function generateWeeklyPlan() {
 
   /* جلسات فاتت = وزن أكبر للمادة عشان تتعوّض */
   planApplyHistoryBoost(subs);
+  /* وجلسات خلص وقتها والمهمة لسه ما خلصتش = وقت أكبر للمادة */
+  planApplySlotFit(subs);
 
   const label = btn ? btn.textContent : '';
   if(btn) { btn.disabled = true; btn.textContent = '⏳ بجهز خطتك...'; }
@@ -8300,6 +8729,9 @@ async function generateWeeklyPlan() {
   }
   if(btn) { btn.disabled = false; btn.textContent = label; }
 
+  /* كل جلسة تاخد وقت فاضي حقيقي في يومها، لو الطالب سجّل أسبوعه */
+  plan = planAssignTimes(plan, hours);
+
   /* الأيام اللي عدّت بتفضل في الخطة: الطالب يشوفها، والتحديث الجاي يعرف يعوّضها.
      بنستبدل من النهارده ورايح بس. */
   const today = localDateKey();
@@ -8316,6 +8748,8 @@ async function generateWeeklyPlan() {
   if(res) res.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
+let planMovedNote = '';
+
 function renderPlanResult(plan, subs, unscheduled) {
   const res = document.getElementById('planResult');
   if(!res) return;
@@ -8325,6 +8759,8 @@ function renderPlanResult(plan, subs, unscheduled) {
   if(!clean) { res.innerHTML = ''; return; }
   plan = clean;
   const today = localDateKey();
+  const profile = weekProfileSaved() ? weekProfileLoad() : null;
+
   const progress = planProgressFromState(plan);
   let doneCount = 0, missedCount = 0;
   progress.forEach(p => { doneCount += (p.completed || []).length; missedCount += (p.missed || []).length; });
@@ -8334,15 +8770,42 @@ function renderPlanResult(plan, subs, unscheduled) {
 
   const futureDays = plan.days.filter(d => d.date >= today);
   const futureSlots = futureDays.reduce((n, d) => n + d.slots.length, 0);
-  const shownDays = futureSlots ? plan.days : plan.days.filter(d => d.date < today);
+  let visible = futureSlots ? futureDays.slice(0, 8) : plan.days.filter(d => d.date < today).slice(-3);
+  if(!visible.length) visible = plan.days.slice(0, 7);
+
+  /* اليوم المختار: النهارده لو فيه جلسات، وإلا أول يوم فيه جلسات */
+  if(!planDaySel || !visible.some(d => d.date === planDaySel)) {
+    const todayDay = visible.find(d => d.date === today);
+    const withSlots = visible.find(d => (d.slots || []).length);
+    if(todayDay && (todayDay.slots || []).length) planDaySel = todayDay.date;
+    else if(withSlots) planDaySel = withSlots.date;
+    else planDaySel = todayDay ? todayDay.date : visible[0].date;
+  }
+  const selDay = visible.find(d => d.date === planDaySel) || visible[0];
+
+  const pills = visible.map(d => {
+    const dt = parseDateKey(d.date);
+    const count = (d.slots || []).length;
+    let dots = '';
+    for(let k = 0; k < Math.min(count, 4); k++) dots += '<i></i>';
+    return `<button type="button" class="tt-day${d.date === today ? ' today' : ''}${d.date === planDaySel ? ' sel' : ''}" onclick="planSelectDay('${d.date}')" aria-label="خطة ${escapeHTML(d.label || d.date)}">
+      <span class="tt-day-name">${PLAN_DAY_NAMES[dt ? dt.getDay() : 0]}</span>
+      <span class="tt-day-num">${dt ? dt.getDate() : ''}</span>
+      <span class="tt-day-count">${dots || '—'}</span>
+    </button>`;
+  }).join('');
+
   const unsched = (unscheduled === undefined || unscheduled === null) ? (plan.unscheduled || 0) : unscheduled;
   const chips = planChipSubs(plan, subs).map(s =>
     `<span style="font-size:.72rem;background:var(--red-light);color:var(--red);padding:.25rem .6rem;border-radius:8px;font-weight:700">🔥 أولوية: ${escapeHTML(s.name)} (امتحان ${s.daysLeft === 0 ? 'النهارده' : 'بعد ' + s.daysLeft + ' يوم'})</span>`).join(' ');
-  /* مفيش ولا جلسة في الأيام الجاية: نقول السبب الحقيقي بدل ما نعرض سبع أيام فاضية */
+
   const emptyState = futureSlots ? '' : `<div style="padding:.9rem 1rem;background:var(--amber-light);border:1px solid var(--amber);border-radius:12px;margin-bottom:.6rem">
         <div style="font-weight:800;font-size:.88rem;color:var(--ink);margin-bottom:.35rem">⚠️ مفيش جلسات في الأيام الجاية</div>
-        <div style="font-size:.8rem;color:var(--ink2);line-height:1.9">غالبًا امتحاناتك جاية قبل الساعات الفاضية اللي كتبتها، فمفيش وقت تذاكر فيه. زوّد ساعات النهارده وبكرة، أو راجع تواريخ الامتحانات لو واحدة منهم غلط.</div>
+        <div style="font-size:.8rem;color:var(--ink2);line-height:1.9">غالبًا امتحاناتك جاية قبل الساعات الفاضية اللي كتبتها، فمفيش وقت تذاكر فيه. راجع أسبوعك فوق، أو زوّد سقف المذاكرة في اليوم، أو راجع تواريخ الامتحانات لو واحدة منهم غلط.</div>
       </div>`;
+
+  const movedNote = planMovedNote ? `<div class="tt-moved">${escapeHTML(planMovedNote)}</div>` : '';
+
   res.innerHTML = `
     <div class="card" style="border:1.5px solid var(--green)">
       <div class="section-head" style="margin-bottom:.75rem">
@@ -8351,30 +8814,12 @@ function renderPlanResult(plan, subs, unscheduled) {
       </div>
       ${chips ? `<div style="display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:.75rem">${chips}</div>` : ''}
       ${emptyState}
-      ${shownDays.map(d => `
-        <div style="padding:.65rem .75rem;background:${d.date === today ? 'var(--green-light)' : 'var(--surface2)'};border-radius:10px;margin-bottom:.5rem;border:${d.date === today ? '1.5px solid var(--green)' : '1px solid var(--border)'}">
-          <div style="font-weight:800;font-size:.88rem;color:var(--ink);margin-bottom:.3rem">${d.date === today ? '📍 ' : ''}${escapeHTML(d.label)}</div>
-          ${d.slots.length ? d.slots.map((s, i) => {
-            const sessions = Math.round(s.minutes / 50);
-            const st = planSlotState(d, s);
-            const markable = d.date <= today;
-            const chip = st === 'done'
-              ? '<span style="font-size:.68rem;font-weight:700;color:var(--green);background:var(--green-light);padding:.1rem .45rem;border-radius:6px">✓ خلصت</span>'
-              : st === 'missed'
-                ? '<span style="font-size:.68rem;font-weight:700;color:var(--red);background:var(--red-light);padding:.1rem .45rem;border-radius:6px">✗ فاتت</span>'
-                : '';
-            const controls = !markable ? '' : (st === 'pending'
-              ? `<button class="btn-sm" title="خلصت الجلسة" aria-label="خلصت الجلسة" style="font-size:.72rem;padding:.05rem .45rem;color:var(--green);border-color:var(--green)" onclick="planMarkSlot('${d.date}',${i},'done')">✓</button>`
-                + `<button class="btn-sm" title="الجلسة فاتت" aria-label="الجلسة فاتت" style="font-size:.72rem;padding:.05rem .45rem;color:var(--red);border-color:var(--red)" onclick="planMarkSlot('${d.date}',${i},'missed')">✗</button>`
-              : `<button class="btn-sm" title="تراجع" aria-label="تراجع" style="font-size:.72rem;padding:.05rem .4rem" onclick="planMarkSlot('${d.date}',${i},'undo')">↩️</button>`);
-            return `<div style="display:flex;align-items:center;gap:.4rem;font-size:.82rem;color:var(--ink2);padding:.15rem 0;${st === 'done' ? 'opacity:.8' : ''}">
-              <span style="flex:1;${st === 'done' ? 'text-decoration:line-through' : ''}">📖 ${escapeHTML(s.name)} - ${s.minutes} د (${sessions > 1 ? sessions + ' جلسات' : 'جلسة'} 50 د)</span>
-              ${chip}${controls}
-            </div>`;
-          }).join('') : '<div style="font-size:.78rem;color:var(--ink3)">راحة أو مفيش ساعات متاحة 😌</div>'}
-        </div>`).join('')}
-      ${unsched > 0 ? `<div style="font-size:.75rem;color:var(--amber);margin:.5rem 0">⚠️ ${unsched} جلسة متلحقتش عشان ساعاتك قليلة أو الامتحانات قريبة، زوّد ساعاتك واعمل الخطة تاني.</div>` : ''}
-      ${hasHistory ? `<div style="font-size:.75rem;color:var(--ink3);margin-top:.7rem">📊 في الأيام اللي فاتت: ${planArCount(doneCount, 'خلصت')}${doneCount && missedCount ? ' و' : ''}${planArCount(missedCount, 'فاتت')}. التحديث بيراعي الاتنين.</div>` : ''}
+      ${movedNote}
+      <div class="tt-days">${pills}</div>
+      ${planRenderTimeline(selDay, profile)}
+      ${planRenderLegend(visible)}
+      ${unsched > 0 ? `<div style="font-size:.75rem;color:var(--amber);margin:.6rem 0 0">⚠️ ${unsched} جلسة متلحقتش عشان ساعاتك قليلة أو الامتحانات قريبة، زوّد ساعاتك واعمل الخطة تاني.</div>` : ''}
+      ${hasHistory ? `<div style="font-size:.75rem;color:var(--ink3);margin-top:.6rem">📊 في الأيام اللي فاتت: ${planArCount(doneCount, 'خلصت')}${doneCount && missedCount ? ' و' : ''}${planArCount(missedCount, 'فاتت')}. اللي فات بيتنقل لباقي الأسبوع تلقائياً.</div>` : ''}
       <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.85rem">
         <button class="btn-primary" onclick="planAddTodayTasks()" style="font-size:.85rem;padding:.6rem 1.1rem">📋 أضف جلسات النهارده لمهامي</button>
         <button class="btn-sm" onclick="generateWeeklyPlan()" style="font-size:.85rem;padding:.6rem 1.1rem">${hasHistory ? '🔄 حدّث باقي الأسبوع' : '🔄 اعمل الخطة تاني'}</button>
@@ -8385,24 +8830,64 @@ function renderPlanResult(plan, subs, unscheduled) {
     </div>`;
 }
 
-function planAddTodayTasks() {
+function planMarkSlot(date, idx, mark) {
   const plan = planLoad();
-  if(!plan) { showToast('اعمل الخطة الأول'); return; }
-  const today = localDateKey();
-  const day = (plan.days || []).find(d => d.date === today);
-  if(!day || !day.slots.length) { showToast('مفيش جلسات مخططة للنهارده'); return; }
-  let added = 0;
-  day.slots.forEach(s => {
-    const existing = planSlotTask(day, s);
-    if(existing) { s.taskId = existing.id; return; }
-    const t = planCreateTask(today, s);
-    s.taskId = t.id;
-    added++;
-  });
-  planRefreshTasks();
+  if(!plan) return;
+  const day = plan.days.find(d => d && d.date === date);
+  if(!day || !Array.isArray(day.slots) || !day.slots[idx]) return;
+  const slot = day.slots[idx];
+  let toast = '';
+
+  if(mark === 'done') {
+    let t = planSlotTask(day, slot);
+    if(!t) { t = planCreateTask(day.date, slot); planRefreshTasks(); }
+    if(t) {
+      const starsBefore = userStars;
+      planTaskComplete(t.id);
+      slot.taskId = t.id;
+      slot.state = 'done';
+      const gained = userStars - starsBefore;
+      toast = gained > 0
+        ? '✅ تمام، الجلسة اتحسبت +' + gained + ' ⭐'
+        : '✅ تمام، الجلسة اتحسبت. النجوم بتتحسب لما تذاكر المهمة ١٠ دقايق أو بجلسة تركيز';
+    } else {
+      slot.state = 'done';
+      toast = '✅ تمام، الجلسة اتحسبت';
+    }
+  } else if(mark === 'missed') {
+    slot.state = 'missed';
+    toast = '✗ اتسجلت إنها فاتت';
+  } else {
+    /* تراجع: بنرجّع الجلسة "لسه" بشكل صريح، فبتشتغل حتى على يوم عدّى */
+    const t = planSlotTask(day, slot);
+    if(t && t.done) toggleTask(t.id);
+    slot.state = 'pending';
+    toast = '↩️ رجعت الجلسة زي ما كانت';
+  }
+
   planSave(plan);
-  renderPlanResult(plan, plan.subs, plan.unscheduled);
-  showToast(added ? '✅ اتضافت ' + added + ' مهمة للنهارده' : 'مهام النهارده موجودة بالفعل في قايمتك');
+
+  /* فاتت؟ بتتنقل لباقي الأسبوع بدل ما الخطة تنهار */
+  let shown = plan;
+  if(mark === 'missed') {
+    const red = planRedistribute(plan);
+    if(red && red.moved) {
+      shown = red.plan;
+      const first = red.list[0];
+      planFlash = first ? { date: first.date, name: first.name } : null;
+      planDaySel = first ? first.date : planDaySel;
+      planMovedNote = '↩️ ' + red.moved + (red.moved === 1 ? ' جلسة اتنقلت' : ' جلسات اتنقلوا')
+        + ' لباقي الأسبوع، أولها ' + planDateLabel(first.date) + ' الساعة ' + wpFmt(first.start);
+      setTimeout(() => { planFlash = null; }, 2600);
+    } else if(!weekProfileSaved()) {
+      toast = '✗ اتسجلت إنها فاتت. سجّل أسبوعك فوق عشان أنقلها لوحدها';
+    } else {
+      toast = '✗ اتسجلت إنها فاتت، ومفيش وقت فاضي كفاية أنقلها فيه. وسّع ساعاتك';
+    }
+  }
+
+  renderPlanResult(shown, shown.subs, shown.unscheduled);
+  showToast(toast);
 }
 
 /* ─── WEEKLY ACHIEVEMENT SHARE CARD ─── */
@@ -8956,6 +9441,731 @@ function copyStreakCode() {
   if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(code).then(done).catch(() => showToast('الكود: ' + code));
   else showToast('الكود: ' + code);
 }
+</script>
+<script>
+
+/* ══════════════════════════════════════════════════════════════════════
+   BAND 19 — SESSION REFLECTION
+   نهاية كل جلسة تركيز بتسأل سؤال واحد: خلصت اللي كنت بتحاول تخلصه؟
+   الإجابة بتتسجّل، وبتروح للخطة كإشارة إن الوقت المخصص للمادة صغير.
+   السؤال مش عشان يعدّ الجلسات — عشان يعرف إذا كانت الجلسة كفاية.
+   ══════════════════════════════════════════════════════════════════════ */
+const REFLECT_LOG_MAX = 80;
+let pomoReflectPending = null;
+
+function reflectLog() {
+  const v = readJSON('pomoReflectLog', []);
+  return Array.isArray(v) ? v.filter(x => x && typeof x === 'object') : [];
+}
+function reflectPush(entry) {
+  const log = reflectLog();
+  log.push(entry);
+  writeStoredJSON('pomoReflectLog', log.slice(-REFLECT_LOG_MAX));
+}
+/* إحصائية لكل مادة: كام مرة الوقت طلع صغير وكام مرة كان كفاية */
+function reflectFitMap() {
+  const v = readJSON('pomoSlotFit', {});
+  return (v && typeof v === 'object' && !Array.isArray(v)) ? v : {};
+}
+function reflectBumpFit(subject, tooShort) {
+  if(!subject) return;
+  const map = reflectFitMap();
+  const cur = (map[subject] && typeof map[subject] === 'object') ? map[subject] : {};
+  const short = Math.max(0, Number(cur.short) || 0);
+  const ok = Math.max(0, Number(cur.ok) || 0);
+  map[subject] = tooShort ? { short: short + 1, ok: ok } : { short: short, ok: ok + 1 };
+  writeStoredJSON('pomoSlotFit', map);
+}
+
+/* المهمة المختارة في المؤقت = اللي بيسأل عنها */
+function pomoReflectContext() {
+  const sel = document.getElementById('pomoTaskSelect');
+  const id = sel && sel.value ? sel.value : '';
+  const t = id ? tasks.find(x => String(x.id) === String(id)) : null;
+  return {
+    taskId: id || null,
+    taskName: t ? String(t.name || '') : '',
+    subject: t ? String(t.subject || '') : '',
+    at: Date.now()
+  };
+}
+
+function pomoAskReflection() {
+  if(pomoReflectPending) return;                 /* لو لسه فيه سؤال مفتوح، ما نكدّسش */
+  const wrap = document.getElementById('pomoReflect');
+  if(!wrap) return;
+  const ctx = pomoReflectContext();
+  pomoReflectPending = ctx;
+  document.getElementById('pomoReflectStep1').style.display = 'block';
+  document.getElementById('pomoReflectStep2').style.display = 'none';
+  const kicker = document.getElementById('pomoReflectKicker');
+  if(kicker) kicker.textContent = 'جلسة ' + (pomoSettings.work || 25) + ' دقيقة خلصت';
+  const sub = document.getElementById('pomoReflectSub');
+  if(sub) {
+    sub.textContent = ctx.taskName
+      ? '«' + ctx.taskName + '» ، السؤال بيتسجّل مع الجلسة، والخطة بتتظبط عليه بعدين.'
+      : 'مفيش مهمة مختارة في المؤقت، فالإجابة بتتسجّل للمادة بس. المرة الجاية اختار المهمة قبل ما تبدأ.';
+  }
+  wrap.classList.add('open');
+  wrap.setAttribute('aria-hidden', 'false');
+}
+
+function pomoReflectAnswer(answer) {
+  const p = pomoReflectPending;
+  if(!p) { pomoReflectClose('later'); return; }
+  reflectPush({ at: Date.now(), taskId: p.taskId, name: p.taskName, subject: p.subject, answer: answer });
+  reflectBumpFit(p.subject, answer === 'no');
+
+  if(answer === 'yes') {
+    /* قال خلص — بنعلّم المهمة منجزة من نفس مسار الإنجاز بتاع التطبيق (نجوم وحالة) */
+    let finished = false;
+    if(p.taskId) {
+      const t = tasks.find(x => String(x.id) === String(p.taskId));
+      if(t && !t.done) {
+        planTaskComplete(t.id);
+        finished = true;
+      }
+    }
+    pomoReflectClose('yes');
+    if(finished) showToast('✓ تمام، علّمت المهمة كمنجزة');
+    else showToast('✓ تمام، اتسجّل إن الجلسة كفّت');
+    return;
+  }
+
+  /* لأ: المهمة أكبر من الجلسة — بنقترح التقسيم بدل ما نسيبها تتكرر */
+  document.getElementById('pomoReflectStep1').style.display = 'none';
+  const step2 = document.getElementById('pomoReflectStep2');
+  if(step2) step2.style.display = 'block';
+  const sub = document.getElementById('pomoReflectSplitSub');
+  if(sub) {
+    sub.textContent = p.taskName
+      ? '«' + p.taskName + '» محتاجة أكتر من ' + (pomoSettings.work || 25) + ' دقيقة. لو قسمتها لجزئين، كل جزء يبقى جلسة لوحده، ومش هتحس إنك ورا.'
+      : 'مفيش مهمة مختارة، فمفيش حاجة أقسمها. سجّلت إن الوقت كان صغير، والخطة الجاية هتدّي المادة وقت أكتر.';
+  }
+  const splitBtn = document.getElementById('pomoReflectSplitBtn');
+  if(splitBtn) splitBtn.style.display = p.taskId ? 'block' : 'none';
+  const foot = document.getElementById('pomoReflectFoot');
+  if(foot) foot.textContent = p.subject
+    ? 'الخطة الجاية هتزوّد وقت «' + p.subject + '» تلقائياً.'
+    : 'الخطة الجاية هتزوّد وقت المادة تلقائياً.';
+}
+
+function pomoReflectSplit() {
+  const p = pomoReflectPending;
+  if(!p || !p.taskId) { pomoReflectClose('keep'); return; }
+  const t = tasks.find(x => String(x.id) === String(p.taskId));
+  if(!t) { showToast('المهمة مش موجودة، يمكن اتمسحت'); pomoReflectClose('keep'); return; }
+
+  const base = String(t.name || '').replace(/\s*[—–-]?\s*\(?جزء\s*[١٢12]\)?\s*$/, '').trim() || 'المهمة';
+  t.name = base + ' (جزء ١)';
+  const idx = tasks.indexOf(t);
+  const second = Object.assign({}, t, {
+    id: uid(),
+    name: base + ' (جزء ٢)',
+    done: false,
+    status: 'todo',
+    rewarded: false,
+    pomoStudied: false,
+    splitFrom: t.id,
+    created: new Date().toISOString(),
+    createdAtMs: Date.now()
+  });
+  delete second.completedAt;
+  tasks.splice(idx + 1, 0, second);
+  saveTasks();
+  renderTasks();
+  renderDashboard();
+  updatePomoTaskSelect();
+
+  /* الخطة كمان تتعلم: جلسة زيادة للمادة، متحطوطة في أول وقت فاضي */
+  const moved = planCarryExtra(t.subject || p.subject, Math.round(Number(pomoSettings.work) || 25));
+  pomoReflectClose('split');
+  showToast(moved ? '✂️ اتقسمت لجزئين، وزوّدت جلسة للمادة في الخطة' : '✂️ اتقسمت لجزئين');
+}
+
+function pomoReflectClose(reason) {
+  const wrap = document.getElementById('pomoReflect');
+  if(wrap) {
+    wrap.classList.remove('open');
+    wrap.setAttribute('aria-hidden', 'true');
+  }
+  if(reason === 'keep') showToast('تمام، سيبناها زي ما هي');
+  pomoReflectPending = null;
+}
+
+document.addEventListener('keydown', e => {
+  if(e.key === 'Escape' && pomoReflectPending) pomoReflectClose('later');
+});
+
+/* ══════════════════════════════════════════════════════════════════════
+   BAND 20 — WEEK PROFILE (أسبوعك الحقيقي)
+   الطالب بيدخل مدرسته ودروسه مرة واحدة في خمس دقايق، والموقع بيحوّل
+   ده لوقت فاضي حقيقي كل يوم. الخطة بتتحط في الوقت ده، مش في وقت وهمي.
+   ══════════════════════════════════════════════════════════════════════ */
+const WP_DAY_NAMES = ['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+const WP_BUFFER_MIN = 15;        /* تنقّل بين البيت والمدرسة أو الدرس */
+const WP_MIN_WINDOW_MIN = 40;    /* أقل وقت فاضي يستاهل جلسة */
+const WP_DEFAULT_CAP_MIN = 240;  /* سقف المذاكرة في اليوم — الطالب مش هيفضل يذاكر ٩ ساعات */
+
+function wpMinutes(value) {
+  const m = /^(\d{1,2}):(\d{2})$/.exec(String(value == null ? '' : value).trim());
+  if(!m) return -1;
+  const h = Number(m[1]), mi = Number(m[2]);
+  if(!(h >= 0 && h <= 23 && mi >= 0 && mi <= 59)) return -1;
+  return h * 60 + mi;
+}
+function wpTime(value, fallback) {
+  return wpMinutes(value) >= 0 ? String(value).trim() : fallback;
+}
+function wpFmt(min) {
+  const m = Math.max(0, Math.round(min));
+  return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+}
+function wpDur(min) {
+  const m = Math.max(0, Math.round(min));
+  const h = Math.floor(m / 60), r = m % 60;
+  if(!h) return r + 'د';
+  return h + 'س' + (r ? ' ' + r + 'د' : '');
+}
+
+function weekProfileDefault() {
+  const school = [];
+  for(let d = 0; d < 7; d++) {
+    /* الأسبوع المصري: أحد–خميس مدرسة، جمعة وسبت إجازة */
+    school.push({ on: d <= 4, from: '08:00', to: '14:00' });
+  }
+  return { wake: '07:00', bed: '23:00', capMin: WP_DEFAULT_CAP_MIN, school: school, lessons: [] };
+}
+
+function weekProfileNormalize(raw) {
+  const def = weekProfileDefault();
+  if(!raw || typeof raw !== 'object' || Array.isArray(raw)) return def;
+  const out = {
+    wake: wpTime(raw.wake, def.wake),
+    bed: wpTime(raw.bed, def.bed),
+    capMin: clampNumber(raw.capMin, 60, 720, WP_DEFAULT_CAP_MIN),
+    school: [],
+    lessons: []
+  };
+  if(wpMinutes(out.bed) <= wpMinutes(out.wake)) out.bed = '23:00';
+  for(let d = 0; d < 7; d++) {
+    const src = Array.isArray(raw.school) && raw.school[d] && typeof raw.school[d] === 'object' ? raw.school[d] : null;
+    const base = def.school[d];
+    let from = wpTime(src && src.from, base.from);
+    let to = wpTime(src && src.to, base.to);
+    if(wpMinutes(to) <= wpMinutes(from)) to = wpFmt(Math.min(23 * 60, wpMinutes(from) + 120));
+    out.school.push({ on: src ? src.on === true : base.on, from: from, to: to });
+  }
+  (Array.isArray(raw.lessons) ? raw.lessons : []).forEach(l => {
+    if(!l || typeof l !== 'object') return;
+    const day = Math.round(Number(l.day));
+    if(!(day >= 0 && day <= 6)) return;
+    const from = wpTime(l.from, ''), to = wpTime(l.to, '');
+    if(wpMinutes(from) < 0 || wpMinutes(to) < 0) return;
+    if(wpMinutes(to) <= wpMinutes(from)) return;
+    out.lessons.push({ name: String(l.name == null ? '' : l.name).slice(0, 40), day: day, from: from, to: to });
+  });
+  out.lessons.sort((a, b) => a.day - b.day || wpMinutes(a.from) - wpMinutes(b.from));
+  return out;
+}
+
+function weekProfileLoad() { return weekProfileNormalize(readJSON('weekProfile', null)); }
+function weekProfileSaved() {
+  try { return localStorage.getItem('weekProfile') !== null; } catch(e) { return false; }
+}
+function weekProfileSave(p) {
+  const clean = weekProfileNormalize(p);
+  writeStoredJSON('weekProfile', clean);
+  return clean;
+}
+function weekProfileSignature(p) {
+  const c = p || weekProfileLoad();
+  return JSON.stringify([c.wake, c.bed, c.capMin, c.school, c.lessons]);
+}
+
+/* الوقت الفاضي الحقيقي في اليوم ده: نافذة اليوم ناقص المدرسة والدروس */
+function weekProfileWindows(profile, wd) {
+  const p = profile || weekProfileLoad();
+  const start = Math.max(0, wpMinutes(p.wake));
+  const end = Math.min(24 * 60, wpMinutes(p.bed));
+  if(!(end > start)) return [];
+  const blocks = [];
+  const s = p.school[wd];
+  if(s && s.on) blocks.push([wpMinutes(s.from) - WP_BUFFER_MIN, wpMinutes(s.to) + WP_BUFFER_MIN]);
+  (p.lessons || []).forEach(l => {
+    if(l.day !== wd) return;
+    blocks.push([wpMinutes(l.from) - WP_BUFFER_MIN, wpMinutes(l.to) + WP_BUFFER_MIN]);
+  });
+  blocks.sort((a, b) => a[0] - b[0]);
+  const out = [];
+  let cur = start;
+  blocks.forEach(pair => {
+    const a = Math.max(start, Math.min(end, pair[0]));
+    const b = Math.max(start, Math.min(end, pair[1]));
+    if(b <= cur) return;
+    if(a > cur) out.push([cur, a]);
+    cur = Math.max(cur, b);
+  });
+  if(cur < end) out.push([cur, end]);
+  return out.filter(w => w[1] - w[0] >= WP_MIN_WINDOW_MIN);
+}
+
+/* ساعات اليوم = الوقت الفاضي الحقيقي، بس في حدود سقف المذاكرة */
+function weekProfileHours(profile) {
+  const p = profile || weekProfileLoad();
+  const cap = clampNumber(p.capMin, 60, 720, WP_DEFAULT_CAP_MIN);
+  const out = [];
+  for(let d = 0; d < 7; d++) {
+    const free = weekProfileWindows(p, d).reduce((n, w) => n + (w[1] - w[0]), 0);
+    out.push(Math.round(Math.min(free, cap) / 30) / 2);
+  }
+  return out;
+}
+
+/* ─── واجهة أسبوعك ─── */
+function wbRender() {
+  const schoolBox = document.getElementById('wbSchool');
+  if(!schoolBox) return;
+  const p = weekProfileLoad();
+  schoolBox.innerHTML = p.school.map((s, d) => `
+    <div class="wb-row${s.on ? '' : ' off'}">
+      <span class="wb-day">${WP_DAY_NAMES[d]}</span>
+      <button type="button" class="wb-chip${s.on ? ' on' : ''}" onclick="wbToggleDay(${d})">${s.on ? 'مدرسة' : 'إجازة'}</button>
+      <input class="wb-time" type="time" lang="en-GB" value="${s.from}" ${s.on ? '' : 'disabled'} data-wb="school-from" data-d="${d}" onchange="wbReadForm()" aria-label="بداية مدرسة ${WP_DAY_NAMES[d]}">
+      <input class="wb-time" type="time" lang="en-GB" value="${s.to}" ${s.on ? '' : 'disabled'} data-wb="school-to" data-d="${d}" onchange="wbReadForm()" aria-label="نهاية مدرسة ${WP_DAY_NAMES[d]}">
+    </div>`).join('');
+
+  const lessonsBox = document.getElementById('wbLessons');
+  if(lessonsBox) {
+    lessonsBox.innerHTML = p.lessons.length ? p.lessons.map((l, i) => `
+      <div class="wb-row" style="flex-wrap:wrap">
+        <input class="wb-time" type="text" style="flex:1 1 100%;text-align:right;padding-inline:.5rem;font-family:Tajawal,sans-serif" value="${escapeHTML(l.name)}" placeholder="اسم الدرس أو السنتر (اختياري)" data-wb="lesson-name" data-i="${i}" onchange="wbReadForm()" aria-label="اسم الدرس">
+        <select class="wb-time" data-wb="lesson-day" data-i="${i}" onchange="wbReadForm()" aria-label="يوم الدرس">
+          ${WP_DAY_NAMES.map((n, d) => `<option value="${d}"${d === l.day ? ' selected' : ''}>${n}</option>`).join('')}
+        </select>
+        <input class="wb-time" type="time" lang="en-GB" value="${l.from}" data-wb="lesson-from" data-i="${i}" onchange="wbReadForm()" aria-label="بداية الدرس">
+        <input class="wb-time" type="time" lang="en-GB" value="${l.to}" data-wb="lesson-to" data-i="${i}" onchange="wbReadForm()" aria-label="نهاية الدرس">
+        <button type="button" class="wb-chip" onclick="wbRemoveLesson(${i})" aria-label="امسح الدرس">✕</button>
+      </div>`).join('')
+      : '<p style="font-size:.78rem;color:var(--ink3);margin:.2rem 0 .4rem;line-height:1.8">مفيش دروس مسجّلة. لو عندك سنتر أو درس خصوصي، ضيفه هنا عشان الخطة تحسبه ومتحطش جلسة في وقته.</p>';
+  }
+
+  const wakeEl = document.getElementById('wbWake');
+  const bedEl = document.getElementById('wbBed');
+  const capEl = document.getElementById('wbCap');
+  if(wakeEl) wakeEl.value = p.wake;
+  if(bedEl) bedEl.value = p.bed;
+  if(capEl) capEl.value = Math.round(p.capMin / 60 * 10) / 10;
+
+  wbFreeChips(p);
+}
+
+function wbFreeChips(p) {
+  const box = document.getElementById('wbFree');
+  if(!box) return;
+  const profile = p || weekProfileLoad();
+  const cap = clampNumber(profile.capMin, 60, 720, WP_DEFAULT_CAP_MIN);
+  let total = 0;
+  box.innerHTML = WP_DAY_NAMES.map((n, d) => {
+    const free = weekProfileWindows(profile, d).reduce((a, w) => a + (w[1] - w[0]), 0);
+    const use = Math.min(free, cap);
+    total += use;
+    return `<span class="wb-free-item${use ? '' : ' zero'}">${n} ${use ? wpDur(use) : 'مشغول'}</span>`;
+  }).join('');
+  const badge = document.getElementById('wbState');
+  if(badge) badge.textContent = '⏳ متاح للخطة: ' + wpDur(total) + ' في الأسبوع';
+}
+
+function wbReadForm() {
+  const p = weekProfileLoad();
+  document.querySelectorAll('[data-wb="school-from"]').forEach(el => {
+    const d = Number(el.getAttribute('data-d'));
+    if(p.school[d]) p.school[d].from = wpTime(el.value, p.school[d].from);
+  });
+  document.querySelectorAll('[data-wb="school-to"]').forEach(el => {
+    const d = Number(el.getAttribute('data-d'));
+    if(p.school[d]) p.school[d].to = wpTime(el.value, p.school[d].to);
+  });
+  const lessons = [];
+  document.querySelectorAll('[data-wb="lesson-day"]').forEach(el => {
+    const i = Number(el.getAttribute('data-i'));
+    const row = el.parentNode;
+    const nameEl = row.querySelector('[data-wb="lesson-name"]');
+    const fromEl = row.querySelector('[data-wb="lesson-from"]');
+    const toEl = row.querySelector('[data-wb="lesson-to"]');
+    lessons.push({
+      name: nameEl ? nameEl.value : '',
+      day: Number(el.value),
+      from: fromEl ? fromEl.value : '',
+      to: toEl ? toEl.value : ''
+    });
+    void i;
+  });
+  p.lessons = lessons;
+  const wakeEl = document.getElementById('wbWake');
+  const bedEl = document.getElementById('wbBed');
+  const capEl = document.getElementById('wbCap');
+  if(wakeEl) p.wake = wpTime(wakeEl.value, p.wake);
+  if(bedEl) p.bed = wpTime(bedEl.value, p.bed);
+  if(capEl) {
+    const hrs = Number(capEl.value);
+    p.capMin = clampNumber(isFinite(hrs) ? hrs * 60 : WP_DEFAULT_CAP_MIN, 60, 720, WP_DEFAULT_CAP_MIN);
+  }
+  const saved = weekProfileSave(p);
+  wbFreeChips(saved);
+  wbApplyHours(true);
+}
+
+function wbToggleDay(d) {
+  const p = weekProfileLoad();
+  if(!p.school[d]) return;
+  p.school[d].on = !p.school[d].on;
+  weekProfileSave(p);
+  wbRender();
+  wbApplyHours(true);
+}
+
+function wbAddLesson() {
+  const p = weekProfileLoad();
+  p.lessons.push({ name: '', day: new Date().getDay(), from: '17:00', to: '19:00' });
+  weekProfileSave(p);
+  wbRender();
+  wbApplyHours(true);
+  const rows = document.querySelectorAll('[data-wb="lesson-name"]');
+  if(rows.length) { try { rows[rows.length - 1].focus({ preventScroll: true }); } catch(e) {} }
+}
+
+function wbRemoveLesson(i) {
+  const p = weekProfileLoad();
+  p.lessons.splice(i, 1);
+  weekProfileSave(p);
+  wbRender();
+  wbApplyHours(true);
+}
+
+/* بيمشي ساعات الخطة على أسبوعه. لو الطالب عدّل الساعات بإيده، التعديل بيفضل
+   لحد ما يغيّر أسبوعه — بنقارن بصمة الأسبوع مش بنكتب فوقه كل مرة. */
+function wbApplyHours(force) {
+  if(!weekProfileSaved()) return;
+  const p = weekProfileLoad();
+  const sig = weekProfileSignature(p);
+  let last = null;
+  try { last = localStorage.getItem('planHoursSig'); } catch(e) {}
+  if(!force && last === sig) return;
+  const hours = weekProfileHours(p);
+  hours.forEach((h, wd) => {
+    const inp = document.getElementById('planHours_' + wd);
+    if(inp) inp.value = h;
+  });
+  writeStoredJSON('planHours', hours);
+  try { localStorage.setItem('planHoursSig', sig); } catch(e) {}
+  if(typeof planHoursSummary === 'function') planHoursSummary();
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   BAND 21 — PLAN TIMES
+   الجلسة بتاخد وقت حقيقي في اليوم. لو الطالب مسجّل أسبوعه، بنحطها في أول
+   فراغ مناسب حوالين المدرسة والدروس؛ ولو مش مسجّل، الخطة بتفضل بالشكل
+   القديم (جلسات من غير وقت) — مفيش حاجة بتتكسر.
+   ══════════════════════════════════════════════════════════════════════ */
+const PLAN_SESSION_MIN = 50;
+const PLAN_BREAK_MIN = 10;
+
+function planFindStart(windows, busy, need) {
+  const blocks = busy.slice().sort((a, b) => a[0] - b[0]);
+  for(let i = 0; i < windows.length; i++) {
+    const ws = windows[i][0], we = windows[i][1];
+    let cur = ws;
+    for(let j = 0; j < blocks.length; j++) {
+      const bs = blocks[j][0], be = blocks[j][1];
+      if(be <= cur) continue;
+      if(bs - cur >= need) break;
+      cur = be + PLAN_BREAK_MIN;
+      if(cur + need > we) break;
+    }
+    if(cur + need <= we) return cur;
+  }
+  return null;
+}
+
+/* requests: [{name, minutes, carryFrom}] → {placed, left} */
+function planPlaceInDay(day, requests, capMin) {
+  const windows = Array.isArray(day.windows) ? day.windows : [];
+  const busy = [];
+  (day.slots || []).forEach(s => {
+    if(!s || !isFinite(s.start)) return;
+    busy.push([Number(s.start), Number(s.start) + Math.max(PLAN_SESSION_MIN, Number(s.minutes) || PLAN_SESSION_MIN)]);
+  });
+  const cap = isFinite(capMin) && capMin > 0 ? capMin : 24 * 60;
+  let used = (day.slots || []).reduce((n, s) => n + (isFinite(s.start) ? Math.max(0, Number(s.minutes) || 0) : 0), 0);
+  const placed = [], left = [];
+  requests.forEach(r => {
+    const need = Math.max(PLAN_SESSION_MIN, Math.round(Number(r.minutes) || PLAN_SESSION_MIN));
+    if(used + need > cap) { left.push(r); return; }
+    const start = planFindStart(windows, busy, need);
+    if(start === null) { left.push(r); return; }
+    const slot = { name: r.name, minutes: need, start: start };
+    if(r.carryFrom) slot.carry = r.carryFrom;
+    busy.push([start, start + need + PLAN_BREAK_MIN]);
+    used += need;
+    placed.push(slot);
+  });
+  return { placed: placed, left: left };
+}
+
+function planDayCap(profile) {
+  const p = profile || weekProfileLoad();
+  return clampNumber(p.capMin, 60, 720, WP_DEFAULT_CAP_MIN);
+}
+
+/* بيدي كل جلسة من غير وقت، وقت فاضي حقيقي. الجلسات اللي مش لاقية مكان بتفضل
+   معروضة من غير وقت بدل ما تختفي — الطالب يشوف الحقيقة. */
+function planAssignTimes(plan, hours) {
+  if(!plan || !Array.isArray(plan.days)) return plan;
+  if(!weekProfileSaved()) return plan;
+  const profile = weekProfileLoad();
+  /* مفيش سقف هنا: المولّد نفسه هو اللي بيحدد حجم اليوم من ساعات الطالب،
+     والقاعدة الوحيدة هنا إن الجلسة تلاقي وقت فاضي حقيقي. */
+  const cap = 24 * 60;
+  plan.days.forEach(day => {
+    const d = parseDateKey(day.date);
+    if(!d) return;
+    day.windows = weekProfileWindows(profile, d.getDay());
+    const requests = [];
+    (day.slots || []).forEach(s => {
+      if(!s || isFinite(s.start)) return;
+      requests.push({ name: s.name, minutes: s.minutes, carryFrom: s.carry });
+    });
+    if(!requests.length) return;
+    const res = planPlaceInDay(day, requests, cap);
+    let k = 0;
+    (day.slots || []).forEach(s => {
+      if(!s || isFinite(s.start)) return;
+      if(k < res.placed.length) s.start = res.placed[k++].start;
+    });
+    day.overflow = res.left.length;
+  });
+  void hours;
+  return plan;
+}
+
+/* الجلسات اللي فاتت بتتنقل لباقي الأسبوع بدل ما الخطة تنهار */
+function planRedistribute(plan, extra) {
+  const clean = planNormalize(plan);
+  if(!clean || !weekProfileSaved()) return null;
+  const profile = weekProfileLoad();
+  /* التعويض بيتحط في الوقت الفاضي الحقيقي من غير سقف اليوم:
+     سقف اليوم بيحكم توليد الخطة، لكن الجلسة اللي فاتت لازم تلاقي مكان. */
+  const cap = 24 * 60;
+  const today = localDateKey();
+
+  const carried = new Set();
+  clean.days.forEach(d => (d.slots || []).forEach(s => { if(s && s.carry) carried.add(String(s.carry)); }));
+
+  const wanted = [];
+  clean.days.forEach(d => {
+    if(d.date > today) return;
+    (d.slots || []).forEach(s => {
+      if(!s || s.state !== 'missed') return;
+      const key = d.date + '|' + s.name;
+      if(carried.has(key)) return;
+      wanted.push({ name: s.name, minutes: s.minutes, carryFrom: key });
+    });
+  });
+  if(extra && extra.name && Number(extra.minutes) > 0) {
+    wanted.push({ name: extra.name, minutes: Math.round(Number(extra.minutes)), carryFrom: 'extra|' + today + '|' + extra.name });
+  }
+  if(!wanted.length) return { plan: clean, moved: 0, list: [] };
+
+  const future = clean.days.filter(d => d.date > today).sort((a, b) => a.date < b.date ? -1 : 1);
+  const moved = [];
+  wanted.forEach(req => {
+    for(let i = 0; i < future.length; i++) {
+      const day = future[i];
+      const d = parseDateKey(day.date);
+      if(!d) continue;
+      day.windows = weekProfileWindows(profile, d.getDay());
+      const res = planPlaceInDay(day, [req], cap);
+      if(!res.placed.length) continue;
+      const slot = res.placed[0];
+      day.slots.push(slot);
+      day.slots.sort((a, b) => {
+        const av = isFinite(a.start) ? Number(a.start) : 9999;
+        const bv = isFinite(b.start) ? Number(b.start) : 9999;
+        return av - bv;
+      });
+      moved.push({ name: slot.name, date: day.date, start: slot.start });
+      break;
+    }
+  });
+  if(!moved.length) return { plan: clean, moved: 0, list: [] };
+  const saved = planSave(clean) || clean;
+  return { plan: saved, moved: moved.length, list: moved };
+}
+
+function planCarryExtra(name, minutes) {
+  if(!name) return 0;
+  const res = planRedistribute(planLoad(), { name: name, minutes: minutes });
+  if(!res || !res.moved) return 0;
+  if(typeof planFlash !== 'undefined') planFlash = res.list[0] || null;
+  renderPlanResult(res.plan, res.plan.subs, res.plan.unscheduled);
+  return res.moved;
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   BAND 22 — TIMETABLE (جدول الخطة)
+   الخطة بتتعرض كجدول وقت مصمّم: أعمدة أيام، كروت جلسات بلون المادة،
+   وطول الكارت = طول الجلسة، وخط للوقت الحالي. مش قايمة كلام.
+   ══════════════════════════════════════════════════════════════════════ */
+const TT_PALETTE = ['#4a7c59', '#3a6080', '#c47c2b', '#8a5a8f', '#2f7d7a', '#a8543f', '#5a6b8c', '#7c7a3a'];
+const TT_PX_PER_MIN = 1.0;
+let planDaySel = null;
+let planFlash = null;
+
+function planSubjectColor(name) {
+  const s = String(name == null ? '' : name);
+  let h = 0;
+  for(let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 9973;
+  return TT_PALETTE[h % TT_PALETTE.length];
+}
+
+function planSelectDay(dateKey) {
+  planDaySel = dateKey;
+  const res = document.getElementById('planResult');
+  const plan = planLoad();
+  if(!res || !plan) return;
+  renderPlanResult(plan, plan.subs, plan.unscheduled);
+}
+
+function planDayItems(day, profile) {
+  const d = parseDateKey(day.date);
+  const wd = d ? d.getDay() : 0;
+  const busy = [];
+  if(profile) {
+    const sc = profile.school[wd];
+    if(sc && sc.on) busy.push({ label: '🏫 مدرسة', start: wpMinutes(sc.from), minutes: Math.max(0, wpMinutes(sc.to) - wpMinutes(sc.from)) });
+    (profile.lessons || []).forEach(l => {
+      if(l.day !== wd) return;
+      busy.push({ label: '📚 ' + (l.name || 'درس'), start: wpMinutes(l.from), minutes: Math.max(0, wpMinutes(l.to) - wpMinutes(l.from)) });
+    });
+  }
+  const sessions = [];
+  (day.slots || []).forEach((s, i) => {
+    if(!s || !s.name) return;
+    sessions.push({
+      i: i,
+      slot: s,
+      state: planSlotState(day, s),
+      start: isFinite(s.start) ? Number(s.start) : null,
+      minutes: Math.max(10, Math.round(Number(s.minutes) || PLAN_SESSION_MIN))
+    });
+  });
+  return { busy: busy.filter(b => b.start >= 0), sessions: sessions };
+}
+
+function planRenderTimeline(day, profile) {
+  const items = planDayItems(day, profile);
+  const timed = items.sessions.filter(s => s.start !== null);
+  const chipTime = b => `<span class="tt-time">${wpFmt(b.start)}–${wpFmt(b.start + b.minutes)}</span>`;
+  const busyBar = items.busy.map(b => `<span class="tt-chip">${escapeHTML(b.label)} ${chipTime(b)}</span>`).join('');
+
+  if(!timed.length) {
+    const untimed = items.sessions.length;
+    return `${busyBar ? `<div class="tt-daybar">${busyBar}</div>` : ''}<div class="tt-wrap"><div class="tt-empty">${untimed
+      ? 'الجلسات دي لسه من غير أوقات.<br>سجّل أسبوعك فوق، وبعدها اضغط «حدّث باقي الأسبوع» عشان كل جلسة تاخد وقتها.'
+      : 'مفيش جلسات في اليوم ده، يوم راحة 😌'}</div></div>`;
+  }
+
+  /* المدى على وقت المذاكرة نفسه بس: من أول جلسة لآخر جلسة.
+     المدرسة والدروس بتظهر كشرايط فوق الجدول، وبتترسم جوه بس لو واقعة في المدى. */
+  let t0 = Math.min.apply(null, timed.map(s => s.start)) - 30;
+  let t1 = Math.max.apply(null, timed.map(s => s.start + s.minutes)) + 30;
+  t0 = Math.max(0, Math.floor(t0 / 60) * 60);
+  t1 = Math.min(24 * 60, Math.ceil(t1 / 60) * 60);
+  if(t1 - t0 < 120) t1 = Math.min(24 * 60, t0 + 120);
+  const px = TT_PX_PER_MIN;
+  const height = Math.round((t1 - t0) * px) + 8;
+  const outsideBar = items.busy
+    .filter(b => b.start + b.minutes <= t0 || b.start >= t1)
+    .map(b => `<span class="tt-chip">${escapeHTML(b.label)} ${chipTime(b)}</span>`).join('');
+
+  let html = '';
+  for(let m = t0; m <= t1; m += 30) {
+    const top = Math.round((m - t0) * px);
+    const isHour = m % 60 === 0;
+    if(isHour) {
+      html += `<div class="tt-hour" style="top:${top}px">${wpFmt(m)}</div>`;
+      html += `<div class="tt-line" style="top:${top}px"></div>`;
+    } else {
+      html += `<div class="tt-line half" style="top:${top}px"></div>`;
+    }
+  }
+
+  items.busy.forEach(b => {
+    if(b.start + b.minutes <= t0 || b.start >= t1) return;
+    const from = Math.max(b.start, t0);
+    const top = Math.round((from - t0) * px);
+    const h = Math.max(18, Math.round((b.start + b.minutes - from) * px) - 4);
+    html += `<div class="tt-busy" style="top:${top}px;height:${h}px">${escapeHTML(b.label)}</div>`;
+  });
+
+  const today = localDateKey();
+  const nowMin = new Date().getHours() * 60 + new Date().getMinutes();
+  if(day.date === today && nowMin >= t0 && nowMin <= t1) {
+    html += `<div class="tt-now" style="top:${Math.round((nowMin - t0) * px)}px"></div>`;
+  }
+
+  timed.forEach(s => {
+    const color = planSubjectColor(s.slot.name);
+    const top = Math.round((s.start - t0) * px);
+    const h = Math.max(46, Math.round(s.minutes * px) - 4);
+    const end = s.start + s.minutes;
+    const markable = day.date <= today;
+    const flash = (planFlash && planFlash.date === day.date && planFlash.name === s.slot.name) ? ' flash' : '';
+    let acts = '';
+    if(markable && s.state === 'pending') {
+      acts = `<div class="tt-acts">
+        <button class="tt-act ok" onclick="planMarkSlot('${day.date}',${s.i},'done')" title="خلصت الجلسة" aria-label="خلصت الجلسة">✓</button>
+        <button class="tt-act no" onclick="planMarkSlot('${day.date}',${s.i},'missed')" title="الجلسة فاتت" aria-label="الجلسة فاتت">✗</button>
+      </div>`;
+    } else if(markable) {
+      acts = `<div class="tt-acts"><button class="tt-act" onclick="planMarkSlot('${day.date}',${s.i},'undo')" title="تراجع" aria-label="تراجع">↩</button></div>`;
+    }
+    const carryChip = s.slot.carry ? '<span class="tt-dur" style="color:var(--amber)">↩ متعوّضة</span>' : '';
+    const stateChip = s.state === 'done' ? '<span class="tt-dur" style="color:var(--green)">✓ خلصت</span>'
+      : s.state === 'missed' ? '<span class="tt-dur" style="color:var(--red)">✗ فاتت</span>' : '';
+    html += `<div class="tt-card ${s.state}${flash}" style="top:${top}px;height:${h}px;--c:${color}">
+      <div class="tt-name">${escapeHTML(s.slot.name)}</div>
+      <div class="tt-meta">
+        <span class="tt-time">${wpFmt(s.start)}–${wpFmt(end)}</span>
+        <span class="tt-dur">${s.minutes} د</span>
+        ${stateChip}${carryChip}
+      </div>
+      ${acts}
+    </div>`;
+  });
+
+  return `${outsideBar ? `<div class="tt-daybar">${outsideBar}</div>` : ''}<div class="tt-wrap"><div class="tt-grid" style="height:${height}px">${html}</div></div>`;
+}
+
+function planRenderLegend(days) {
+  const names = [];
+  days.forEach(d => (d.slots || []).forEach(s => { if(s && s.name && names.indexOf(s.name) === -1) names.push(s.name); }));
+  if(!names.length) return '';
+  return `<div class="tt-legend">${names.slice(0, 8).map(n =>
+    `<span style="--c:${planSubjectColor(n)}"><i></i>${escapeHTML(n)}</span>`).join('')}</div>`;
+}
+
+/* الزر اللي بيفتح الخطة بعد ما أسبوعه يتحفظ */
+function wbBuildPlan() {
+  wbReadForm();
+  const hours = weekProfileHours(weekProfileLoad());
+  if(!hours.some(h => h > 0)) { showToast('مفيش وقت فاضي في أسبوعك، راجع ساعات المدرسة والدروس'); return; }
+  const btn = document.getElementById('planGenBtn');
+  if(btn && btn.scrollIntoView) btn.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  setTimeout(() => { generateWeeklyPlan(); }, 140);
+}
+
 </script>
 
 </body>
