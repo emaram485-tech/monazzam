@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>لوحة المالك — مُنَظَّمْ</title>
+<link rel="icon" type="image/png" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700&family=Cairo:wght@600;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f0ede8; --surface:#faf8f5; --surface2:#f5f2ed;
+  --ink:#1e1c1a; --ink2:#6b6560; --ink3:#a09890;
+  --green:#4a7c59; --green-light:#e8f0ea;
+  --amber:#c47c2b; --amber-light:#fdf0e0;
+  --red:#b94040; --red-light:#fce8e8;
+  --blue:#3a6080; --blue-light:#e4edf5;
+  --border:rgba(30,28,26,.08); --shadow:0 2px 12px rgba(30,28,26,.07); --shadow-md:0 4px 24px rgba(30,28,26,.1);
+  --radius:16px; --radius-sm:10px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Tajawal',sans-serif;background:var(--bg);color:var(--ink);min-height:100vh}
+.hidden{display:none !important}
+button{font-family:inherit}
+a{color:var(--green)}
+.muted{color:var(--ink3)}
+.center-screen{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:1.5rem;background:var(--bg);z-index:50;overflow:auto}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow)}
+.btn{border:1px solid var(--border);background:var(--surface);color:var(--ink);padding:.6rem 1rem;border-radius:10px;font-weight:700;font-size:.9rem;cursor:pointer;transition:all .15s}
+.btn:hover{background:var(--surface2)}
+.btn-primary{background:var(--green);border-color:var(--green);color:#fff}
+.btn-primary:hover{filter:brightness(.95);background:var(--green)}
+.btn-danger{background:var(--red-light);border-color:rgba(185,64,64,.35);color:var(--red)}
+.btn-sm{padding:.35rem .7rem;font-size:.8rem;border-radius:8px}
+.input,textarea,select{width:100%;padding:.7rem .9rem;border:1px solid var(--border);border-radius:10px;font-family:inherit;font-size:.92rem;background:var(--surface2);color:var(--ink);outline:none}
+.input:focus,textarea:focus{border-color:var(--green)}
+label.field{display:block;margin-bottom:1rem}
+label.field > span{display:block;font-size:.82rem;font-weight:700;color:var(--ink2);margin-bottom:.35rem}
+
+/* ── gate ── */
+.gate-box{width:100%;max-width:400px;padding:2.25rem 2rem;text-align:center}
+.gate-logo{font-family:Cairo,sans-serif;font-weight:900;font-size:1.7rem;color:var(--green)}
+.gate-sub{color:var(--ink3);font-size:.85rem;margin:.25rem 0 1.5rem}
+.err{background:var(--red-light);color:var(--red);border-radius:10px;padding:.6rem .8rem;font-size:.82rem;margin-top:.75rem;display:none}
+.uid-box{display:flex;gap:.5rem;align-items:center;background:var(--surface2);border:1px dashed var(--border);border-radius:10px;padding:.6rem .75rem;margin:.75rem 0;direction:ltr;justify-content:space-between}
+.uid-box code{font-size:.78rem;color:var(--ink2);word-break:break-all;text-align:left}
+
+/* ── shell ── */
+.shell{display:flex;min-height:100vh}
+.side{width:230px;flex-shrink:0;background:var(--surface);border-left:1px solid var(--border);padding:1.25rem 1rem;display:flex;flex-direction:column;gap:.35rem;position:sticky;top:0;height:100vh}
+.side-logo{display:flex;align-items:center;gap:.5rem;font-family:Cairo,sans-serif;font-weight:900;font-size:1.15rem;color:var(--green);padding:.25rem .5rem 1rem}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--green);display:inline-block}
+.nav-btn{display:flex;align-items:center;gap:.6rem;border:none;background:transparent;color:var(--ink2);padding:.65rem .7rem;border-radius:10px;font-size:.9rem;font-weight:600;cursor:pointer;text-align:right;width:100%;transition:all .15s}
+.nav-btn:hover{background:var(--surface2);color:var(--ink)}
+.nav-btn.active{background:var(--green-light);color:var(--green);font-weight:800}
+.nav-btn .ic{font-size:1.05rem;width:1.3rem;text-align:center}
+.side-foot{margin-top:auto;border-top:1px solid var(--border);padding-top:.85rem;display:flex;flex-direction:column;gap:.4rem}
+.who{font-size:.75rem;color:var(--ink3);direction:ltr;text-align:right;word-break:break-all}
+.main{flex:1;min-width:0;padding:1.5rem 1.75rem 3rem}
+.top{display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin-bottom:1.25rem}
+.top h1{font-family:Cairo,sans-serif;font-size:1.45rem;font-weight:900}
+.top p{color:var(--ink3);font-size:.85rem;margin-top:.2rem}
+.top-actions{display:flex;gap:.5rem;flex-wrap:wrap}
+
+/* ── kpis ── */
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:.85rem;margin-bottom:1.25rem}
+.kpi{padding:1rem;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow)}
+.kpi .lab{font-size:.78rem;color:var(--ink3);font-weight:600;display:flex;align-items:center;gap:.35rem}
+.kpi .val{font-family:Cairo,sans-serif;font-size:1.65rem;font-weight:900;color:var(--ink);margin-top:.35rem;line-height:1.1}
+.kpi .sub{font-size:.72rem;color:var(--ink3);margin-top:.2rem}
+.kpi.green .val{color:var(--green)}
+.kpi.amber .val{color:var(--amber)}
+.kpi.blue .val{color:var(--blue)}
+
+.grid2{display:grid;grid-template-columns:1.15fr .85fr;gap:1rem;margin-bottom:1rem}
+@media(max-width:900px){.grid2{grid-template-columns:1fr}.side{position:static;height:auto;width:100%;border-left:none;border-bottom:1px solid var(--border)}.shell{flex-direction:column}.main{padding:1rem}}
+.panel{padding:1.1rem 1.15rem}
+.panel h2{font-size:.95rem;font-weight:800;margin-bottom:.85rem;display:flex;align-items:center;gap:.4rem}
+.bars{display:flex;flex-direction:column;gap:.55rem}
+.bar-row{display:grid;grid-template-columns:7.5rem 1fr 2.5rem;gap:.5rem;align-items:center;font-size:.82rem}
+.bar-track{display:block;height:9px;background:var(--surface2);border-radius:6px;overflow:hidden}
+.bar-fill{display:block;height:100%;background:var(--green);border-radius:6px}
+.bar-row .n{color:var(--ink3);text-align:left;font-variant-numeric:tabular-nums}
+
+/* ── tables ── */
+.table-wrap{overflow:auto;border-radius:var(--radius);border:1px solid var(--border)}
+table{width:100%;border-collapse:collapse;font-size:.85rem;background:var(--surface)}
+th,td{padding:.6rem .7rem;text-align:right;border-bottom:1px solid var(--border);white-space:nowrap}
+th{background:var(--surface2);font-size:.75rem;color:var(--ink2);font-weight:800;position:sticky;top:0}
+tbody tr:hover{background:var(--surface2)}
+tbody tr:last-child td{border-bottom:none}
+.tag{display:inline-block;padding:.15rem .5rem;border-radius:7px;font-size:.72rem;font-weight:800}
+.tag.deck{background:var(--green-light);color:var(--green)}
+.tag.note{background:var(--blue-light);color:var(--blue)}
+.tag.room{background:var(--amber-light);color:var(--amber)}
+.tag.off{background:var(--red-light);color:var(--red)}
+.toolbar{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;margin-bottom:.85rem}
+.toolbar .input{max-width:260px;flex:0 1 260px}
+.chip{border:1px solid var(--border);background:var(--surface);color:var(--ink2);padding:.4rem .8rem;border-radius:999px;font-size:.8rem;font-weight:700;cursor:pointer}
+.chip.active{background:var(--green-light);border-color:var(--green);color:var(--green)}
+.empty{padding:2rem 1rem;text-align:center;color:var(--ink3);font-size:.9rem}
+
+/* ── drawer ── */
+.drawer{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:60;display:flex;justify-content:flex-start}
+.drawer-card{width:100%;max-width:520px;height:100%;background:var(--surface);overflow:auto;padding:1.25rem}
+.kv{display:grid;grid-template-columns:8rem 1fr;gap:.4rem .75rem;font-size:.85rem;margin-bottom:.75rem}
+.kv dt{color:var(--ink3)}
+.kv dd{color:var(--ink);word-break:break-word}
+.section-title{font-size:.85rem;font-weight:800;color:var(--ink2);margin:1.1rem 0 .5rem;padding-bottom:.35rem;border-bottom:1px solid var(--border)}
+.note{background:var(--surface2);border-radius:10px;padding:.7rem .85rem;font-size:.82rem;color:var(--ink2);line-height:1.75}
+.note.warn{background:var(--amber-light);color:#8a5a1c}
+.note.bad{background:var(--red-light);color:var(--red)}
+.note.ok{background:var(--green-light);color:var(--green)}
+.preview-flag{background:var(--amber);color:#fff;font-size:.8rem;font-weight:800;padding:.4rem 1rem;text-align:center}
+ul.checks{list-style:none;display:flex;flex-direction:column;gap:.6rem}
+ul.checks li{display:flex;gap:.6rem;align-items:flex-start;font-size:.86rem;line-height:1.7;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:.75rem .85rem}
+ul.checks .mk{font-size:1rem;line-height:1.4}
+.toast{position:fixed;bottom:1.25rem;left:50%;transform:translateX(-50%) translateY(2rem);background:var(--ink);color:#fff;padding:.7rem 1.2rem;border-radius:12px;font-size:.85rem;opacity:0;transition:all .25s;z-index:80;pointer-events:none}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+
+<!-- ══════════ الدخول ══════════ -->
+<div id="gate" class="center-screen">
+  <div class="card gate-box">
+    <div style="font-size:2.2rem">🛡️</div>
+    <div class="gate-logo">لوحة المالك</div>
+    <div class="gate-sub">مُنَظَّمْ — للحساب المالك بس</div>
+    <div style="text-align:right">
+      <label class="field"><span>الإيميل</span><input id="email" class="input" type="email" autocomplete="username" placeholder="you@example.com" dir="ltr"></label>
+      <label class="field"><span>كلمة السر</span><input id="pass" class="input" type="password" autocomplete="current-password" placeholder="••••••••" dir="ltr"></label>
+      <button id="loginBtn" class="btn btn-primary" style="width:100%" onclick="doLogin()">دخول</button>
+    </div>
+    <div id="gateErr" class="err"></div>
+    <div style="margin-top:1.1rem;font-size:.75rem;color:var(--ink3)">
+      الصفحة دي مش بتظهر في الموقع، واللي مش مالك بيتقفل من القواعد مش من الواجهة.
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ مش مالك ══════════ -->
+<div id="denied" class="center-screen hidden">
+  <div class="card gate-box">
+    <div style="font-size:2.2rem">🔒</div>
+    <div class="gate-logo" style="font-size:1.3rem">الحساب ده مش مالك</div>
+    <div class="gate-sub">دخلت بحساب مش مسجل في كوليكشن <code>admins</code>.</div>
+    <div style="text-align:right;font-size:.82rem;color:var(--ink2);line-height:1.9">
+      الـ UID بتاع الحساب ده:
+      <div class="uid-box"><code id="deniedUid">—</code><button class="btn btn-sm" onclick="copyUid()">نسخ</button></div>
+      عشان تبقى مالك: Firebase Console → Firestore → كوليكشن <b>admins</b> → دوكيومنت جديد بالـ UID ده.
+      وبعدين انشر ملف <code>firestore.rules</code>.
+    </div>
+    <button class="btn" style="margin-top:1rem" onclick="doLogout()">خروج</button>
+  </div>
+</div>
+
+<!-- ══════════ اللوحة ══════════ -->
+<div id="previewFlag" class="preview-flag hidden">وضع المعاينة — بيانات تجريبية، مفيش أي اتصال بقاعدة البيانات</div>
+<div id="panel" class="shell hidden">
+  <aside class="side">
+    <div class="side-logo"><span class="dot"></span> مُنَظَّمْ</div>
+    <button class="nav-btn active" data-view="overview" onclick="go('overview')"><span class="ic">📊</span> نظرة عامة</button>
+    <button class="nav-btn" data-view="users" onclick="go('users')"><span class="ic">👥</span> المستخدمون</button>
+    <button class="nav-btn" data-view="community" onclick="go('community')"><span class="ic">🫂</span> المجتمع</button>
+    <button class="nav-btn" data-view="feedback" onclick="go('feedback')"><span class="ic">💬</span> الاقتراحات</button>
+    <button class="nav-btn" data-view="site" onclick="go('site')"><span class="ic">🎛️</span> إعدادات الموقع</button>
+    <button class="nav-btn" data-view="security" onclick="go('security')"><span class="ic">🔐</span> الأمان</button>
+    <div class="side-foot">
+      <div class="who" id="whoAmI">—</div>
+      <a class="btn btn-sm" href="index.html" target="_blank" rel="noopener" style="text-align:center;text-decoration:none">فتح الموقع ↗</a>
+      <button class="btn btn-sm" onclick="reloadAll()">تحديث البيانات</button>
+      <button class="btn btn-sm" id="logoutBtn" onclick="doLogout()" style="color:var(--red)">خروج</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="top">
+      <div>
+        <h1 id="viewTitle">نظرة عامة</h1>
+        <p id="viewSub">أرقام الموقع من آخر تحديث</p>
+      </div>
+      <div class="top-actions">
+        <button class="btn btn-sm" onclick="reloadAll()">⟳ تحديث</button>
+      </div>
+    </div>
+
+    <!-- ── overview ── -->
+    <section id="view-overview">
+      <div class="kpis" id="kpis"></div>
+      <div class="grid2">
+        <div class="card panel">
+          <h2>📚 أكتر المواد اللي الطلبة بتذاكرها</h2>
+          <div class="bars" id="subjBars"><div class="empty">لسه مفيش بيانات</div></div>
+        </div>
+        <div class="card panel">
+          <h2>🕒 آخر نشاط</h2>
+          <div class="bars" id="activeBars"><div class="empty">لسه مفيش بيانات</div></div>
+        </div>
+      </div>
+      <div class="card panel">
+        <h2>🏆 أعلى ١٠ في لوحة المتصدرين</h2>
+        <div class="table-wrap"><table id="boardTable"><thead><tr><th>#</th><th>الاسم</th><th>نجوم</th><th>جلسات تركيز</th><th>آخر تحديث</th></tr></thead><tbody></tbody></table></div>
+      </div>
+    </section>
+
+    <!-- ── users ── -->
+    <section id="view-users" class="hidden">
+      <div class="toolbar">
+        <input id="userSearch" class="input" placeholder="دوّر بالاسم أو الـ UID" oninput="renderUsers()">
+        <select id="userSort" class="input" style="max-width:200px" onchange="renderUsers()">
+          <option value="recent">الأحدث نشاطًا</option>
+          <option value="stars">أعلى نجوم</option>
+          <option value="tasks">أكتر مهام</option>
+          <option value="name">الاسم</option>
+        </select>
+        <button class="btn btn-sm" onclick="exportUsersCsv()">⬇︎ CSV</button>
+        <span class="muted" id="userCount" style="font-size:.82rem"></span>
+      </div>
+      <div class="table-wrap">
+        <table id="usersTable">
+          <thead><tr><th>الاسم</th><th>نجوم</th><th>مهام (خلص/الكل)</th><th>جلسات</th><th>آخر نشاط</th><th></th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="note" style="margin-top:.85rem">الأرقام دي من دوكيومنت <code>userData</code> لكل حساب. الحسابات اللي مفتحتش الموقع من فترة آخر تحديث ليها بيكون قديم.</div>
+    </section>
+
+    <!-- ── community ── -->
+    <section id="view-community" class="hidden">
+      <div class="toolbar">
+        <button class="chip active" data-filter="all" onclick="setDeckFilter('all',this)">الكل</button>
+        <button class="chip" data-filter="deck" onclick="setDeckFilter('deck',this)">بطاقات</button>
+        <button class="chip" data-filter="note" onclick="setDeckFilter('note',this)">ملخصات</button>
+        <button class="chip" data-filter="room" onclick="setDeckFilter('room',this)">غرف</button>
+        <span class="muted" id="deckCount" style="font-size:.82rem"></span>
+      </div>
+      <div class="table-wrap">
+        <table id="decksTable">
+          <thead><tr><th>النوع</th><th>العنوان</th><th>الكاتب</th><th>تفاصيل</th><th>التاريخ</th><th></th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ── feedback ── -->
+    <section id="view-feedback" class="hidden">
+      <div class="toolbar"><span class="muted" id="fbCount" style="font-size:.82rem"></span></div>
+      <div id="fbList"></div>
+    </section>
+
+    <!-- ── site ── -->
+    <section id="view-site" class="hidden">
+      <div class="grid2">
+        <div class="card panel">
+          <h2>📣 بانر لكل الطلبة</h2>
+          <label class="field"><span>النص</span><input id="cfgAnnouncement" class="input" maxlength="180" placeholder="مثال: بكرة آخر يوم لتسجيل امتحانات الشهر"></label>
+          <label class="field" style="display:flex;gap:.5rem;align-items:center">
+            <input id="cfgAnnouncementOn" type="checkbox" style="width:auto">
+            <span style="margin:0">البانر ظاهر</span>
+          </label>
+          <button class="btn btn-primary" onclick="saveConfig()">حفظ</button>
+          <div class="note" style="margin-top:.85rem">البانر بيظهر فوق الصفحة، وكل طالب يقدر يقفله. لو غيّرت النص، هيظهر لهم من جديد.</div>
+        </div>
+        <div class="card panel">
+          <h2>🛠️ وضع الصيانة</h2>
+          <label class="field" style="display:flex;gap:.5rem;align-items:center">
+            <input id="cfgMaintenance" type="checkbox" style="width:auto">
+            <span style="margin:0">الموقع مقفول للصيانة</span>
+          </label>
+          <label class="field"><span>الرسالة اللي بتظهر</span><input id="cfgMaintenanceMsg" class="input" maxlength="180" placeholder="بنظبط حاجات صغيرة، ونرجع خلال دقايق."></label>
+          <button class="btn btn-primary" onclick="saveConfig()">حفظ</button>
+          <div class="note warn" style="margin-top:.85rem">وضع الصيانة بيقفل الموقع على الطلبة. إنت مش هتتقفل، لأن حسابك مالك. لو حصلت مشكلة، اقفله من هنا أو من Firebase Console.</div>
+        </div>
+      </div>
+      <div class="card panel">
+        <h2>ℹ️ إزاي البانر والصيانة بيشتغلوا</h2>
+        <div class="note">الملف المعدّل <code>index.html</code> بيقرا دوكيومنت <code>siteConfig/main</code> عند التحميل. لو الدوكيومنت مش موجود، الصفحة بتشتغل عادي من غير بانر ولا صيانة. الإعدادات بتتحفظ من هنا على طول.</div>
+        <div class="muted" id="cfgUpdated" style="font-size:.78rem;margin-top:.6rem"></div>
+      </div>
+    </section>
+
+    <!-- ── security ── -->
+    <section id="view-security" class="hidden">
+      <div class="card panel" style="margin-bottom:1rem">
+        <h2>🔍 نتيجة الفحص (١٧ ديسمبر ٢٠٢٦)</h2>
+        <ul class="checks">
+          <li><span class="mk">✅</span><div><b>بيانات الطلبة مقفولة.</b> جرّبت من برة الموقع: قراءة بيانات حساب تاني بترجع <code>PERMISSION_DENIED</code>، والكتابة كمان. يعني اللي بيتحفظ في <code>userData</code> محدش يشوفه غير صاحبه.</div></li>
+          <li><span class="mk">✅</span><div><b>الاقتراحات مقفولة.</b> محدش يقدر يقرا اقتراحات غيره.</div></li>
+          <li><span class="mk">⚠️</span><div><b>المجتمع كان مفتوح للزوار.</b> أي حد يعمل حساب زائر من غير إيميل كان يقدر ينشر بطاقات وملخصات وغرف من برة الموقع. القواعد الجديدة بتمنع الزائر من النشر.</div></li>
+          <li><span class="mk">⚠️</span><div><b>المنشورات مكانتش موقّعة.</b> مفيش حقل بيقول مين صاحب المنشور، وأنا جرّبتها: حساب تاني عدّل عنوان منشور مش بتاعه ونجح. دلوقتي الموقع بيحفظ <code>authorId</code> مع كل منشور، والقواعد بتمنع التعديل والمسح غير لصاحبه.</div></li>
+          <li><span class="mk">⚠️</span><div><b>لوحة المتصدرين.</b> كانت بتسمح لأي حساب بكتابة سطر أي حد. دلوقتي كل واحد بيكتب في سطره بس، والتصفيق 👏 هو الحاجة الوحيدة اللي مسموح بيها لحساب تاني.</div></li>
+          <li><span class="mk">ℹ️</span><div><b>غرف المذاكرة بتتكتب من المتصفح.</b> أي طالب في الغرفة بيقدر يعدّل الرسايل والأعضاء، لأن مفيش سيرفر بيتحقق. ده تصميم النسخة الحالية، والحل الحقيقي سيرفر صغير للغرف.</div></li>
+          <li><span class="mk">ℹ️</span><div><b>تسجيل الدخول المجهول مفتوح.</b> ده اللي بيخلي الزائر يقدر يستخدم الموقع من غير إيميل. سايبه شغال، بس أي حاجة في المجتمع بقت للحسابات الحقيقية بس.</div></li>
+        </ul>
+      </div>
+      <div class="card panel">
+        <h2>🧾 قبل ما تنشر</h2>
+        <ul class="checks">
+          <li><span class="mk">1</span><div>افتح Firebase Console → Firestore → Rules، والصق محتوى <code>firestore.rules</code>، واضغط Publish.</div></li>
+          <li><span class="mk">2</span><div>اتأكد إن كوليكشن <code>admins</code> فيه دوكيومنت بالـ UID بتاعك. من غيره إنت نفسك مش هتكون مالك.</div></li>
+          <li><span class="mk">3</span><div>ارفع <code>admin.html</code> و<code>index.html</code> الجديدين. من غير الـ index الجديد، القواعد هتمنع النشر في المجتمع (لأن مفيش <code>authorId</code>).</div></li>
+        </ul>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div id="drawerHost"></div>
+<div id="toast" class="toast"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+<script>
+/* ══════════════════════════════════════════════════════════════════════
+   لوحة المالك — ملف واحد.
+   الحماية الحقيقية في قواعد Firestore؛ الواجهة دي بتتكلم مع نفس المشروع،
+   ولو الحساب مش في admins، القواعد بترفض القراءة فالصفحة بتقفل.
+   ══════════════════════════════════════════════════════════════════════ */
+var firebaseConfig = {
+  apiKey:            'AIzaSyBV8jxMQ5Kph1fmGDMDuU8uSWdqB048fpw',
+  authDomain:        'studyplanner-6bacb.firebaseapp.com',
+  projectId:         'studyplanner-6bacb',
+  storageBucket:     'studyplanner-6bacb.firebasestorage.app',
+  messagingSenderId: '1036634384882',
+  appId:             '1:1036634384882:web:42b74c304db8acabc6636b'
+};
+firebase.initializeApp(firebaseConfig);
+var auth = firebase.auth();
+var db = firebase.firestore();
+
+var PREVIEW = location.hash.indexOf('#preview') === 0;
+var state = { users: [], board: [], decks: [], feedback: [], config: null, view: 'overview', deckFilter: 'all' };
+
+/* ── أدوات ── */
+function $(id) { return document.getElementById(id); }
+function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
+function toast(msg) { var t = $('toast'); t.textContent = msg; t.classList.add('show'); setTimeout(function () { t.classList.remove('show'); }, 2600); }
+function num(n) { n = Number(n) || 0; return n.toLocaleString('en-US'); }
+function dayKey(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function ago(iso) {
+  if (!iso) return '—';
+  var t = Date.parse(iso); if (!t) return '—';
+  var mins = Math.floor((Date.now() - t) / 60000);
+  if (mins < 1) return 'دلوقتي';
+  if (mins < 60) return 'من ' + mins + ' دقيقة';
+  var h = Math.floor(mins / 60); if (h < 24) return 'من ' + h + ' ساعة';
+  var d = Math.floor(h / 24); if (d < 30) return 'من ' + d + ' يوم';
+  return new Date(t).toLocaleDateString('ar-EG');
+}
+function copyUid() {
+  var v = $('deniedUid').textContent;
+  navigator.clipboard.writeText(v).then(function () { toast('اتنسخ'); }).catch(function () { toast(v); });
+}
+
+/* ── الدخول ── */
+function showGate() { $('gate').classList.remove('hidden'); $('denied').classList.add('hidden'); $('panel').classList.add('hidden'); }
+function showDenied(uid) { $('gate').classList.add('hidden'); $('panel').classList.add('hidden'); $('denied').classList.remove('hidden'); $('deniedUid').textContent = uid; }
+
+function doLogin() {
+  var e = $('email').value.trim(), p = $('pass').value;
+  var err = $('gateErr');
+  if (!e || !p) { err.textContent = 'اكتب الإيميل وكلمة السر'; err.style.display = 'block'; return; }
+  err.style.display = 'none';
+  $('loginBtn').textContent = 'بيدخل...';
+  auth.signInWithEmailAndPassword(e, p)
+    .then(function () { $('loginBtn').textContent = 'دخول'; })
+    .catch(function (x) {
+      $('loginBtn').textContent = 'دخول';
+      err.textContent = (x.code === 'auth/wrong-password' || x.code === 'auth/invalid-credential') ? 'الإيميل أو كلمة السر غلط' : 'تعذر الدخول: ' + x.message;
+      err.style.display = 'block';
+    });
+}
+function doLogout() {
+  localStorage.removeItem('mzOwnerBypass');
+  auth.signOut().then(function () { location.reload(); });
+}
+
+auth.onAuthStateChanged(function (user) {
+  if (PREVIEW) return;
+  if (!user) { showGate(); return; }
+  $('whoAmI').textContent = user.email || user.uid;
+  db.collection('admins').doc(user.uid).get().then(function (snap) {
+    if (!snap.exists) { showDenied(user.uid); return; }
+    localStorage.setItem('mzOwnerBypass', '1');
+    $('gate').classList.add('hidden'); $('denied').classList.add('hidden'); $('panel').classList.remove('hidden');
+    loadAll();
+  }).catch(function () { showDenied(user.uid); });
+});
+
+/* ── تحميل ── */
+function loadAll() {
+  if (PREVIEW) { loadPreview(); return; }
+  Promise.all([fetchUsers(), fetchBoard(), fetchDecks(), fetchFeedback(), fetchConfig()])
+    .then(function () { renderAll(); })
+    .catch(function (e) {
+      console.error(e);
+      toast('تعذر تحميل البيانات — راجع القواعد');
+    });
+}
+function reloadAll() { toast('بنجيب أحدث بيانات...'); loadAll(); }
+
+function fetchUsers() {
+  var out = [], last = null, pages = 0;
+  function step() {
+    var q = db.collection('userData').limit(400);
+    if (last) q = q.startAfter(last);
+    return q.get().then(function (snap) {
+      if (snap.empty) return out;
+      snap.forEach(function (d) { out.push(Object.assign({ id: d.id }, d.data())); });
+      last = snap.docs[snap.docs.length - 1];
+      pages++;
+      if (snap.size < 400 || pages >= 8) return out;
+      return step();
+    });
+  }
+  return step().then(function (rows) { state.users = rows; });
+}
+function fetchBoard() {
+  return db.collection('leaderboard').orderBy('stars', 'desc').limit(50).get()
+    .then(function (s) { state.board = []; s.forEach(function (d) { state.board.push(Object.assign({ id: d.id }, d.data())); }); })
+    .catch(function () { state.board = []; });
+}
+function fetchDecks() {
+  return db.collection('communityDecks').orderBy('createdAt', 'desc').limit(300).get()
+    .then(function (s) { state.decks = []; s.forEach(function (d) { state.decks.push(Object.assign({ id: d.id }, d.data())); }); })
+    .catch(function () { state.decks = []; });
+}
+function fetchFeedback() {
+  return db.collection('feedback').orderBy('createdAt', 'desc').limit(200).get()
+    .then(function (s) { state.feedback = []; s.forEach(function (d) { state.feedback.push(Object.assign({ id: d.id }, d.data())); }); })
+    .catch(function () { state.feedback = []; });
+}
+function fetchConfig() {
+  return db.collection('siteConfig').doc('main').get()
+    .then(function (s) { state.config = s.exists ? s.data() : {}; })
+    .catch(function () { state.config = {}; });
+}
+
+/* ── إحصائيات ── */
+function stats() {
+  var users = state.users, today = dayKey(new Date()), weekAgo = Date.now() - 7 * 864e5;
+  var st = { total: users.length, today: 0, week: 0, stars: 0, pomo: 0, tasks: 0, done: 0, focusMin: 0, exams: 0, subjects: {} };
+  users.forEach(function (u) {
+    var up = u.updatedAt ? Date.parse(u.updatedAt) : 0;
+    if (u.updatedAt && String(u.updatedAt).slice(0, 10) === today) st.today++;
+    if (up && up >= weekAgo) st.week++;
+    st.stars += Number(u.stars) || 0;
+    st.pomo += Number(u.pomoSessions) || 0;
+    var tasks = Array.isArray(u.tasks) ? u.tasks : [];
+    st.tasks += tasks.length;
+    st.done += tasks.filter(function (t) { return t && t.done; }).length;
+    if (u.focusHistory && typeof u.focusHistory === 'object') {
+      Object.keys(u.focusHistory).forEach(function (k) { st.focusMin += Number(u.focusHistory[k]) || 0; });
+    }
+    var ex = Array.isArray(u.exams) ? u.exams : [];
+    st.exams += ex.length;
+    ex.forEach(function (e) { if (e && e.name) bump(st.subjects, String(e.name).trim()); });
+    (Array.isArray(u.scheduleData) ? u.scheduleData : []).forEach(function (row) {
+      (Array.isArray(row) ? row.slice(1) : []).forEach(function (cell) {
+        var v = String(cell || '').trim();
+        if (v) bump(st.subjects, v);
+      });
+    });
+  });
+  return st;
+}
+function bump(obj, key) { if (!key) return; obj[key] = (obj[key] || 0) + 1; }
+function topOf(obj, n) {
+  return Object.keys(obj).map(function (k) { return [k, obj[k]]; })
+    .sort(function (a, b) { return b[1] - a[1]; }).slice(0, n);
+}
+
+/* ── رسم ── */
+function renderAll() { renderKpis(); renderSubjects(); renderActive(); renderBoard(); renderUsers(); renderDecks(); renderFeedback(); renderConfig(); }
+
+function renderKpis() {
+  var s = stats();
+  var decks = state.decks.filter(function (d) { return d.type !== 'note' && d.type !== 'study_room' && Array.isArray(d.cards); }).length;
+  var notes = state.decks.filter(function (d) { return d.type === 'note' || (!d.type && d.content); }).length;
+  var rooms = state.decks.filter(function (d) { return d.type === 'study_room'; }).length;
+  var cards = [
+    ['👥', 'الحسابات', num(s.total), 'دوكيومنت في userData', 'green'],
+    ['🔥', 'نشطين النهاردة', num(s.today), 'آخر تحديث النهاردة', 'amber'],
+    ['📅', 'نشطين آخر ٧ أيام', num(s.week), 'من إجمالي ' + num(s.total), ''],
+    ['✅', 'مهام خلصت', num(s.done), 'من ' + num(s.tasks) + ' مهمة', 'green'],
+    ['⏱', 'جلسات تركيز', num(s.pomo), 'مجموع كل الحسابات', 'blue'],
+    ['🕰', 'دقايق مذاكرة', num(s.focusMin), 'من focusHistory', 'blue'],
+    ['⭐', 'نجوم متوزعة', num(s.stars), 'مجموع النجوم', 'amber'],
+    ['🫂', 'المجتمع', num(decks + notes + rooms), decks + ' بطاقة · ' + notes + ' ملخص · ' + rooms + ' غرفة', ''],
+    ['💬', 'اقتراحات', num(state.feedback.length), 'من كوليكشن feedback', '']
+  ];
+  $('kpis').innerHTML = cards.map(function (c) {
+    return '<div class="kpi ' + c[4] + '"><div class="lab">' + c[0] + ' ' + c[1] + '</div><div class="val">' + c[2] + '</div><div class="sub">' + esc(c[3]) + '</div></div>';
+  }).join('');
+}
+
+function renderSubjects() {
+  var s = stats(), top = topOf(s.subjects, 8), el = $('subjBars');
+  if (!top.length) { el.innerHTML = '<div class="empty">لسه محدش كتب جدول مواد</div>'; return; }
+  var max = top[0][1];
+  el.innerHTML = top.map(function (r) {
+    return '<div class="bar-row"><span>' + esc(r[0]) + '</span><span class="bar-track"><span class="bar-fill" style="width:' + Math.round(r[1] / max * 100) + '%"></span></span><span class="n">' + num(r[1]) + '</span></div>';
+  }).join('');
+}
+
+function renderActive() {
+  var buckets = { 'النهاردة': 0, 'آخر ٧ أيام': 0, 'آخر ٣٠ يوم': 0, 'أقدم': 0 };
+  var now = Date.now();
+  state.users.forEach(function (u) {
+    var t = u.updatedAt ? Date.parse(u.updatedAt) : 0;
+    if (!t) { buckets['أقدم']++; return; }
+    var d = (now - t) / 864e5;
+    if (String(u.updatedAt).slice(0, 10) === dayKey(new Date())) buckets['النهاردة']++;
+    else if (d <= 7) buckets['آخر ٧ أيام']++;
+    else if (d <= 30) buckets['آخر ٣٠ يوم']++;
+    else buckets['أقدم']++;
+  });
+  var keys = Object.keys(buckets), max = Math.max.apply(null, keys.map(function (k) { return buckets[k]; })) || 1;
+  $('activeBars').innerHTML = keys.map(function (k) {
+    return '<div class="bar-row"><span>' + k + '</span><span class="bar-track"><span class="bar-fill" style="width:' + Math.round(buckets[k] / max * 100) + '%;background:var(--amber)"></span></span><span class="n">' + num(buckets[k]) + '</span></div>';
+  }).join('');
+}
+
+function renderBoard() {
+  var body = $('boardTable').querySelector('tbody');
+  if (!state.board.length) { body.innerHTML = '<tr><td colspan="5" class="empty">مفيش متصدرين</td></tr>'; return; }
+  body.innerHTML = state.board.slice(0, 10).map(function (b, i) {
+    return '<tr><td>' + (i + 1) + '</td><td>' + esc(b.name || '—') + '</td><td>' + num(b.stars) + '</td><td>' + num(b.pomoSessions) + '</td><td class="muted">' + ago(b.updatedAt) + '</td></tr>';
+  }).join('');
+}
+
+function userRows() {
+  var q = ($('userSearch').value || '').trim().toLowerCase();
+  var rows = state.users.filter(function (u) {
+    if (!q) return true;
+    return String(u.userName || '').toLowerCase().indexOf(q) !== -1 || String(u.id).toLowerCase().indexOf(q) !== -1;
+  });
+  var sort = $('userSort').value;
+  rows.sort(function (a, b) {
+    if (sort === 'stars') return (Number(b.stars) || 0) - (Number(a.stars) || 0);
+    if (sort === 'tasks') return (Array.isArray(b.tasks) ? b.tasks.length : 0) - (Array.isArray(a.tasks) ? a.tasks.length : 0);
+    if (sort === 'name') return String(a.userName || '').localeCompare(String(b.userName || ''), 'ar');
+    return (Date.parse(b.updatedAt) || 0) - (Date.parse(a.updatedAt) || 0);
+  });
+  return rows;
+}
+
+function renderUsers() {
+  var rows = userRows(), body = $('usersTable').querySelector('tbody');
+  $('userCount').textContent = num(rows.length) + ' حساب';
+  if (!rows.length) { body.innerHTML = '<tr><td colspan="6" class="empty">مفيش نتايج</td></tr>'; return; }
+  body.innerHTML = rows.slice(0, 300).map(function (u) {
+    var tasks = Array.isArray(u.tasks) ? u.tasks : [];
+    var done = tasks.filter(function (t) { return t && t.done; }).length;
+    return '<tr>' +
+      '<td>' + esc(u.userName || '(من غير اسم)') + '</td>' +
+      '<td>' + num(u.stars) + '</td>' +
+      '<td dir="ltr" style="text-align:right">' + num(done) + ' / ' + num(tasks.length) + '</td>' +
+      '<td>' + num(u.pomoSessions) + '</td>' +
+      '<td class="muted">' + ago(u.updatedAt) + '</td>' +
+      '<td><button class="btn btn-sm" onclick="openUser(' + JSON.stringify(u.id).replace(/"/g, '&quot;') + ')">تفاصيل</button></td>' +
+      '</tr>';
+  }).join('');
+}
+
+function openUser(uid) {
+  var u = state.users.filter(function (x) { return x.id === uid; })[0];
+  if (!u) return;
+  var tasks = Array.isArray(u.tasks) ? u.tasks : [];
+  var done = tasks.filter(function (t) { return t && t.done; }).length;
+  var exams = Array.isArray(u.exams) ? u.exams : [];
+  var subs = {};
+  (Array.isArray(u.scheduleData) ? u.scheduleData : []).forEach(function (row) {
+    (Array.isArray(row) ? row.slice(1) : []).forEach(function (c) { var v = String(c || '').trim(); if (v) bump(subs, v); });
+  });
+  var focus7 = 0;
+  if (u.focusHistory) for (var i = 0; i < 7; i++) { var d = new Date(); d.setDate(d.getDate() - i); focus7 += Number(u.focusHistory['focusMin_' + dayKey(d)] || 0); }
+  var host = $('drawerHost');
+  host.innerHTML =
+    '<div class="drawer" onclick="if(event.target===this)closeDrawer()"><div class="drawer-card">' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem">' +
+        '<div style="font-family:Cairo,sans-serif;font-weight:900;font-size:1.2rem">' + esc(u.userName || '(من غير اسم)') + '</div>' +
+        '<button class="btn btn-sm" onclick="closeDrawer()">✕</button>' +
+      '</div>' +
+      '<dl class="kv">' +
+        '<dt>UID</dt><dd style="direction:ltr;text-align:left;font-size:.75rem">' + esc(u.id) + '</dd>' +
+        '<dt>نجوم</dt><dd>' + num(u.stars) + '</dd>' +
+        '<dt>مهام</dt><dd>' + num(done) + ' خلصت من ' + num(tasks.length) + '</dd>' +
+        '<dt>جلسات تركيز</dt><dd>' + num(u.pomoSessions) + '</dd>' +
+        '<dt>مذاكرة آخر ٧ أيام</dt><dd>' + num(focus7) + ' دقيقة</dd>' +
+        '<dt>آخر نشاط</dt><dd>' + ago(u.updatedAt) + '</dd>' +
+        '<dt>الهدف الأسبوعي</dt><dd>' + esc(u.weeklyGoal || u.targetGradePct || '—') + '</dd>' +
+      '</dl>' +
+      '<div class="section-title">المواد في جدوله</div>' +
+      '<div>' + (Object.keys(subs).length ? Object.keys(subs).map(function (k) { return '<span class="tag deck" style="margin:0 .25rem .35rem 0">' + esc(k) + '</span>'; }).join('') : '<span class="muted">مفيش</span>') + '</div>' +
+      '<div class="section-title">الامتحانات</div>' +
+      '<div>' + (exams.length ? exams.slice(0, 12).map(function (e) { return '<div style="font-size:.84rem;padding:.3rem 0;border-bottom:1px solid var(--border)">' + esc(e.name || '') + ' <span class="muted">' + esc(e.date || '') + '</span></div>'; }).join('') : '<span class="muted">مفيش</span>') + '</div>' +
+      '<div class="section-title">إجراءات</div>' +
+      '<button class="btn btn-danger" onclick="deleteUserData(' + JSON.stringify(u.id).replace(/"/g, '&quot;') + ')">حذف بيانات الحساب</button>' +
+      '<div class="note bad" style="margin-top:.6rem">الحذف نهائي: مهامه وجدوله وبطاقاته كلها بتتمسح من قاعدة البيانات. حسابه في Authentication بيفضل موجود.</div>' +
+    '</div></div>';
+}
+function closeDrawer() { $('drawerHost').innerHTML = ''; }
+
+function deleteUserData(uid) {
+  var typed = prompt('اكتب كلمة احذف (بالحروف العربية) للتأكيد:');
+  if (typed !== 'احذف') { toast('اتلغى'); return; }
+  db.collection('userData').doc(uid).delete()
+    .then(function () { closeDrawer(); toast('اتمسحت بيانات الحساب'); loadAll(); })
+    .catch(function (e) { toast('تعذر الحذف: ' + e.message); });
+}
+
+function exportUsersCsv() {
+  var rows = [['uid', 'name', 'stars', 'pomo', 'tasks', 'done', 'lastActive']];
+  userRows().forEach(function (u) {
+    var t = Array.isArray(u.tasks) ? u.tasks : [];
+    rows.push([u.id, u.userName || '', Number(u.stars) || 0, Number(u.pomoSessions) || 0, t.length, t.filter(function (x) { return x && x.done; }).length, u.updatedAt || '']);
+  });
+  var csv = '\ufeff' + rows.map(function (r) { return r.map(function (c) { return '"' + String(c).replace(/"/g, '""') + '"'; }).join(','); }).join('\n');
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+  a.download = 'monazzam-users-' + dayKey(new Date()) + '.csv';
+  a.click();
+}
+
+function setDeckFilter(f, btn) {
+  state.deckFilter = f;
+  document.querySelectorAll('#view-community .chip').forEach(function (b) { b.classList.remove('active'); });
+  if (btn) btn.classList.add('active');
+  renderDecks();
+}
+function deckKind(d) { return d.type === 'study_room' ? 'room' : (d.type === 'note' || (!d.type && d.content)) ? 'note' : 'deck'; }
+
+function renderDecks() {
+  var list = state.decks.filter(function (d) { return state.deckFilter === 'all' || deckKind(d) === state.deckFilter; });
+  $('deckCount').textContent = num(list.length) + ' منشور';
+  var body = $('decksTable').querySelector('tbody');
+  if (!list.length) { body.innerHTML = '<tr><td colspan="6" class="empty">مفيش حاجة هنا</td></tr>'; return; }
+  var labels = { deck: 'بطاقات', note: 'ملخص', room: 'غرفة' };
+  body.innerHTML = list.slice(0, 200).map(function (d) {
+    var k = deckKind(d);
+    var title = d.title || d.name || '(من غير عنوان)';
+    var detail = k === 'deck' ? (Array.isArray(d.cards) ? d.cards.length + ' بطاقة' : '')
+      : k === 'note' ? (String(d.content || '').length + ' حرف')
+      : (Object.keys(d.participants || {}).length + ' عضو · ' + (Array.isArray(d.messages) ? d.messages.length : 0) + ' رسالة');
+    var author = d.authorName || d.hostName || '—';
+    var flagged = d.authorId ? '' : ' <span class="tag off">من غير توقيع</span>';
+    return '<tr>' +
+      '<td><span class="tag ' + k + '">' + labels[k] + '</span></td>' +
+      '<td style="max-width:320px;white-space:normal">' + esc(title) + '</td>' +
+      '<td>' + esc(author) + flagged + '</td>' +
+      '<td class="muted">' + esc(detail) + '</td>' +
+      '<td class="muted">' + ago(d.createdAt) + '</td>' +
+      '<td><button class="btn btn-sm btn-danger" onclick="deleteDeck(' + JSON.stringify(d.id).replace(/"/g, '&quot;') + ')">حذف</button></td>' +
+      '</tr>';
+  }).join('');
+}
+
+function deleteDeck(id) {
+  if (!confirm('حذف المنشور ده نهائي؟')) return;
+  db.collection('communityDecks').doc(id).delete()
+    .then(function () { toast('اتحذف'); loadAll(); })
+    .catch(function (e) { toast('تعذر الحذف: ' + e.message); });
+}
+
+function renderFeedback() {
+  var el = $('fbList');
+  $('fbCount').textContent = num(state.feedback.length) + ' اقتراح';
+  if (!state.feedback.length) { el.innerHTML = '<div class="card panel empty">مفيش اقتراحات</div>'; return; }
+  el.innerHTML = state.feedback.map(function (f) {
+    return '<div class="card panel" style="margin-bottom:.7rem">' +
+      '<div style="font-size:.9rem;line-height:1.8;white-space:pre-wrap">' + esc(f.text || '') + '</div>' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;margin-top:.7rem;gap:.5rem;flex-wrap:wrap">' +
+        '<span class="muted" style="font-size:.75rem;direction:ltr">' + esc(String(f.uid || '').slice(0, 12)) + ' · ' + ago(f.createdAt) + '</span>' +
+        '<button class="btn btn-sm btn-danger" onclick="deleteFeedback(' + JSON.stringify(f.id).replace(/"/g, '&quot;') + ')">حذف</button>' +
+      '</div></div>';
+  }).join('');
+}
+function deleteFeedback(id) {
+  if (!confirm('حذف الاقتراح؟')) return;
+  db.collection('feedback').doc(id).delete().then(function () { toast('اتحذف'); loadAll(); }).catch(function (e) { toast('تعذر الحذف: ' + e.message); });
+}
+
+function renderConfig() {
+  var c = state.config || {};
+  $('cfgAnnouncement').value = c.announcement || '';
+  $('cfgAnnouncementOn').checked = c.announcementOn !== false;
+  $('cfgMaintenance').checked = c.maintenance === true;
+  $('cfgMaintenanceMsg').value = c.maintenanceMsg || '';
+  $('cfgUpdated').textContent = c.updatedAt ? 'آخر حفظ: ' + ago(c.updatedAt) : 'لسه محصلش حفظ من هنا';
+}
+
+function saveConfig() {
+  if (PREVIEW) { toast('دي معاينة بس — مفيش حفظ'); return; }
+  var payload = {
+    announcement: $('cfgAnnouncement').value.trim(),
+    announcementOn: $('cfgAnnouncementOn').checked,
+    maintenance: $('cfgMaintenance').checked,
+    maintenanceMsg: $('cfgMaintenanceMsg').value.trim(),
+    updatedAt: new Date().toISOString()
+  };
+  db.collection('siteConfig').doc('main').set(payload, { merge: true })
+    .then(function () { state.config = Object.assign({}, state.config, payload); toast('اتحفظ'); renderConfig(); })
+    .catch(function (e) { toast('تعذر الحفظ: ' + e.message); });
+}
+
+/* ── تنقل ── */
+var TITLES = {
+  overview: ['نظرة عامة', 'أرقام الموقع من آخر تحديث'],
+  users: ['المستخدمون', 'كل حساب وبياناته'],
+  community: ['المجتمع', 'البطاقات والملخصات وغرف المذاكرة'],
+  feedback: ['الاقتراحات', 'اللي الطلبة بيبعتوه'],
+  site: ['إعدادات الموقع', 'بانر وصيانة'],
+  security: ['الأمان', 'اللي اتقفل واللي لسه محتاج شغل']
+};
+function go(view) {
+  state.view = view;
+  ['overview', 'users', 'community', 'feedback', 'site', 'security'].forEach(function (v) {
+    $('view-' + v).classList.toggle('hidden', v !== view);
+  });
+  document.querySelectorAll('.nav-btn').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-view') === view); });
+  $('viewTitle').textContent = TITLES[view][0];
+  $('viewSub').textContent = TITLES[view][1];
+  window.scrollTo(0, 0);
+}
+
+/* ── معاينة ── */
+function loadPreview() {
+  $('panel').classList.remove('hidden');
+  $('gate').classList.add('hidden');
+  $('previewFlag').classList.remove('hidden');
+  $('whoAmI').textContent = 'preview@monazzam.site';
+  $('logoutBtn').classList.add('hidden');
+  var names = ['مصطفى', 'نور', 'أحمد', 'سلمى', 'يوسف', 'مريم', 'كريم', 'هبة'];
+  var subs = ['رياضة', 'عربي', 'تاريخ', 'كيميا', 'فيزيا', 'إنجليزي', 'أحياء'];
+  var now = Date.now();
+  state.users = names.map(function (n, i) {
+    return {
+      id: 'previewuid' + i,
+      userName: n,
+      stars: [420, 310, 260, 190, 120, 90, 40, 10][i],
+      pomoSessions: [38, 22, 19, 14, 9, 6, 3, 1][i],
+      updatedAt: new Date(now - i * 7 * 36e5).toISOString(),
+      tasks: Array.from({ length: 8 + i }, function (_, j) { return { done: j % 2 === 0 }; }),
+      exams: [{ name: subs[i % subs.length], date: '2026-12-2' + (i % 9) }],
+      scheduleData: [['8:00', subs[i % subs.length], subs[(i + 1) % subs.length]]],
+      focusHistory: { ['focusMin_' + dayKey(new Date())]: 50 + i * 10 },
+      targetGradePct: 90
+    };
+  });
+  state.board = state.users.slice(0, 6).map(function (u) { return { id: u.id, name: u.userName, stars: u.stars, pomoSessions: u.pomoSessions, updatedAt: u.updatedAt }; });
+  state.decks = [
+    { id: 'p1', title: 'باب التفاضل كامل', authorName: 'نور', authorId: 'x', cards: new Array(24), createdAt: new Date(now - 36e5).toISOString() },
+    { id: 'p2', type: 'note', title: 'ملخص الوحدة التانية تاريخ', authorName: 'أحمد', authorId: 'x', content: 'x'.repeat(1800), createdAt: new Date(now - 8 * 36e5).toISOString() },
+    { id: 'p3', type: 'study_room', name: 'تحدي كيميا', hostName: 'سلمى', authorId: 'x', participants: { a: 1, b: 1, c: 1 }, messages: [1, 2, 3, 4, 5], createdAt: new Date(now - 12 * 36e5).toISOString() },
+    { id: 'p4', title: 'قواعد الإنجليزي', authorName: 'يوسف', cards: new Array(12), createdAt: new Date(now - 50 * 36e5).toISOString() }
+  ];
+  state.feedback = [
+    { id: 'f1', text: 'ياريت تضيفوا قسم للمراجعة النهائية قبل الامتحان.', uid: 'previewuid3', createdAt: new Date(now - 3 * 36e5).toISOString() },
+    { id: 'f2', text: 'المؤقت بيقف لوحدو لما أقفل الشاشة.', uid: 'previewuid5', createdAt: new Date(now - 26 * 36e5).toISOString() }
+  ];
+  state.config = { announcement: 'بكرة آخر يوم لتسجيل امتحانات الشهر', announcementOn: true, maintenance: false, updatedAt: new Date(now - 9 * 36e5).toISOString() };
+  renderAll();
+}
+
+/* ── بداية ── */
+if (PREVIEW) { loadPreview(); var m = location.hash.split('/')[1]; if (m && TITLES[m]) go(m); }
+</script>
+</body>
+</html>
