@@ -2069,13 +2069,24 @@ function tasksNormalize(list) {
   </div>
 
   <!-- ══ PDF LIBRARY (STUDENT BOOKS & HANDOUTS) ══ -->
+<style>
+.ai-proposal{margin-top:.6rem;border:1px solid var(--border);border-radius:12px;padding:.7rem .8rem;background:var(--surface2)}
+.ai-proposal-title{font-weight:800;font-size:.85rem;color:var(--ink);margin-bottom:.4rem}
+.ai-proposal-list{margin:0 0 .5rem 1rem;padding:0;font-size:.82rem;color:var(--ink2);line-height:1.8}
+.ai-proposal-list li{margin-bottom:.15rem}
+.ai-card-preview{font-size:.8rem;color:var(--ink2);margin:.25rem 0;line-height:1.7}
+.ai-proposal-actions{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.5rem}
+.ai-applied{font-size:.8rem;color:var(--green);font-weight:700;margin-top:.45rem;line-height:1.7}
+.ai-foot{flex-wrap:wrap;gap:.4rem}
+#aiUndo{white-space:nowrap}
+</style>
 <section class="page" id="page-ai"><div class="ai-shell">
 <div class="ai-heading"><div><div class="ai-kicker">مساحة للفهم والإنجاز</div><h2>مساعد مُنَظَّمْ</h2><p>سؤال صغير. خطوة أوضح. مذاكرة أهدى.</p></div><div class="ai-orb" aria-hidden="true">✦</div></div>
-<div class="ai-prompts"><button type="button" data-ai-prompt="اشرحلي درس صعب بطريقة بسيطة، وابدأ بسؤالي عن الموضوع">افهم درس</button><button type="button" data-ai-prompt="ساعدني أعمل خطة مذاكرة واقعية، اسألني عن المواد والوقت المتاح">رتّب يومي</button><button type="button" data-ai-prompt="اعمللي أسئلة مراجعة، اسألني الأول عن المادة والدرس">اختبر فهمي</button><button type="button" data-ai-prompt="ساعدني أحسن كتابة فقرة، هبعتلك النص">حسّن كتابتي</button></div>
+<div class="ai-prompts"><button type="button" data-ai-prompt="اشرحلي درس صعب بطريقة بسيطة، وابدأ بسؤالي عن الموضوع">افهم درس</button><button type="button" data-ai-prompt="ساعدني أعمل خطة مذاكرة واقعية، اسألني عن المواد والوقت المتاح">رتّب يومي</button><button type="button" data-ai-prompt="اعمللي أسئلة مراجعة، اسألني الأول عن المادة والدرس">اختبر فهمي</button><button type="button" data-ai-prompt="ساعدني أحسن كتابة فقرة، هبعتلك النص">حسّن كتابتي</button><button type="button" data-ai-prompt="عدّل في جدول مذاكرتي: ">عدّل جدولي</button><button type="button" data-ai-prompt="اعمللي بطاقات مراجعة من درس: ">اعمللي بطاقات</button></div>
 <div class="ai-chat"><div class="ai-messages" id="aiMessages" role="log" aria-label="المحادثة" aria-live="polite"></div><form id="aiForm" class="ai-compose"><textarea id="aiInput" maxlength="2000" rows="2" aria-label="رسالتك للمساعد" placeholder="اسأل براحتك... إيه اللي محتاج تفهمه؟"></textarea><button type="submit" id="aiSend" class="btn-primary">إرسال ↑</button></form></div>
-<div class="ai-foot"><span id="aiStatus" role="status">12 طلب يومياً للحساب، حسب الحصة المشتركة.</span><button class="btn-sm" id="aiNew" type="button">محادثة جديدة</button></div>
+<div class="ai-foot"><span id="aiStatus" role="status">12 طلب يومياً للحساب، حسب الحصة المشتركة.</span><button class="btn-sm" id="aiNew" type="button">محادثة جديدة</button><button class="btn-sm" id="aiUndo" type="button">↩️ تراجع عن آخر تعديل</button></div>
 <div class="ai-disclaimer">المساعد ممكن يغلط، فراجع المعلومات المهمة. مفيش تصفح مباشر للإنترنت. مش بديل لمتخصص أو مساعدة طوارئ.</div>
-<p class="ai-privacy">بالضغط على إرسال، نص رسالتك وآخر جزء من المحادثة بيروحوا لـCloudflare Workers AI للرد. مفيش رفع تلقائي لمهامك أو ملفات PDF أو بياناتك الدراسية. المحادثة في ذاكرة الصفحة فقط وبتتمسح لما تقفلها أو تسجل خروج. حد الاستخدام بيتجدد 00:00 UTC. لما الحصة المجانية المشتركة تخلص، الخدمة بتقف مؤقتاً من غير ترقية مدفوعة.</p>
+<p class="ai-privacy">بالضغط على إرسال، نص رسالتك وآخر جزء من المحادثة بيروحوا لـCloudflare Workers AI للرد. ولو طلبت تعديل في جدولك، المساعد بيشوف مهامك وجدول موادك وخطة أسبوعك عشان يقدر يعدّلهم — ملفات PDF وملاحظاتك مش بيتبعتوا. أي تعديل بيظهرلك قبل الحفظ، ومش بيتحفظ غير لما توافق، والكتابة بتحصل بصلاحية حسابك انت بس. المحادثة في ذاكرة الصفحة فقط وبتتمسح لما تقفلها أو تسجل خروج. حد الاستخدام بيتجدد 00:00 UTC. لما الحصة المجانية المشتركة تخلص، الخدمة بتقف مؤقتاً من غير ترقية مدفوعة.</p>
 </div></section>
 
   <div class="page" id="page-pdfs">
@@ -7821,29 +7832,299 @@ window.syncLeaderboard=async()=>{};
 })();
 
 </script><script>
-/* Student chat: memory-only history, text-only rendering. */
+/* مساعد مُنَظَّمْ — أسئلة، تعديل الجدول والخطة، وبطاقات مراجعة.
+   كل قراءة وكتابة بتحصل بصلاحية الطالب نفسه: الصفحة بتبعت توكن Firebase،
+   والسيرفر بيتحقق منه وبيستخدمه في Firestore، فقواعد الأمان شغالة زي ما هي.
+   مفيش أي حاجة بتتحفظ قبل ما الطالب يوافق على الاقتراح. */
 (()=>{
 'use strict';
-let history=[],busy=false,uid=null,generation=0;
-const el=id=>document.getElementById(id);
-function add(role,text){const row=document.createElement('div');row.className='ai-bubble '+role;row.textContent=text;el('aiMessages').append(row);row.scrollIntoView({block:'nearest'});return row;}
-function reset(){generation++;history=[];el('aiMessages').replaceChildren();add('assistant','أهلاً بيك 👋\nأنا مساعدك في مُنَظَّمْ. اسألني في شرح درس، مراجعة، تنظيم وقتك، الكتابة أو أي سؤال يساعدك كطالب.');}
-async function send(text){
- if(busy)return;const input=el('aiInput');text=(text||input.value).trim();if(!text)return;
- if(text.length>2000){el('aiStatus').textContent='اختصر رسالتك لحد 2000 حرف.';return;}
- const user=window._auth?.currentUser;if(!user||user.isAnonymous){el('aiStatus').textContent='سجّل دخول بحساب غير زائر عشان تستخدم المساعد.';return;}
- if(uid!==user.uid){uid=user.uid;reset();}
- const requestGeneration=generation;busy=true;input.value='';el('aiSend').disabled=true;add('user',text);const waiting=add('assistant','بفكّر معاك...');el('aiStatus').textContent='جاري الرد';
- try{
-  let messages=[...history,{role:'user',content:text}].slice(-9);while(messages.reduce((n,m)=>n+m.content.length,0)>8000&&messages.length>1)messages.shift();
-  const result=await window.monazzamServer.api('/chat',{messages});if(requestGeneration!==generation||window._auth.currentUser?.uid!==user.uid)return;waiting.textContent=result.answer;history=[...messages,{role:'assistant',content:result.answer.slice(0,2000)}].slice(-8);el('aiStatus').textContent='متبقي '+result.remaining+' طلب من حدك اليومي.';
- }catch(e){if(requestGeneration!==generation)return;waiting.textContent='الرد مش متاح دلوقتي.';el('aiStatus').textContent=e.message;}finally{busy=false;el('aiSend').disabled=false;}
+const ASSISTANT_API = 'https://monazzam-ai.monazzam976.workers.dev';
+const ASSISTANT_TIMEOUT = 50000;
+const ERR = {
+  sign_in_required: 'سجّل دخول بحساب غير زائر عشان تستخدم المساعد.',
+  ai_daily_limit: 'وصلت لحد 12 طلب النهارده. بيتجدد 00:00 UTC.',
+  ai_capacity: 'الحصة المشتركة لطلبات النهارده خلصت. جرّب بكرة.',
+  ai_quota_or_unavailable: 'المساعد مش متاح دلوقتي. جرّب بعد شوية.',
+  service_unavailable: 'الخدمة مش متاحة دلوقتي. جرّب بعد شوية.',
+  invalid_chat: 'اختصر المحادثة أو ابدأ محادثة جديدة.',
+  write_denied: 'مش قادر أكتب في بياناتك. جرّب تحدّث الصفحة وتسجل دخول تاني.',
+  nothing_to_apply: 'مفيش حاجة قابلة للتنفيذ في الاقتراح ده.',
+  bad_request: 'حصلت مشكلة في الطلب، جرّب تاني.'
+};
+let history = [], busy = false, uid = null, generation = 0, pending = null, undoSnap = null;
+const el = id => document.getElementById(id);
+function msg(code) { return ERR[code] || 'حصلت مشكلة، جرّب تاني.'; }
+
+function add(role, text) {
+  const row = document.createElement('div');
+  row.className = 'ai-bubble ' + role;
+  row.textContent = text;
+  el('aiMessages').append(row);
+  row.scrollIntoView({ block: 'nearest' });
+  return row;
 }
-el('aiForm').addEventListener('submit',e=>{e.preventDefault();send();});
-el('aiInput').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send();}});
-el('aiNew').onclick=()=>{if(!busy){reset();el('aiStatus').textContent='بدأنا محادثة جديدة';}};
-document.querySelectorAll('[data-ai-prompt]').forEach(b=>b.onclick=()=>{el('aiInput').value=b.dataset.aiPrompt;el('aiInput').focus();});
-window._auth.onAuthStateChanged(()=>{uid=null;reset();});reset();
+function reset() {
+  generation++; history = []; pending = null;
+  el('aiMessages').replaceChildren();
+  add('assistant', 'أهلاً بيك 👋\nأنا مساعدك في مُنَظَّمْ. اسألني في شرح درس، مراجعة، تنظيم وقتك، أو قولي عدّل في جدولك وأنا أعمله بعد ما توافق.');
+}
+
+/* ── السياق: الخطة محفوظة في المتصفح، فبتبعت مع الطلب. المهام والجدول والبطاقات
+   السيرفر بيقراهم بنفسه من حسابك. ── */
+function context() {
+  const plan = (typeof planLoad === 'function') ? planLoad() : null;
+  let hours = [];
+  try {
+    const h = JSON.parse(localStorage.getItem('planHours') || '[]');
+    if (Array.isArray(h)) hours = h.map(n => Number(n) || 0);
+  } catch (e) {}
+  const subjects = [];
+  (Array.isArray(exams) ? exams : []).forEach(e => { if (e && e.name) subjects.push(e.name); });
+  (Array.isArray(tasks) ? tasks : []).forEach(t => { if (t && t.subject) subjects.push(t.subject); });
+  if (plan && Array.isArray(plan.days)) plan.days.forEach(d => (d.slots || []).forEach(s => { if (s && s.name) subjects.push(s.name); }));
+  return {
+    plan: plan,
+    hours: hours,
+    subjects: Array.from(new Set(subjects.filter(Boolean))).slice(0, 40),
+    today: (typeof localDateKey === 'function') ? localDateKey() : ''
+  };
+}
+
+async function call(path, body) {
+  const user = window._auth && window._auth.currentUser;
+  if (!user || user.isAnonymous) throw Error('sign_in_required');
+  const token = await user.getIdToken();
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), ASSISTANT_TIMEOUT);
+  try {
+    const res = await fetch(ASSISTANT_API + path, {
+      method: 'POST',
+      headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+      signal: ctrl.signal
+    });
+    let data = {};
+    try { data = await res.json(); } catch (e) {}
+    if (!res.ok || !data || data.ok !== true) throw Error((data && data.error) || ('http_' + res.status));
+    return data;
+  } catch (e) {
+    if (e && e.name === 'AbortError') throw Error('ai_quota_or_unavailable');
+    throw e;
+  } finally { clearTimeout(timer); }
+}
+
+function snapshot() {
+  const clone = v => JSON.parse(JSON.stringify(v == null ? null : v));
+  const plan = (typeof planLoad === 'function') ? planLoad() : null;
+  return {
+    tasks: clone(Array.isArray(tasks) ? tasks : []),
+    scheduleData: clone(Array.isArray(scheduleData) ? scheduleData : []),
+    flashcards: clone(Array.isArray(flashcards) ? flashcards : []),
+    plan: plan ? clone(plan) : null
+  };
+}
+
+function refreshViews() {
+  try { if (typeof renderTasks === 'function') renderTasks(); } catch (e) {}
+  try { if (typeof renderDashboard === 'function') renderDashboard(); } catch (e) {}
+  try { if (typeof renderSchedule === 'function') renderSchedule(); } catch (e) {}
+  try { if (typeof renderFlashcards === 'function') renderFlashcards(); } catch (e) {}
+  try { if (typeof renderPlanPage === 'function') renderPlanPage(); } catch (e) {}
+}
+
+/* جلسات الخطة محفوظة في المتصفح بس، فبتتطبق هنا بعد ما السيرفر ينفّذ الباقي */
+function applyPlanOps(ops) {
+  const plan = (typeof planLoad === 'function' ? planLoad() : null) || { days: [] };
+  const days = Array.isArray(plan.days) ? plan.days.slice() : [];
+  ops.forEach(o => {
+    if (!o || o.op !== 'plan.set_day' || !o.date) return;
+    const slots = (Array.isArray(o.slots) ? o.slots : []).map(s => {
+      const slot = { name: String(s.name || '').slice(0, 40), minutes: Math.max(25, Math.round(Number(s.minutes) || 0)) };
+      if (s.start !== undefined && s.start !== null) slot.start = Math.round(Number(s.start));
+      return slot;
+    }).filter(s => s.name);
+    const day = {
+      date: o.date,
+      label: (typeof planDateLabel === 'function') ? planDateLabel(o.date) : o.date,
+      slots: slots
+    };
+    const i = days.findIndex(d => d && d.date === o.date);
+    if (i >= 0) days[i] = day; else days.push(day);
+  });
+  days.sort((a, b) => String(a.date).localeCompare(String(b.date)));
+  plan.days = days;
+  plan.generatedAt = Date.now();
+  if (typeof planSave === 'function') planSave(plan);
+}
+
+function renderProposal(result, holder) {
+  const p = result.proposal;
+  const card = document.createElement('div');
+  card.className = 'ai-proposal';
+
+  const title = document.createElement('div');
+  title.className = 'ai-proposal-title';
+  title.textContent = p.kind === 'cards' ? 'بطاقات جاهزة — راجعها قبل الحفظ' : 'التعديل المقترح — راجعه قبل الحفظ';
+  card.appendChild(title);
+
+  const list = document.createElement('ul');
+  list.className = 'ai-proposal-list';
+  const keepOneLine = t => String(t).replace(/(\d{1,2}:\d{2})\s*[–—-]\s*(\d{1,2}:\d{2})/g, '$1\u2011$2');
+  (Array.isArray(p.summary) ? p.summary : []).forEach(line => {
+    const li = document.createElement('li');
+    li.textContent = keepOneLine(line);
+    list.appendChild(li);
+  });
+  card.appendChild(list);
+
+  if (p.kind === 'cards') {
+    (Array.isArray(p.cards) ? p.cards : []).slice(0, 12).forEach(c => {
+      const row = document.createElement('p');
+      row.className = 'ai-card-preview';
+      const q = document.createElement('b');
+      q.textContent = String(c.q || '');
+      row.appendChild(q);
+      const a = document.createElement('span');
+      a.textContent = ' — ' + String(c.a || '');
+      row.appendChild(a);
+      card.appendChild(row);
+    });
+  }
+
+  const actions = document.createElement('div');
+  actions.className = 'ai-proposal-actions';
+  const yes = document.createElement('button');
+  yes.type = 'button'; yes.className = 'btn-primary'; yes.textContent = '✅ طبّق';
+  const no = document.createElement('button');
+  no.type = 'button'; no.className = 'btn-sm'; no.textContent = '✖ إلغاء';
+  yes.onclick = () => applyProposal(card, actions);
+  no.onclick = () => {
+    pending = null;
+    card.remove();
+    el('aiStatus').textContent = 'اتلغى — مفيش أي حاجة اتغيرت.';
+  };
+  actions.appendChild(yes); actions.appendChild(no);
+  card.appendChild(actions);
+  holder.appendChild(card);
+}
+
+async function applyProposal(card, actions) {
+  if (!pending || busy) return;
+  busy = true;
+  el('aiSend').disabled = true;
+  const buttons = actions.querySelectorAll('button');
+  buttons.forEach(b => { b.disabled = true; });
+  const snap = snapshot();
+  el('aiStatus').textContent = 'بطبّق التعديل...';
+  try {
+    const res = await call('/apply', { proposal: pending.proposal, ctx: context() });
+    if (Array.isArray(res.planOps) && res.planOps.length) applyPlanOps(res.planOps);
+    if (typeof loadUserData === 'function') await loadUserData();
+    refreshViews();
+    undoSnap = snap;
+    pending = null;
+    actions.remove();
+    const done = document.createElement('div');
+    done.className = 'ai-applied';
+    const n = Array.isArray(res.changed) ? res.changed.length : 0;
+    done.textContent = n > 1 ? ('✅ اتنفّذ (' + n + ' تغييرات)') : '✅ اتنفّذ';
+    card.appendChild(done);
+    if (el('aiUndo')) el('aiUndo').style.display = 'inline-flex';
+    el('aiStatus').textContent = 'تم الحفظ في حسابك. تقدر ترجع التغيير من زرار التراجع.';
+    if (typeof showToast === 'function') showToast('✅ المساعد نفّذ التعديل');
+  } catch (e) {
+    buttons.forEach(b => { b.disabled = false; });
+    const err = document.createElement('div');
+    err.className = 'ai-applied';
+    err.textContent = '❌ ' + msg(String((e && e.message) || ''));
+    card.appendChild(err);
+    el('aiStatus').textContent = msg(String((e && e.message) || ''));
+  } finally {
+    busy = false;
+    el('aiSend').disabled = false;
+  }
+}
+
+function undoLast() {
+  if (!undoSnap || busy) return;
+  busy = true;
+  try {
+    if (Array.isArray(undoSnap.tasks)) {
+      tasks = undoSnap.tasks;
+      localStorage.setItem('tasks', JSON.stringify(tasks));
+    }
+    if (Array.isArray(undoSnap.scheduleData)) {
+      scheduleData = undoSnap.scheduleData;
+      localStorage.setItem('scheduleData', JSON.stringify(scheduleData));
+    }
+    if (Array.isArray(undoSnap.flashcards)) {
+      flashcards = undoSnap.flashcards;
+      localStorage.setItem('flashcards', JSON.stringify(flashcards));
+    }
+    if (undoSnap.plan && typeof planSave === 'function') planSave(undoSnap.plan);
+    if (typeof saveUserData === 'function') saveUserData();
+    refreshViews();
+    undoSnap = null;
+    if (el('aiUndo')) el('aiUndo').style.display = 'none';
+    if (typeof showToast === 'function') showToast('↩️ رجعت التعديل اللي قبله');
+    el('aiStatus').textContent = 'اتلغى آخر تعديل ورجع زي ما كان.';
+  } catch (e) {
+    if (typeof showToast === 'function') showToast('مش قادر أرجع التعديل، جرّب تحدّث الصفحة.');
+  } finally { busy = false; }
+}
+
+async function send(text) {
+  if (busy) return;
+  const input = el('aiInput');
+  text = (text || input.value).trim();
+  if (!text) return;
+  if (text.length > 2000) { el('aiStatus').textContent = 'اختصر رسالتك لحد 2000 حرف.'; return; }
+  const user = window._auth && window._auth.currentUser;
+  if (!user || user.isAnonymous) { el('aiStatus').textContent = ERR.sign_in_required; return; }
+  if (uid !== user.uid) { uid = user.uid; reset(); }
+
+  const requestGeneration = generation;
+  busy = true; input.value = ''; el('aiSend').disabled = true;
+  add('user', text);
+  const waiting = add('assistant', 'بفكّر معاك...');
+  el('aiStatus').textContent = 'جاري الرد';
+  pending = null;
+
+  try {
+    let messages = [...history, { role: 'user', content: text }].slice(-9);
+    while (messages.reduce((n, m) => n + m.content.length, 0) > 6000 && messages.length > 1) messages.shift();
+    const result = await call('/turn', { messages: messages, ctx: context() });
+    if (requestGeneration !== generation || (window._auth.currentUser || {}).uid !== user.uid) return;
+
+    let shown = String(result.reply || '');
+    if (result.mode === 'clarify' && result.question) shown += '\n\n' + result.question;
+    waiting.textContent = shown || '…';
+
+    if (result.proposal) {
+      pending = { proposal: result.proposal };
+      renderProposal(result, waiting);
+      el('aiStatus').textContent = 'راجع الاقتراح، ووافق قبل أي حفظ.';
+    } else {
+      history = [...messages, { role: 'assistant', content: shown.slice(0, 2000) }].slice(-8);
+      if (typeof result.remaining === 'number') el('aiStatus').textContent = 'متبقي ' + result.remaining + ' طلب من حدك اليومي.';
+    }
+  } catch (e) {
+    if (requestGeneration !== generation) return;
+    waiting.textContent = 'الرد مش متاح دلوقتي.';
+    el('aiStatus').textContent = msg(String((e && e.message) || ''));
+  } finally {
+    busy = false;
+    el('aiSend').disabled = false;
+  }
+}
+
+el('aiForm').addEventListener('submit', e => { e.preventDefault(); send(); });
+el('aiInput').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } });
+el('aiNew').onclick = () => { if (!busy) { reset(); el('aiStatus').textContent = 'بدأنا محادثة جديدة'; } };
+if (el('aiUndo')) el('aiUndo').onclick = undoLast;
+document.querySelectorAll('[data-ai-prompt]').forEach(b => b.onclick = () => { el('aiInput').value = b.dataset.aiPrompt; el('aiInput').focus(); });
+window._auth.onAuthStateChanged(() => { uid = null; reset(); });
+reset();
 })();
 
 </script>
