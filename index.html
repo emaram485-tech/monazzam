@@ -8110,13 +8110,35 @@ async function send(text) {
     }
   } catch (e) {
     if (requestGeneration !== generation) return;
-    waiting.textContent = 'الرد مش متاح دلوقتي.';
-    el('aiStatus').textContent = msg(String((e && e.message) || ''));
+    const code = String((e && e.message) || '');
+    const known = (code === 'sign_in_required' || code === 'ai_daily_limit' || code === 'ai_capacity');
+    const why = known ? msg(code)
+      : (/^http_|failed to fetch|networkerror|load failed|aborted/i.test(code) || !code
+          ? 'مش قادر أوصل للمساعد دلوقتي. اتأكد من النت وجرّب تاني.'
+          : msg(code));
+    waiting.textContent = '⚠️ ' + why;
+    const retry = document.createElement('button');
+    retry.type = 'button'; retry.className = 'btn-sm'; retry.textContent = 'جرّب تاني';
+    retry.style.marginTop = '.5rem';
+    retry.onclick = () => { retry.remove(); send(text); };
+    waiting.appendChild(retry);
+    el('aiStatus').textContent = why;
+    try { console.log('[ASSISTANT] turn failed:', code); } catch (err) {}
   } finally {
     busy = false;
     el('aiSend').disabled = false;
   }
 }
+
+document.documentElement.setAttribute('data-assistant', '2');
+try { console.log('[ASSISTANT] v2 loaded'); } catch (e) {}
+/* لو نسخة جديدة من الموقع اتنزلت والسويتش اتغير، الصفحة المفتوحة بتحدّث نفسها مرة واحدة
+   عشان محدش يفضل شغال على نسخة قديمة من غير ما ياخد باله. */
+try {
+  if (navigator.serviceWorker && navigator.serviceWorker.controller) {
+    navigator.serviceWorker.addEventListener('controllerchange', () => { location.reload(); });
+  }
+} catch (e) {}
 
 el('aiForm').addEventListener('submit', e => { e.preventDefault(); send(); });
 el('aiInput').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } });
