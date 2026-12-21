@@ -3,6 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script id="i18n-boot">
+(function(){try{var l=localStorage.getItem('lang')==='en'?'en':'ar';var h=document.documentElement;h.setAttribute('lang',l);h.setAttribute('dir',l==='en'?'ltr':'rtl');h.setAttribute('data-lang',l);if(l==='en')h.style.setProperty('--mz-dir','-1');}catch(e){}})();
+</script>
 <title>مُنَظَّمْ — نظّم مذاكرتك</title>
 <meta name="description" content="مُنَظَّمْ: نظّم مهامك وخطط أسبوعك وذاكر بتركيز. خطة أسبوعية على وقتك الفاضي، مؤقت تركيز، بطاقات مراجعة، ومتابعة تقدمك — للطلاب في مصر.">
 <meta property="og:type" content="website">
@@ -2258,6 +2261,1318 @@ function doLogin() {
 </style>
 </head>
 <body>
+
+<script id="i18n-runtime">
+/* ══════════════════════════════════════════════════════════════════════
+ i18n: عربي (افتراضي) + إنجليزي كامل. كل نص واجهة ليه ترجمة، والمفتاح هو
+ النص العربي نفسه، عشان أي شاشة جديدة تتترجم لوحدها من غير ما نلمسها.
+ ══════════════════════════════════════════════════════════════════════ */
+var I18N_MAP = {
+"سجّل بحساب عشان تشارك في المجتمع؛ بيانات الزائر بتفضل على الجهاز.": "Sign up to join the community; guest data stays on this device.",
+"الكل": "All",
+"د": "m",
+"،": ",",
+"رياضيات": "Math",
+"فيزياء": "Physics",
+"كيمياء": "Chemistry",
+"أحياء": "Biology",
+"علوم متكاملة": "Integrated Science",
+"عربي": "Arabic",
+"إنجليزي": "English",
+"فرنساوي": "French",
+"+ إضافة": "+ Add",
+"طالب في مُنَظَّمْ": "A student on Monazzam",
+"طالب": "Student",
+"عام": "General",
+"زائر": "Guest",
+"مستخدم": "User",
+"مذاكرة": "Study",
+"مُنَظَّمْ": "Monazzam",
+"المهام": "Tasks",
+"وقت التركيز": "Focus Time",
+"بطاقات المراجعة": "Flashcards",
+"مساعد مُنَظَّمْ": "Monazzam Assistant",
+"الإحصائيات": "Analytics",
+"المشاريع": "Projects",
+"دروس يوتيوب": "YouTube Lessons",
+"خروج": "Log out",
+"إضافة": "Add",
+"تاريخ": "History",
+"جغرافيا": "Geography",
+"فلسفة ومنطق": "Philosophy & Logic",
+"إرسال": "Send",
+"أخرى": "Other",
+"0 د": "0m",
+"يوم": "day",
+"الأحد": "Sunday",
+"الإثنين": "Monday",
+"الثلاثاء": "Tuesday",
+"الأربعاء": "Wednesday",
+"الخميس": "Thursday",
+"الجمعة": "Friday",
+"السبت": "Saturday",
+"طالب مجتهد": "Dedicated student",
+"مذاكرة مركزة": "Focused study",
+"ط": "S",
+"بيفكرك كل يوم الساعة": "Reminds you every day at",
+"من": "from",
+"د)": "m)",
+"لـ": "for",
+"مُنَظَّمْ — نظّم مذاكرتك": "Monazzam: get your studying organized",
+"خطة أسبوعية على وقتك الفاضي، مؤقت تركيز، بطاقات مراجعة، ومتابعة تقدمك في مكان واحد.": "A weekly plan built around your free time, a focus timer, flashcards, and progress tracking in one place.",
+"دخول": "Log in",
+"جدول المواد": "Class Schedule",
+"خطة الأسبوع": "Weekly Plan",
+"متجر النجوم": "Star Store",
+"التقرير الأسبوعي": "Weekly Report",
+"المزيد": "More",
+"تبديل الوضع": "Toggle theme",
+"جلسات التركيز": "Focus sessions",
+"افتراضي": "Default",
+"لغة عربية": "Arabic",
+"لغة إنجليزية": "English",
+"لغة ثانية": "Second language",
+"تاريخ وجغرافيا": "History & Geography",
+"مواد أخرى": "Other subjects",
+"تحميل الصورة": "Download image",
+"مشاركة": "Share",
+"بطاقات": "Cards",
+"عالية": "High",
+"اسم المادة...": "Subject name...",
+"حسابي": "My account",
+"خطأ:": "Error:",
+"اكتب الإيميل وكلمة السر": "Enter your email and password",
+"علوم": "Science",
+"إعدادي": "Preparatory",
+"متوسطة": "Medium",
+"اكتب اسم المادة والتاريخ": "Enter the subject name and date",
+"اليوم!": "Today!",
+"الصوت مش متاح على هذا الجهاز": "Sound isn't available on this device",
+"مفيش بطاقات — أضف سؤال وجواب": "No cards yet, add a question and answer",
+"أحد": "Sun",
+"اثنين": "Mon",
+"ثلاثاء": "Tue",
+"أربعاء": "Wed",
+"خميس": "Thu",
+"جمعة": "Fri",
+"سبت": "Sat",
+"تأكد من الاتصال بقاعدة البيانات": "Check the database connection",
+"الخدمة مش متاحة دلوقتي. جرّب بعد شوية.": "The service isn't available right now. Try again in a moment.",
+"وصلت لحد 12 طلب النهارده. بيتجدد 00:00 UTC.": "You've reached the 12-request daily limit. It resets at 00:00 UTC.",
+"الحصة المشتركة لطلبات النهارده خلصت. جرّب بكرة.": "Today's shared request quota is used up. Try again tomorrow.",
+"اختصر المحادثة أو ابدأ محادثة جديدة.": "Shorten the conversation or start a new one.",
+"اعملي الخطة": "Make my plan",
+"جلسة": "session",
+"تمام، الجلسة اتحسبت +": "Done, session counted +",
+"تمام، الجلسة اتحسبت": "Done, session counted",
+"رجعت الجلسة زي ما كانت": "Session reverted",
+"حط ساعات فاضية ليوم واحد على الأقل": "Add free hours for at least one day",
+"خطتك جاهزة!": "Your plan is ready!",
+"و": "and",
+"دقيقة تركيز": "min of focus",
+"يوم متتالي": "day streak",
+"مهمة منجزة": "task completed",
+"جلسة تركيز": "focus session",
+"الطالب": "Student",
+"دقيقة": "min",
+"الطالب:": "Student:",
+"تقرير المذاكرة الأسبوعي": "Weekly study report",
+"س": "h",
+"انسخ النص الظاهر تحت الصورة": "Copy the text shown under the image",
+"الكود 6 حروف/أرقام زي ما وصلك بالظبط": "The 6-character code, exactly as you received it",
+"أنت": "You",
+"الكود:": "Code:",
+"مُنَظَّمْ: نظّم مهامك وخطط أسبوعك وذاكر بتركيز. خطة أسبوعية على وقتك الفاضي، مؤقت تركيز، بطاقات مراجعة، ومتابعة تقدمك — للطلاب في مصر.": "Monazzam: organize your tasks, plan your week and study with focus. A weekly plan built around your free time, a focus timer, flashcards, and progress tracking, for students in Egypt.",
+"بنجهّز مُنَظَّمْ...": "Setting up Monazzam...",
+"حساب جديد": "New account",
+"نسيت كلمة السر؟": "Forgot password?",
+"إنشاء حساب": "Create account",
+"بياناتك على الجهاز بس": "Your data stays on this device",
+"دخول كزائر": "Continue as guest",
+"الإيميل": "Email",
+"كلمة السر": "Password",
+"أهلاً بيك في مُنَظَّمْ!": "Welcome to Monazzam!",
+"اكتب اسمك أو لقبك عشان نحيّيك بيه. مش هننشره إلا لو اخترت المشاركة بنفسك.": "Write your name or nickname so we can greet you. We won't publish it unless you choose to share it yourself.",
+"حفظ والبدء": "Save and start",
+"اكتب اسمك هنا (مثال: عمارة)...": "Write your name here (for example: Emara)...",
+"لوحة التحكم": "Dashboard",
+"ملاحظات المواد": "Subject Notes",
+"كنت واقف فين؟": "Where You Left Off",
+"امتحان على مرحلتين": "Two-Stage Exam",
+"مكتبة الكتب (PDF)": "Book Library (PDF)",
+"حاسبة الدرجات": "Grade Calculator",
+"المجتمع والمتصدرين": "Community & Leaderboard",
+"حسابي والإعدادات": "My Account & Settings",
+"اقتراح": "Feedback",
+"أهلاً، يلا نذاكر": "Hey, let's study",
+"تنظيم وقتك هو أول خطوة للنجاح": "Organizing your time is the first step to success",
+"0 يوم": "0 days",
+"ذاكر النهاردة عشان تبدأ السلسلة!": "Study today to start your streak!",
+"فعّل التذكير اليومي والموقع يفكرك بوقت المذاكرة كل يوم": "Turn on the daily reminder and the site will remind you of study time every day",
+"فعّل": "Turn on",
+"إخفاء": "Hide",
+"ابدأ من هنا": "Start here",
+"ظبّط جدول موادك": "Set up your class schedule",
+"اكتب أسبوعك الحقيقي": "Enter your real week",
+"طلّع خطة الأسبوع": "Generate your weekly plan",
+"مهمتك الجاية": "Your next task",
+"ابدأ": "Start",
+"كل المهام": "All tasks",
+"إجمالي المهام": "Total tasks",
+"مهام متبقية": "Tasks left",
+"تم إنجازها": "Completed",
+"مهام اليوم": "Today's tasks",
+"لا توجد مهام بعد — أضف مهامك من قسم المهام": "No tasks yet, add your tasks from the Tasks section",
+"تقدم المواد": "Subject progress",
+"تحديات اليوم": "Today's challenges",
+"أقرب امتحان": "Next exam",
+"خلفية الموقع": "Site background",
+"ليلي": "Night",
+"بحري": "Sea",
+"غابة": "Forest",
+"غروب": "Sunset",
+"بنفسجي": "Purple",
+"وردي": "Pink",
+"داكن": "Dark",
+"ملاحظات المواد السريعة": "Quick subject notes",
+"سجّل القوانين، تريكات المدرسين، والملخصات السريعة لكل مادة في مكان واحد": "Keep formulas, teacher tricks and quick summaries for every subject in one place",
+"إضافة ملاحظة جديدة": "Add a new note",
+"مادة عامة": "General subject",
+"أخضر": "Green",
+"أزرق": "Blue",
+"ذهبي": "Gold",
+"أحمر": "Red",
+"حفظ الملاحظة (+3 )": "Save note (+3 )",
+"عنوان الملاحظة (مثال: قوانين الحركة / تريكات البلاغة)...": "Note title (for example: Laws of Motion / Rhetoric tricks)...",
+"اكتب القوانين أو الملاحظة هنا...": "Write the formulas or your note here...",
+"ابحث في ملاحظاتك...": "Search your notes...",
+"مساحة للفهم والإنجاز": "A space to understand and get things done",
+"سؤال صغير. خطوة أوضح. مذاكرة أهدى.": "One small question. A clearer step. Calmer studying.",
+"افهم درس": "Understand a lesson",
+"رتّب يومي": "Plan my day",
+"اختبر فهمي": "Test my understanding",
+"حسّن كتابتي": "Improve my writing",
+"عدّل جدولي": "Edit my schedule",
+"اعمللي بطاقات": "Make my flashcards",
+"12 طلب يومياً للحساب، حسب الحصة المشتركة.": "12 requests per day per account, within the shared quota.",
+"محادثة جديدة": "New chat",
+"تراجع عن آخر تعديل": "Undo last edit",
+"المساعد ممكن يغلط، فراجع المعلومات المهمة. مفيش تصفح مباشر للإنترنت. مش بديل لمتخصص أو مساعدة طوارئ.": "The assistant can make mistakes, so check important information. There's no live web browsing. It isn't a substitute for a specialist or emergency help.",
+"بالضغط على إرسال، نص رسالتك وآخر جزء من المحادثة بيروحوا لـCloudflare Workers AI للرد. ولو طلبت تعديل في جدولك، المساعد بيشوف مهامك وجدول موادك وخطة أسبوعك عشان يقدر يعدّلهم — ملفات PDF وملاحظاتك مش بيتبعتوا. أي تعديل بيظهرلك قبل الحفظ، ومش بيتحفظ غير لما توافق، والكتابة بتحصل بصلاحية حسابك انت بس. المحادثة في ذاكرة الصفحة فقط وبتتمسح لما تقفلها أو تسجل خروج. حد الاستخدام بيتجدد 00:00 UTC. لما الحصة المجانية المشتركة تخلص، الخدمة بتقف مؤقتاً من غير ترقية مدفوعة.": "When you press send, your message text and the last part of the conversation go to Cloudflare Workers AI so it can reply. If you ask for a change to your schedule, the assistant sees your tasks, class schedule and weekly plan so it can make the change; your PDFs and notes are not sent. Any change is shown to you before saving, and nothing is saved unless you approve it, and writing happens with your account's own permission. The conversation lives in page memory only and is cleared when you close it or log out. The usage limit resets at 00:00 UTC. When the free shared quota runs out, the service pauses until a paid upgrade.",
+"مكتبة ملازمي وكتبي (PDF)": "My notes and books library (PDF)",
+"ارفع ملازمك وكتبك الدراسية مصنفة بالمواد وافتحها داخل المنصة مع مؤقت التركيز": "Upload your study notes and books, sorted by subject, and open them inside the platform with the focus timer",
+"إضافة ملزمة أو كتاب جديد": "Add a new note or book",
+"رفع للمكتبة (+5 )": "Upload to library (+5 )",
+"تصفية حسب المادة:": "Filter by subject:",
+"عرض كل المواد": "Show all subjects",
+"0 ملف": "0 files",
+"مكتبتك فاضية حالياً — ارفع أول ملزمة أو كتاب PDF ليك!": "Your library is empty right now, upload your first note or PDF book!",
+"المحادثة": "Conversation",
+"رسالتك للمساعد": "Your message to the assistant",
+"اسأل براحتك... إيه اللي محتاج تفهمه؟": "Ask away... what do you need to understand?",
+"اسم الملزمة (اختياري - مثال: الباب الأول كيمياء)...": "Note name (optional, for example: Chemistry Chapter 1)...",
+"عرض الملزمة": "View note",
+"مؤقت البومودورو شغال معاك في الخلفية أثناء المذاكرة": "The Pomodoro timer keeps running in the background while you study",
+"السابق": "Previous",
+"التالي": "Next",
+"خارجي": "External",
+"إغلاق": "Close",
+"جاري فتح الملزمة...": "Opening the note...",
+"صفحة": "Page",
+"تصغير": "Zoom out",
+"تكبير": "Zoom in",
+"حاسبة الدرجات والمعدل": "Grade and average calculator",
+"احسب مجموعك ونسبتك المئوية في الامتحانات وتابع مدى قربك من هدفك": "Work out your total and percentage in exams and see how close you are to your goal",
+"النسبة المئوية العامة": "Overall percentage",
+"أضف درجاتك للبدء": "Add your grades to start",
+"إجمالي الدرجات": "Total marks",
+"0 مادة مضافة": "0 subjects added",
+"النسبة المستهدفة (%)": "Target percentage (%)",
+"إضافة درجة امتحان أو مادة": "Add an exam or subject grade",
+"اسم المادة أو الامتحان (مثال: فيزياء - شهر ١)...": "Subject or exam name (for example: Physics - Month 1)...",
+"درجتك (مثال: 45)": "Your mark (for example: 45)",
+"النهائية (مثال: 50)": "Out of (for example: 50)",
+"تابع مشاريعك وخطواتها": "Track your projects and their steps",
+"جاري": "In progress",
+"مكتمل": "Completed",
+"متوقف": "Paused",
+"اسم المشروع...": "Project name...",
+"استبدل نجومك بمكافآت حددتها لنفسك": "Trade your stars for rewards you set yourself",
+"رصيدك الحالي": "Your current balance",
+"أضف مكافأة جديدة": "Add a new reward",
+"مثال: نزلة فسحة...": "For example: a day out...",
+"تكلفة": "Cost",
+"شروحات ومراجعات من مدرّسين، الفيديوهات بتتشغل من يوتيوب مباشرة": "Lessons and revision from teachers, videos play straight from YouTube",
+"قناة مصطفى عمارة (أحدث فيديو أولاً)": "Mostafa Emara's channel (newest video first)",
+"فتح القناة على يوتيوب": "Open the channel on YouTube",
+"القايمة جوّه المشغّل فيها كل فيديوهات القناة، وأي فيديو جديد بيظهر لوحده.": "The playlist in the player has every video on the channel, and new videos show up on their own.",
+"ابحث عن مدرسك": "Search for your teacher",
+"بحث": "Search",
+"البحث بيدوّر في يوتيوب كله على قنوات المدرسين، فمش لازم المدرس يكون في القايمة اللي تحت.": "Search looks across all of YouTube for teacher channels, so the teacher doesn't have to be in the list below.",
+"مدرسين مختارين": "Selected teachers",
+"افتح القناة على يوتيوب": "Open the channel on YouTube",
+"لو الفيديو مش بيشتغل جوّه الموقع، اضغط \"افتح القناة على يوتيوب\".": "If the video won't play inside the site, tap \"Open the channel on YouTube\".",
+"كل فيديوهات القناة": "All videos on the channel",
+"فيديوهات أكتر": "More videos",
+"ملخص إنجازاتك هذا الأسبوع": "A summary of your achievements this week",
+"بطاقة إنجاز الأسبوع": "Weekly achievement card",
+"صورة ستوري جاهزة بإنجازك الأسبوعي بشعار مُنَظَّمْ، شاركها مع صحابك": "A story-ready image of your weekly achievement with the Monazzam logo, share it with your friends",
+"اعمل البطاقة": "Make the card",
+"تقرير الأهل": "Parents' report",
+"تقرير أسبوعي مرتب عن مذاكرتك تبعته لأهلك على واتساب، صورة أو نص جاهز للنسخ": "A tidy weekly report about your studying to send to your parents on WhatsApp, as an image or text ready to copy",
+"اعمل التقرير": "Make the report",
+"نسخ نص التقرير": "Copy the report text",
+"اسم المدرس أو المادة، مثال: كيمياء تالتة ثانوي": "Teacher or subject name, for example: Chemistry, third year secondary",
+"تابع تقدمك وإنجازاتك": "Track your progress and achievements",
+"نجوم": "Stars",
+"مهام منجزة": "Tasks completed",
+"جلسات": "sessions",
+"منحنى وقت التركيز": "Focus time curve",
+"أسبوعي (7 أيام)": "Weekly (7 days)",
+"شهري (30 يوم)": "Monthly (30 days)",
+"إجمالي التركيز في الفترة": "Total focus in this period",
+"0 د/يوم": "0m/day",
+"المتوسط اليومي": "Daily average",
+"المهام المنجزة آخر 7 أيام": "Tasks completed in the last 7 days",
+"خريطة الاستمرارية الحرارية (آخر 12 أسبوع)": "Consistency heatmap (last 12 weeks)",
+"كل مربع = يوم مذاكرة": "Each square is a study day",
+"أقل": "Less",
+"أكثر": "More",
+"سلسلة الالتزام": "Streak",
+"الحالية": "Current",
+"أطول سلسلة": "Longest streak",
+"المهام حسب المادة": "Tasks by subject",
+"معدل الإنجاز": "Completion rate",
+"من إجمالي المهام": "of all tasks",
+"الإنجازات": "Achievements",
+"نظّم مهامك وحدد أولوياتك": "Organize your tasks and set your priorities",
+"المادة": "Subject",
+"منخفضة": "Low",
+"متبقية": "Remaining",
+"منجزة": "Done",
+"اكتب المهمة...": "Write the task...",
+"25 دقيقة تركيز ثم 5 دقائق راحة": "25 minutes of focus, then a 5-minute break",
+"راحة قصيرة": "Short break",
+"راحة طويلة": "Long break",
+"— اختر المهمة اللي بتذاكرها —": "Choose the task you're studying",
+"الإعدادات": "Settings",
+"وقت التركيز (دقيقة)": "Focus time (minutes)",
+"راحة قصيرة (دقيقة)": "Short break (minutes)",
+"راحة طويلة (دقيقة)": "Long break (minutes)",
+"راحة طويلة تلقائية بعد كام جلسة؟": "Long break automatically after how many sessions?",
+"بدء الجلسة التالية تلقائياً": "Start the next session automatically",
+"إعادة": "Reset",
+"تخطي": "Skip",
+"وقت التركيز اليوم": "Focus time today",
+"النهاردة": "Today",
+"هذا الأسبوع": "This week",
+"أصوات التركيز": "Focus sounds",
+"مطر": "Rain",
+"مقهى": "Cafe",
+"بحر": "Ocean",
+"نار": "Fire",
+"طبيعة": "Nature",
+"وايت نويز": "White noise",
+"فرّغ دماغك": "Empty your head",
+"مسح": "Clear",
+"اكتب أي أفكار مشتتة هنا عشان تركز...": "Write any distracting thoughts here so you can focus...",
+"اضغط على أي خلية عشان تكتب فيها": "Tap any cell to write in it",
+"+ إضافة وقت": "+ Add time",
+"مسح الكل": "Clear all",
+"التعديلات بتتحفظ تلقائياً": "Changes save automatically",
+"الوقت": "Time",
+"خطة الأسبوع الذكية": "Smart weekly plan",
+"سجّل أسبوعك الحقيقي مرة واحدة، والخطة بتتحط في الوقت الفاضي اللي فاضلك فعلاً": "Enter your real week once, and the plan goes into the free time you actually have left",
+"أسبوعك الحقيقي": "Your real week",
+"خمس دقايق مرة واحدة، والخطة بتحسب الوقت اللي بيفضل بعدهم.": "Five minutes once, and the plan works out the time left after that.",
+"١. المدرسة": "1. School",
+"٢. الدروس والسنتر": "2. Lessons and tutoring",
+"+ ضيف درس": "+ Add a lesson",
+"٣. يومك": "3. Your day",
+"بصحى": "I wake up",
+"بنام": "I sleep",
+"أقصى مذاكرة في اليوم": "Max study per day",
+"ساعة": "hours",
+"تمام، ابني الخطة على أسبوعي": "OK, build the plan around my week",
+"امتحاناتك القادمة": "Your upcoming exams",
+"ساعاتك الفاضية كل يوم": "Your free hours each day",
+"محسوبة من أسبوعك فوق — عدّل أسبوعك لو مش مظبوطة. حط 0 لليوم المشغول خالص.": "Worked out from your week above, adjust your week if it isn't right. Put 0 for a completely busy day.",
+"المواد اللي هتذاكرها": "The subjects you'll study",
+"+ أضفها": "+ Add them",
+"حدد مستواك في كل مادة: الضعيف بياخد وقت أكتر، والقوي مراجعة خفيفة. الأولوية بتحسب كمان من قرب الامتحان ومن متوسط درجاتك لو مسجلها في الحاسبة.": "Set your level in each subject: weak ones take more time, strong ones just a light review. Priority also comes from how close the exam is and your average grades if you've entered them in the calculator.",
+"وقت الصحيان": "Wake-up time",
+"وقت النوم": "Bedtime",
+"أقصى ساعات مذاكرة في اليوم": "Max study hours per day",
+"مادة تانية مش موجودة في القايمة...": "Another subject that isn't in the list...",
+"اضغط على البطاقة عشان تشوف الجواب": "Tap the card to see the answer",
+"اختبر نفسك الآن (+10 )": "Test yourself now (+10 )",
+"سؤال 1 من 5": "Question 1 of 5",
+"إنهاء الاختبار": "Finish the test",
+"للمراجعة": "To review",
+"استيراد من CSV": "Import from CSV",
+"الصيغة: سؤال,جواب — سطر لكل بطاقة": "Format: question,answer, one line per card",
+"بطاقات بالذكاء الاصطناعي": "AI flashcards",
+"الصق نص من مذاكرتك أو اختار ملزمة من مكتبتك، والمساعد يطلعلك بطاقات تراجعها قبل الحفظ. كل توليد بيخصم طلب من طلباتك اليومية (12 في اليوم).": "Paste text from your studying or pick a note from your library, and the assistant makes flashcards for you to review before saving. Each generation uses one of your daily requests (12 per day).",
+"نص": "Text",
+"ملزمة من المكتبة": "Note from the library",
+"اكتب صفحة واحدة (4)، أو مدى (1-5)، أو قايمة (2,3,4,5)، أو من صفحة لآخر الملزمة (4-). سيبها فاضية لقراءة أول 8 صفحات. الملازم المصوّرة (سكانر) مفيهاش نص يتقري.": "Write one page (4), or a range (1-5), or a list (2,3,4,5), or from a page to the end of the note (4-). Leave it empty to read the first 8 pages. Scanned notes have no text to read.",
+"ولّد البطاقات": "Generate the cards",
+"السؤال...": "Question...",
+"الجواب...": "Answer...",
+"الصق هنا فقرة أو صفحة من الملزمة أو الملخص...": "Paste a paragraph, page or summary here...",
+"الصفحات (1-5 أو 2,3,4,5)": "Pages (1-5 or 2,3,4,5)",
+"ثبّت التطبيق على جهازك": "Install the app on your device",
+"التذكير اليومي": "Daily reminder",
+"يفكرك بوقت المذاكرة كل يوم، حتى لو قافل الموقع.": "Reminds you of study time every day, even if the site is closed.",
+"فعّل التذكير": "Turn on reminder",
+"تعديل الاسم": "Edit name",
+"الهدف الأسبوعي": "Weekly goal",
+"حفظ": "Save",
+"مثال: أذاكر 3 ساعات يومياً...": "For example: study 3 hours a day...",
+"مؤقت الامتحانات": "Exam countdown",
+"وضع التركيز الكامل": "Full focus mode",
+"يخفي كل حاجة ويفضل المؤقت بس": "Hides everything except the timer",
+"تفعيل وضع التركيز": "Enable focus mode",
+"لون الموقع": "Site color",
+"مقارنة الأسابيع": "Week by week",
+"المهام المنجزة": "Tasks completed",
+"إرسال اقتراح أو ملاحظة": "Send a suggestion or feedback",
+"تسجيل الخروج": "Log out",
+"المجتمع ولوحة المتصدرين": "Community and leaderboard",
+"نافس زمايلك في المذاكرة وشارك بطاقات المراجعة": "Compete with your classmates in studying and share flashcards",
+"لوحة المتصدرين": "Leaderboard",
+"مكتبة البطاقات التشاركية": "Shared card library",
+"ملخصات المجتمع": "Community summaries",
+"غرف التركيز الحية": "Live focus rooms",
+"شارك تقدمك في لوحة الشرف!": "Put your progress on the leaderboard!",
+"بيتم ترتيب الطلاب حسب النجوم وجلسات التركيز": "Students are ranked by stars and focus sessions",
+"تحديث مركزي الآن": "Refresh leaderboard now",
+"اضغط \"تحديث مركزي\" لعرض المتصدرين": "Tap \"Refresh leaderboard\" to see the top students",
+"انشر بطاقاتك ليستفيد منها غيرك (+15 )": "Publish your cards so others can use them (+15 )",
+"نشر للمجتمع": "Publish to the community",
+"عنوان المجموعة (مثال: أحياء - الباب الأول)...": "Deck title (for example: Biology - Chapter 1)...",
+"انشر ملخص أو قوانين مادة لزمايلك (+10 )": "Publish a summary or formulas for your classmates (+10 )",
+"نشر الملخص للمجتمع": "Publish the summary to the community",
+"عنوان الملخص (مثال: قوانين الكهرباء - فيزياء)...": "Summary title (for example: Electricity laws - Physics)...",
+"اكتب الملخص أو أهم التريكات هنا...": "Write the summary or the key tricks here...",
+"غرف المذاكرة الحية والأبطال المتصلين": "Live study rooms and students online",
+"أنشئ غرفة مذاكرة جماعية لزمايلك أو سجّل المادة اللي بتفرمها دلوقتي!": "Create a group study room for your classmates, or log the subject you're grinding right now!",
+"إنشاء غرفة مذاكرة جديدة": "Create a new study room",
+"سجّل حالتي دلوقتي": "Log what I'm studying now",
+"بتذاكر إيه دلوقتي؟ (مثال: بفرم الباب التاني كيمياء )...": "What are you studying right now? (for example: grinding Chemistry Chapter 2)...",
+"غرف المذاكرة النشطة (انضم لزملائك)": "Active study rooms (join your classmates)",
+"أبطال بيذاكروا في اللحظة دي": "Students studying right now",
+"جلسة تركيز خلصت": "Focus session finished",
+"خلصت اللي كنت بتحاول تخلصه؟": "Did you finish what you were trying to finish?",
+"السؤال بيتسجّل مع الجلسة، والخطة بتتظبط عليه بعدين.": "The question is saved with the session, and the plan adjusts to it later.",
+"أيوه، خلصته": "Yes, I finished it",
+"لأ، لسه فاضل": "No, still left",
+"مفيش مهمة محددة": "No specific task",
+"المهمة أكبر من الجلسة": "The task is bigger than the session",
+"أقسّمها لجزئين؟": "Split it into two?",
+"أيوه، قسّمها": "Yes, split it",
+"سيّبها زي ما هي": "Leave it as it is",
+"خروج من وضع التركيز": "Exit focus mode",
+"الرئيسية": "Home",
+"التركيز": "Focus",
+"الجدول": "Schedule",
+"الملاحظات": "Notes",
+"مكتبة PDF": "PDF Library",
+"الدرجات": "Grades",
+"المتجر": "Store",
+"المتصدرين": "Leaderboard",
+"التقرير": "Report",
+"واقف فين؟": "Where you left off?",
+"مرحلتين": "Two stages",
+"غرفة المذاكرة": "Study room",
+"1 متواجد الآن • هدف الجلسة: 25 دقيقة": "1 online now • Session goal: 25 minutes",
+"مدة تركيزك جوه الغرفة": "Your focus time in the room",
+"ذاكر 10 دقائق على الأقل عشان تفتح مكافأة الـ +15": "Study at least 10 minutes to unlock the +15 reward",
+"خلصت مذاكرة": "I finished studying",
+"الأبطال اللي بيذاكروا معاك دلوقتي": "Students studying with you right now",
+"متصل": "Online",
+"تفاعل سريع مع زمايلك في الغرفة:": "Quick reaction with your classmates in the room:",
+"يلا نركز!": "Let's focus!",
+"عاش يا أبطال": "Nice work, everyone",
+"خلصت جزء": "Finished a part",
+"راحة 5 د": "5 min break",
+"مفيش رسائل لسه — شجّع زمايلك!": "No messages yet, cheer on your classmates!",
+"اكتب رسالة تشجيع لزمايلك في الغرفة...": "Write a message to cheer on your classmates in the room...",
+"اقتراح أو ملاحظة": "Suggestion or feedback",
+"اكتب ملاحظتك أو اقتراحك هنا...": "Write your note or suggestion here...",
+"تعذر حفظ بيانات:": "Couldn't save data:",
+"اكتب إيميلك فوق الأول، وبعدها اضغط نسيت كلمة السر.": "Enter your email above first, then tap Forgot password.",
+"خدمة استعادة كلمة السر مش متاحة دلوقتي. جرّب تحدّث الصفحة.": "Password reset isn't available right now. Try refreshing the page.",
+"بعتنالك لينك استعادة على": "We sent a reset link to",
+". شوف الإنبوكس والسبام.": ". Check your inbox and spam.",
+"الدومين مش متضاف في Firebase لسه، فاللينك مش هيتبعت. لازم monazzam.site يتضاف في Authorized domains.": "The domain isn't added in Firebase yet, so the link won't be sent. monazzam.site has to be added under Authorized domains.",
+"مفيش حساب مسجّل بالإيميل ده.": "No account is registered with this email.",
+"الإيميل شكله مش صحيح.": "That email doesn't look right.",
+"محاولات كتير في وقت قصير. جرّب بعد شوية.": "Too many attempts in a short time. Try again in a bit.",
+"مش قادر أبعت لينك الاستعادة دلوقتي. جرّب تاني.": "Can't send the reset link right now. Try again.",
+"الإيميل أو كلمة السر غلط": "Email or password is wrong",
+"كلمة السر 6 أحرف على الأقل": "Password must be at least 6 characters",
+"الإيميل موجود — ادخل من تاب الدخول": "This email already exists, log in from the Login tab",
+"تسجيل الخروج؟": "Log out?",
+"دين": "Religion",
+"راحة": "Break",
+"استراحة": "Break",
+"مراجعة": "Review",
+"أيام": "days",
+"بداية حلوة! كمّل كده": "Nice start! Keep it going",
+"ماشي في السكة الصح!": "You're on the right track!",
+"أسبوع كامل من الالتزام! رهيب": "A full week of consistency! Brilliant",
+"إنت أسطورة في الاستمرارية!": "You're a streak legend!",
+"اختيار": "Choice",
+"يناير": "January",
+"فبراير": "February",
+"مارس": "March",
+"أبريل": "April",
+"مايو": "May",
+"يونيو": "June",
+"يوليو": "July",
+"أغسطس": "August",
+"سبتمبر": "September",
+"أكتوبر": "October",
+"نوفمبر": "November",
+"ديسمبر": "December",
+"صباح الخير": "Good morning",
+"مساء النشاط": "Good evening",
+"مساء الإنجاز": "Good evening",
+"— يلا نذاكر!": "let's study!",
+"أهلاً يا": "Hey",
+"محمد صلاح بسطتهالك": "Mohamed Salah",
+"رضا الفاروق": "Reda El-Farouk",
+"أحمد طارق عبقري لغة": "Ahmed Tarek",
+"محمد طلبة": "Mohamed Tolba",
+"محمد عبد الجواد": "Mohamed Abdel Gawad",
+"محمود مجدي": "Mahmoud Magdy",
+"تامر القاضي": "Tamer El-Kady",
+"د. أحمد الجوهري": "Dr. Ahmed El-Gohary",
+"ثانوي عام": "General Secondary",
+"ثانوي": "Secondary",
+"دراسات اجتماعية": "Social Studies",
+"جيولوجيا": "Geology",
+"فرنسي": "French",
+"ألماني": "German",
+"حاسب آلي": "Computer Science",
+"اكتب اسم مدرس أو مادة، أو اختار مادة من تحت.": "Write a teacher or subject name, or pick a subject below.",
+"مدرس": "Teacher",
+"بدوّر...": "Searching...",
+"ملقيتش نتايج، جرّب كلمات تانية.": "No results, try other words.",
+"لقيت": "Found",
+"قناة، دوس على أي واحدة تشوف كل فيديوهاتها.": "channels, tap any one to see all its videos.",
+"البحث مش شغال دلوقتي، جرّب بعد شوية. تقدر تختار من المدرسين المختارين تحت.": "Search isn't working right now, try again in a bit. You can pick from the selected teachers below.",
+"فيديو": "video",
+"اكتب اسم المهمة أولاً": "Write the task name first",
+"اكتب اسم مهمة واضح وحقيقي (3 حروف على الأقل)": "Write a clear, real task name (at least 3 characters)",
+"هذه المهمة موجودة بالفعل في قائمتك!": "This task is already in your list!",
+"تمت إضافة المهمة — ابدأ مذاكرتها الآن!": "Task added, start studying it now!",
+"بدأت العمل على المهمة — بالتوفيق!": "You started working on the task, good luck!",
+"تم التراجع عن إتمام المهمة وخصم الـ 5 نجوم": "Task marked unfinished and the 5 stars were taken back",
+"تم تعليم المهمة كمنجزة": "Task marked as done",
+"أحسنت! وصلت للحد الأقصى من نجوم المهام اليومية (40 ) — كمل بجلسات البومودورو!": "Well done! You've hit the daily task star limit (40 ), keep going with Pomodoro sessions!",
+"عاش يا بطل! أنجزت المهمة بجدية وكسبت +5": "Nice work! You finished the task properly and earned +5",
+"تم حذف المهمة": "Task deleted",
+"مفيش مهام متبقية": "No tasks left",
+"ضيف مهمة جديدة وابدأ أول جلسة": "Add a new task and start your first session",
+"ضيف مهمة": "Add task",
+"بدون مادة": "No subject",
+"أولوية عالية": "High priority",
+"أولوية متوسطة": "Medium priority",
+"أولوية منخفضة": "Low priority",
+"شغال عليها": "Working on it",
+"لسه مبدأتهاش": "Not started yet",
+"خلصتها": "Finished",
+"ابدأ المهمة": "Start the task",
+"اخفي المواد اللي مبدأتهاش": "Hide subjects you haven't started",
+"أظهر الباقي (": "Show the rest (",
+"وقفت المؤقت لأن التطبيق كان مقفول. لو لسه بتذاكر ابدأ جلسة جديدة.": "The timer stopped because the app was closed. If you're still studying, start a new session.",
+"أحسنت! انتهت جلسة المذاكرة": "Well done! The study session is over",
+"انتهت الراحة، يلا نكمل مذاكرة!": "The break is over, let's get back to studying!",
+"بدأت جلسة التركيز الجديدة تلقائياً!": "The new focus session started automatically!",
+"بدأت فترة الراحة تلقائياً!": "The break started automatically!",
+"تم التخطي": "Skipped",
+"تعذر تحميل بيانات الحساب. المزامنة متوقفة لحماية بياناتك، جرّب تحديث الصفحة.": "Couldn't load your account data. Sync is paused to protect your data, try refreshing the page.",
+"الهدف اتحفظ!": "Goal saved!",
+"انتهى": "Over",
+"اللون اتغير!": "Color changed!",
+"اكتب اسم المكافأة": "Write the reward name",
+"اكتب تكلفة صحيحة بالنجوم": "Write a valid cost in stars",
+"تمت إضافة المكافأة للمتجر": "Reward added to the store",
+"مفيش نجوم كفاية": "Not enough stars",
+"مبروك! استمتع بـ": "Congrats! Enjoy",
+"أضف 3 مهام": "Add 3 tasks",
+"أنجز مهمة واحدة": "Finish one task",
+"ابدأ جلسة تركيز": "Start a focus session",
+"أضف امتحان للمؤقت": "Add an exam to the countdown",
+"زائر (بدون حساب)": "Guest (no account)",
+"اكتب اسمك الأول": "Write your name first",
+"أهلاً بيك يا": "Welcome,",
+"اكتب السؤال أولاً": "Write the question first",
+"اكتب الجواب أولاً": "Write the answer first",
+"تمت إضافة البطاقة": "Card added",
+"سؤال": "Question",
+"مفيش بطاقات صالحة في الملف — تأكد من الصيغة: سؤال,جواب": "No valid cards in the file, check the format: question,answer",
+"حصل خطأ في قراءة الملف": "Something went wrong reading the file",
+"خلصت كل مراجعاتك! ارجع بعدين": "You're all caught up! Come back later",
+"مفيش بطاقات محتاجة مراجعة دلوقتي": "No cards need review right now",
+"جديدة": "New",
+"صعبة": "Hard",
+"سهلة": "Easy",
+"هتراجعها بعد أسبوع": "Review it in a week",
+"هتراجعها بعد 3 أيام": "Review it in 3 days",
+"هتراجعها تاني قريب": "Review it again soon",
+"أول إنجاز": "First achievement",
+"10 مهام": "10 tasks",
+"أول جلسة": "First session",
+"10 جلسات": "10 sessions",
+"5 بطاقات": "5 cards",
+"50 نجمة": "50 stars",
+"100 نجمة": "100 stars",
+"أسبوع متواصل": "A full week",
+"شهر متواصل": "A full month",
+"اكتب اسم المشروع": "Write the project name",
+"تمت إضافة المشروع": "Project added",
+"تم التغيير للعربية": "Switched to Arabic",
+"وضع التركيز مفعّل": "Focus mode is on",
+"خرجت من وضع التركيز": "You left focus mode",
+"اكتب ملاحظتك أولاً": "Write your note first",
+"الاقتراح بحد أقصى 2000 حرف": "Feedback is 2000 characters max",
+"الاتصال مش متاح، الاقتراح لسه متبعتش": "No connection, the feedback wasn't sent",
+"شكراً! وصلنا اقتراحك": "Thanks! We got your feedback",
+"حصل خطأ في الإرسال": "Something went wrong sending it",
+"النجاح ليس نهاية الطريق، بل هو جزء من الرحلة.": "Success isn't the end of the road, it's part of the journey.",
+"كل دقيقة تقضيها في التعلم هي استثمار في مستقبلك.": "Every minute you spend learning is an investment in your future.",
+"الانضباط يصنع الفارق بين الحلم والإنجاز.": "Discipline is what separates the dream from the achievement.",
+"لا تنتظر الدافع، ابدأ والدافع سيأتي.": "Don't wait for motivation, start and motivation will come.",
+"تقدم بطيء أفضل من عدم التقدم.": "Slow progress beats no progress.",
+"عقلك أقوى مما تتخيل، ثق بنفسك.": "Your mind is stronger than you think, believe in yourself.",
+"اليوم الذي تزرع فيه هو غير اليوم الذي تحصد فيه.": "The day you plant is not the day you harvest.",
+"الصعوبات تصنع الإرادة، وصاحب الإرادة لا يُهزم.": "Hardship builds will, and a person with will is never beaten.",
+"ركز على التقدم لا على الكمال.": "Focus on progress, not perfection.",
+"كل جلسة مذاكرة تقربك خطوة من هدفك.": "Every study session brings you one step closer to your goal.",
+"محفوظ": "Saved",
+"دماغك صافي دلوقتي!": "Your head is clear now!",
+"سجل دخول الأول عشان يظهر اسمك!": "Log in first so your name shows!",
+"تم تحديث مركزك في لوحة المتصدرين!": "Your leaderboard rank was updated!",
+"حصل خطأ أثناء تحديث الترتيب": "Something went wrong updating the ranking",
+"أضف بطاقات مراجعة عندك الأول قبل النشر!": "Add some flashcards first before publishing!",
+"اكتب عنوان المجموعة الأول": "Write the deck title first",
+"تم نشر بطاقاتك للمجتمع وكسبت 15 نجمة!": "Your cards are published to the community and you earned 15 stars!",
+"حصل خطأ أثناء النشر": "Something went wrong publishing",
+"(+2 نجمة!)": "(+2 stars!)",
+"تعذر حفظ التقييم حالياً": "Couldn't save the rating right now",
+"اكتب تعليقك الأول": "Write your comment first",
+"تم نشر تعليقك!": "Your comment is published!",
+"حصل خطأ أثناء إرسال التعليق": "Something went wrong sending the comment",
+"اكتب محتوى الملاحظة الأول": "Write the note content first",
+"ملاحظة": "Note",
+"تم حفظ الملاحظة (+3 )": "Note saved (+3 )",
+"تم تثبيت الملاحظة في الأعلى": "Note pinned to the top",
+"تم إلغاء التثبيت": "Unpinned",
+"حذف هذه الملاحظة؟": "Delete this note?",
+"تم حذف الملاحظة": "Note deleted",
+"تم نسخ الملاحظة": "Note copied",
+"اكتب اسم المادة أو الامتحان": "Write the subject or exam name",
+"تأكد من كتابة الدرجة والدرجة النهائية بشكل صحيح": "Make sure the mark and the total are written correctly",
+"تمت إضافة الدرجة لحاسبة المجموع!": "Grade added to the total calculator!",
+"أضف درجاتك عشان نحسب معدلك": "Add your grades so we can work out your average",
+"مستوى أسطوري — ممتاز": "Legendary level, excellent",
+"جيد جداً — قريب جداً من القمة": "Very good, so close to the top",
+"جيد — شد حيلك شوية كمان وهتوصل": "Good, push a bit more and you'll get there",
+"محتاج تركيز ومراجعة — لسه الفرصة في إيدك": "Needs focus and review, the chance is still yours",
+"حققت هدفك!": "You hit your goal!",
+"أضف 3 بطاقات مراجعة على الأقل عشان تبدأ الاختبار التفاعلي": "Add at least 3 flashcards to start the quiz",
+"انتهى الاختبار!": "The quiz is over!",
+"إجابة صحيحة! عاش يا بطل": "Correct! Nice work",
+"إجابة غير صحيحة، ركز في الجواب الصح الأخضر!": "Wrong answer, look at the correct answer in green!",
+"اكتب عنوان الملخص والمحتوى الأول": "Write the summary title and content first",
+"تم نشر الملخص لزمايلك (+10 )!": "Summary published to your classmates (+10 )!",
+"تعذر نشر الملخص حالياً": "Couldn't publish the summary right now",
+"تم نشر ملاحظتك في ملخصات المجتمع (+10 )!": "Your note is published in community summaries (+10 )!",
+"تعذر مشاركة الملاحظة حالياً": "Couldn't share the note right now",
+"تم حفظ الملخص في قسم \"ملاحظات المواد\"!": "Summary saved to the \"Subject Notes\" section!",
+"اكتب اسم المادة أو الدرس اللي بتذاكره دلوقتي": "Write the subject or lesson you're studying right now",
+"تم تحديث حالتك في قائمة المذاكرين الآن!": "Your status is updated in the studying list!",
+"تعذر تحديث حالتك حالياً": "Couldn't update your status right now",
+"وصلت تشجيعتك لزميلك!": "Your cheer reached your classmate!",
+"اكتب اسم غرفة المذاكرة (مثال: تحدي فرم الفيزياء - الباب التاني):": "Write the study room name (for example: Physics grind challenge - Chapter 2):",
+"إيه المادة أو الهدف في الغرفة دي؟ (مثال: حل 50 سؤال كيمياء):": "What's the subject or goal in this room? (for example: solve 50 chemistry questions):",
+"تم إنشاء الغرفة! جاري دخولك الآن...": "Room created! Taking you in...",
+"خطأ في إنشاء الغرفة:": "Error creating the room:",
+"حصل خطأ، تأكد من تسجيل الدخول.": "Something went wrong, make sure you're logged in.",
+"تعذر تحميل الغرف، جرّب تاني لاحقاً.": "Couldn't load the rooms, try again later.",
+"هذه الغرفة لم تعد متاحة": "This room is no longer available",
+"تعذر دخول الغرفة، جرب تاني": "Couldn't join the room, try again",
+"استلمت مكافأة الجلسة (+15 ) — عاش يا بطل!": "You collected the session reward (+15 ), nice work!",
+"تم إنهاء الجلسة (خروج)": "Session ended (left the room)",
+"ممتاز! كملت 10 دقائق — اضغط \"خلصت مذاكرة\" لاستلام +15": "Excellent! You've done 10 minutes, tap \"I finished studying\" to collect +15",
+"خلصت مذاكرة (+15 )": "I finished studying (+15 )",
+"خرجت من الغرفة بدون نجوم — كمل 10 د المرة الجاية!": "You left the room without stars, do the 10 minutes next time!",
+"تعذر إرسال الرسالة": "Couldn't send the message",
+"اختار ملف PDF الأول!": "Pick a PDF file first!",
+"يرجى اختيار ملف بصيغة PDF فقط": "Please pick a PDF file only",
+"جاري حفظ الملزمة على جهازك بشكل دائم...": "Saving the note to your device for good...",
+"تمت إضافة الملزمة بنجاح لمكتبتك وتقدر تفتحها فوراً (+5 )!": "Note added to your library, you can open it right away (+5 )!",
+"تمت إضافة الملزمة للمكتبة (+5 )!": "Note added to the library (+5 )!",
+"مساحة المتصفح ممتلئة أو تعذر حفظ الملف.": "Browser storage is full or the file couldn't be saved.",
+"تعذر حفظ الملف على الجهاز": "Couldn't save the file on this device",
+"ملف": "file",
+"جاري تحميل صفحات الملزمة...": "Loading the note's pages...",
+"هذا الملف أُضيف بالنسخة القديمة — احذفه وأعد اختياره مرة واحدة وسيُحفظ للأبد بدون أخطاء!": "This file was added by the old version, delete it and pick it again once and it will be saved for good without errors!",
+"تعذر عرض الملف داخلياً — اضغط على \" خارجي\" لفتحه مباشرة.": "Couldn't show the file inside the app, tap \"External\" to open it directly.",
+"افتح الملزمة الأول": "Open the note first",
+"حذف هذه الملزمة من مكتبتك؟": "Delete this note from your library?",
+"تم حذف الملزمة": "Note deleted",
+"تم تغيير الخلفية": "Background changed",
+"التطبيق مثبت بالفعل أو غير متاح للتثبيت": "The app is already installed or can't be installed",
+"تم تثبيت التطبيق!": "App installed!",
+"الصبح": "Morning",
+"الضهر": "Afternoon",
+"بالليل": "Evening",
+"وقف التذكير": "Turn off reminder",
+"متصفحك مش بيدعم الإشعارات. جرّب كروم على الموبايل.": "Your browser doesn't support notifications. Try Chrome on your phone.",
+"على الآيفون: ضيف الموقع للشاشة الرئيسية الأول (زرار المشاركة \"إضافة إلى الشاشة الرئيسية\") وبعدين افتحه من الأيقونة وفعّل التذكير.": "On iPhone: add the site to your home screen first (Share, \"Add to Home Screen\"), then open it from the icon and turn on the reminder.",
+"الإشعارات مقفولة من إعدادات المتصفح. فعّلها للموقع ده من الإعدادات الأول.": "Notifications are off in your browser settings. Turn them on for this site in settings first.",
+"اتوقف التذكير اليومي": "Daily reminder turned off",
+"على الآيفون: ضيف الموقع للشاشة الرئيسية الأول": "On iPhone: add the site to your home screen first",
+"بيفعّل...": "Turning on...",
+"الإذن اترفض. فعّل الإشعارات من إعدادات المتصفح الأول.": "Permission was denied. Turn on notifications in your browser settings first.",
+"تمام! هيفكرك كل يوم الساعة": "Done! It will remind you every day at",
+"حصلت مشكلة في التفعيل. جرّب تاني.": "Something went wrong turning it on. Try again.",
+"تعذر تفعيل التذكير، جرّب تاني": "Couldn't turn on the reminder, try again",
+"اتحدث ميعاد التذكير": "Reminder time updated",
+"سجّل بحساب غير زائر لاستخدام المجتمع.": "Sign up with an account, not a guest, to use the community.",
+"السيرفر لسه مش متوصل. النسخة دي للتجهيز فقط.": "The server isn't connected yet. This build is for setup only.",
+"لسه مكمّلتش 25 دقيقة على توقيت السيرفر.": "You haven't done 25 minutes by the server's clock yet.",
+"الغرفة محتاجة 10 دقايق.": "The room needs 10 minutes.",
+"الحد اليومي 5 منشورات.": "The daily limit is 5 posts.",
+"استنى دقيقة قبل المحاولة.": "Wait a minute before trying.",
+"احفظ اسم المجتمع الأول.": "Save your community name first.",
+"سجّل دخول الأول.": "Log in first.",
+"عنوان الموقع مش مسموح في إعدادات السيرفر.": "The site address isn't allowed in the server settings.",
+"راجع طول النص. العنوان 3 حروف على الأقل.": "Check the text length. The title needs at least 3 characters.",
+"وصلت لحد الرسائل. جرّب بعد ساعة.": "You've hit the message limit. Try again in an hour.",
+"المساعد مش متاح مؤقتاً. جرّب لاحقاً.": "The assistant is temporarily unavailable. Try later.",
+"حصة AI خلصت أو الخدمة مش متاحة مؤقتاً. مفيش رسوم أو ترقية تلقائية.": "The AI quota is used up or the service is temporarily unavailable. There's no charge or automatic upgrade.",
+"تعذر تنفيذ الطلب:": "Couldn't carry out the request:",
+"تقييم البطاقات": "Rate the cards",
+"تعليق": "Comment",
+"أحدث 6 مشاركات من المجتمع الجديد. التحديث يدوي، والمحتوى القديم لم يُنقل. حد النشر 5 في 24 ساعة، ولا توجد مراجعة محتوى آلية.": "The latest 6 posts from the new community. Refreshing is manual, and old content wasn't moved. The posting limit is 5 per 24 hours, and there's no automatic content review.",
+"تم تحديث الترتيب بنجومك": "Ranking updated with your stars",
+"النقاط المضافة:": "Points added:",
+"تنشر المحتوى باسمك لكل مستخدمي المجتمع؟": "Publish the content under your name to everyone in the community?",
+"إنشاء غرفة باسمك في المجتمع؟": "Create a room under your name in the community?",
+"حذف المشاركة وتعليقاتها نهائياً؟": "Delete the post and its comments for good?",
+"المجتمع انتقل للسيرفر الآمن.": "The community moved to the secure server.",
+"سجّل دخول بحساب غير زائر عشان تستخدم المساعد.": "Log in with an account, not a guest, to use the assistant.",
+"المساعد مش متاح دلوقتي. جرّب بعد شوية.": "The assistant isn't available right now. Try again in a bit.",
+"مش قادر أكتب في بياناتك. جرّب تحدّث الصفحة وتسجل دخول تاني.": "Can't write to your data. Try refreshing the page and logging in again.",
+"مفيش حاجة قابلة للتنفيذ في الاقتراح ده.": "There's nothing to carry out in this suggestion.",
+"حصلت مشكلة في الطلب، جرّب تاني.": "Something went wrong with the request, try again.",
+"حصلت مشكلة، جرّب تاني.": "Something went wrong, try again.",
+"بطاقات جاهزة — راجعها قبل الحفظ": "Cards ready, review them before saving",
+"التعديل المقترح — راجعه قبل الحفظ": "Proposed change, review it before saving",
+"طبّق": "Apply",
+"إلغاء": "Cancel",
+"اتلغى — مفيش أي حاجة اتغيرت.": "Cancelled, nothing changed.",
+"بطبّق التعديل...": "Applying the change...",
+"اتنفّذ (": "Applied (",
+"تغييرات)": "changes)",
+"اتنفّذ": "Applied",
+"تم الحفظ في حسابك. تقدر ترجع التغيير من زرار التراجع.": "Saved to your account. You can undo the change with the Undo button.",
+"المساعد نفّذ التعديل": "The assistant applied the change",
+"رجعت التعديل اللي قبله": "Reverted the previous change",
+"اتلغى آخر تعديل ورجع زي ما كان.": "The last change was cancelled and everything went back to how it was.",
+"مش قادر أرجع التعديل، جرّب تحدّث الصفحة.": "Can't revert the change, try refreshing the page.",
+"اختصر رسالتك لحد 2000 حرف.": "Shorten your message to 2000 characters.",
+"بفكّر معاك...": "Thinking with you...",
+"جاري الرد": "Replying",
+"راجع الاقتراح، ووافق قبل أي حفظ.": "Review the suggestion, and approve before anything is saved.",
+"متبقي": "left",
+"طلب من حدك اليومي.": "requests of your daily limit.",
+"مش قادر أوصل للمساعد دلوقتي. اتأكد من النت وجرّب تاني.": "Can't reach the assistant right now. Check your connection and try again.",
+"جرّب تاني": "Try again",
+"بدأنا محادثة جديدة": "Started a new conversation",
+"مفيش خطة محفوظة — اعمل خطة الأسبوع الأول": "No saved plan, make your weekly plan first",
+"مفيش جلسات في خطة النهارده": "No sessions in today's plan",
+"جلسات النهارده مضافة عندك بالفعل": "Today's sessions are already in your tasks",
+"اتضافت": "added",
+"جلسة لمهام النهارده": "sessions to today's tasks",
+"الخطة اتسمحت، وشيلت معاها": "The plan was cleared, and with it",
+"مهمة كانت متضافة منها": "tasks that had been added from it",
+"الخطة اتسمحت": "The plan was cleared",
+"قارئ الـPDF مش متاح دلوقتي، جرّب تحديث الصفحة.": "The PDF reader isn't available right now, try refreshing the page.",
+"الملف مش موجود على الجهاز.": "The file isn't on this device.",
+"اختار بطاقة واحدة على الأقل": "Pick at least one card",
+"اتحفظت": "saved",
+"بطاقة في بطاقاتك": "cards in your flashcards",
+"سجّل دخول بحساب غير زائر عشان تولّد بطاقات بالذكاء الاصطناعي.": "Log in with an account, not a guest, to generate AI flashcards.",
+"خدمة المساعد مش متاحة دلوقتي، جرّب بعد شوية.": "The assistant service isn't available right now, try again in a bit.",
+"الصق نص أطول شوية (50 حرف على الأقل) عشان تطلع بطاقات مفيدة.": "Paste a bit more text (at least 50 characters) so the cards are useful.",
+"اختار ملزمة من المكتبة الأول، أو ارفع واحدة من صفحة PDF.": "Pick a note from the library first, or upload one from the PDF page.",
+"بقرأ الملزمة...": "Reading the note...",
+"— قريت صفحة": "read page",
+"(مافهمتش:": "(couldn't read:",
+"الصفحات": "Pages",
+"الصفحات دي": "These pages",
+"مفيهاش نص قابل للقراءة (غالباً ملزمة مصوّرة). جرّب صفحات تانية أو الصق النص بنفسك.": "have no readable text (probably a scanned note). Try other pages or paste the text yourself.",
+"تعذرت قراءة المصدر:": "Couldn't read the source:",
+"— قصّرت النص لأول": "shortened the text to the first",
+"حرف عشان يناسب حد المساعد": "characters to fit the assistant limit",
+"المساعد بيطلع البطاقات...": "The assistant is making the cards...",
+"المساعد مرجعش بطاقات مفهومة المرة دي، جرّب تاني أو قصّر النص.": "The assistant didn't return clear cards this time, try again or shorten the text.",
+"(متبقي": "(left",
+"طلب النهارده": "requests today",
+"جاهزة! راجعها تحت واحفظ اللي يعجبك.": "Ready! Review them below and save the ones you like.",
+"النص أطول من حد المساعد. قلّل النص أو اختار صفحات أقل وجرّب تاني.": "The text is longer than the assistant limit. Shorten it or pick fewer pages and try again.",
+"حصل خطأ، جرّب تاني.": "Something went wrong, try again.",
+"راجع تاريخ الامتحان": "Check the exam date",
+"تمت إضافة الامتحان": "Exam added",
+"عدّى": "Passed",
+"النهارده!": "Today!",
+"باقي": "left",
+"امتحان": "exam",
+"النهارده": "Today",
+"بعد": "in",
+"متوسطك": "your average",
+"ضعيف": "Weak",
+"محتاج وقت أكبر في الخطة": "Needs more time in the plan",
+"متوسط": "Medium",
+"مستوى عادي": "Normal level",
+"قوي": "Strong",
+"مراجعة خفيفة بس": "Just a light review",
+"المجموع:": "Total:",
+"ساعة في الأسبوع (": "hours a week (",
+"جلسة 50 د).": "50-minute sessions).",
+"جلسة واحدة": "one session",
+"جلستين": "two sessions",
+"تمام، الجلسة اتحسبت — النجوم بتتحسب لما تذاكر المهمة ١٠ دقايق أو بجلسة تركيز": "Done, the session counted. Stars are counted when you study the task for 10 minutes or with a focus session",
+"اتسجلت إنها فاتت — هعوّضها في تحديث الخطة": "Marked as missed, it will be made up when the plan updates",
+"اختار مادة واحدة على الأقل": "Pick at least one subject",
+"ضيف امتحان أو مادة الأول، وبعدها أقدر أعمللك خطة": "Add an exam or a subject first, then I can make you a plan",
+"بجهز خطتك...": "Preparing your plan...",
+"الذكاء الاصطناعي مش متاح دلوقتي، عملتلك خطة بالنظام الأساسي": "AI isn't available right now, I made you a plan with the basic system",
+"حدّث باقي الأسبوع": "Update the rest of the week",
+"بالذكاء الاصطناعي": "with AI",
+"النظام الأساسي": "Basic system",
+"خلصت": "Done",
+"فاتت": "Missed",
+"تمام، الجلسة اتحسبت. النجوم بتتحسب لما تذاكر المهمة ١٠ دقايق أو بجلسة تركيز": "Done, the session counted. Stars are counted when you study the task for 10 minutes or with a focus session",
+"اتسجلت إنها فاتت": "Marked as missed",
+"جلسة اتنقلت": "session moved",
+"جلسات اتنقلوا": "sessions moved",
+"لباقي الأسبوع، أولها": "to the rest of the week, starting",
+"الساعة": "at",
+"اتسجلت إنها فاتت. سجّل أسبوعك فوق عشان أنقلها لوحدها": "Marked as missed. Enter your week above so it can be moved on its own",
+"اتسجلت إنها فاتت، ومفيش وقت فاضي كفاية أنقلها فيه. وسّع ساعاتك": "Marked as missed, and there isn't enough free time to move it into. Widen your hours",
+"بطل المذاكرة": "Study hero",
+"ذاكر الأسبوع ده": "Study this week",
+"ساعة و": "hours and",
+"ساعة تركيز": "hours of focus",
+"نظّم مذاكرتك ببلاش زيي": "Organize your studying for free, like me",
+"الصورة نزلت، شاركها في الستوري!": "The image downloaded, share it in your story!",
+"إنجازي على مُنَظَّمْ": "My achievement on Monazzam",
+"الأسبوع: من": "Week: from",
+"وقت التركيز:": "Focus time:",
+"جلسات التركيز:": "Focus sessions:",
+"أيام متتالية في المذاكرة:": "Study streak days:",
+"مهام منجزة:": "Tasks completed:",
+"(نسبة الإنجاز": "(completion rate",
+"تقرير خاص بولي الأمر • من": "A report for the parent • from",
+"امتحانات قادمة": "Upcoming exams",
+"• مفيش امتحانات مسجلة قريب": "• No exams registered soon",
+"آخر الدرجات": "Latest grades",
+"• لسه مفيش درجات مسجلة": "• No grades registered yet",
+"مُنَظَّمْ monazzam.site": "Monazzam monazzam.site",
+"صورة التقرير نزلت، ابعتها لأهلك": "The report image downloaded, send it to your parents",
+"نص التقرير اتنسخ، الصقه في واتساب": "The report text is copied, paste it in WhatsApp",
+"أنت بالفعل في تحدي، أنهيه الأول لو عايز تبدأ واحد جديد": "You're already in a challenge, end it first if you want to start a new one",
+"صاحبك دخل تحدي مع حد تاني، خليه ينهيه الأول": "Your friend is in a challenge with someone else, have them end it first",
+"ده كودك أنت ابعته لصاحبك وهو اللي يدخله": "This is your code, send it to your friend and they enter it",
+"الكود ده مش موجود أو انتهت صلاحيته، تأكد منه مع صاحبك": "This code doesn't exist or has expired, check it with your friend",
+"مفيش تحدي شغال حالياً": "No challenge is running right now",
+"حصل خطأ، تأكد من النت وجرّب تاني": "Something went wrong, check your connection and try again",
+"صديقك": "Your friend",
+"سجّل بحساب عشان تعمل تحدي مع صاحبك؛ بيانات الزائر بتفضل على الجهاز.": "Sign up for an account to start a challenge with your friend; guest data stays on this device.",
+"كود الدعوة جاهز، ابعته لصاحبك": "The invite code is ready, send it to your friend",
+"سجّل بحساب عشان تدخل تحدي مع صاحبك؛ بيانات الزائر بتفضل على الجهاز.": "Sign up for an account to join a challenge with your friend; guest data stays on this device.",
+"التحدي بدأ! كل يوم تذاكروا الاتنين السلسلة بتكبر": "The challenge started! Every day you both study, the streak grows",
+"تلغي الدعوة؟ الكود مش هيبقى شغال.": "Cancel the invite? The code will stop working.",
+"متأكد إنك عايز تنهي التحدي؟ السلسلة هتتصفر عندك وعند صاحبك.": "Sure you want to end the challenge? The streak resets for you and your friend.",
+"الدعوة اتلغت": "Invite cancelled",
+"التحدي انتهى": "Challenge ended",
+"جاري التحديث...": "Updating...",
+"كل الأبطال ذاكروا النهارده! سلسلة بكره مضمونة": "Everyone studied today! Tomorrow's streak is safe",
+"مستنيين النهارده:": "Waiting today:",
+"ذاكر النهارده": "Study today",
+"لسه مذاكرش النهارده": "Hasn't studied today",
+"(أنت)": "(you)",
+"اعمل كود دعوة الأول": "Make an invite code first",
+"الكود اتنسخ، ابعته لصاحبك": "Code copied, send it to your friend",
+"دقيقة خلصت": "min done",
+"»، السؤال بيتسجّل مع الجلسة، والخطة بتتظبط عليه بعدين.": "\", the question is saved with the session, and the plan adjusts to it later.",
+"مفيش مهمة مختارة في المؤقت، فالإجابة بتتسجّل للمادة بس. المرة الجاية اختار المهمة قبل ما تبدأ.": "No task was picked in the timer, so the answer is saved for the subject only. Next time pick the task before you start.",
+"تمام، علّمت المهمة كمنجزة": "Done, task marked as finished",
+"تمام، اتسجّل إن الجلسة كفّت": "Done, saved that the session was enough",
+"» محتاجة أكتر من": "\" needs more than",
+"دقيقة. لو قسمتها لجزئين، كل جزء يبقى جلسة لوحده، ومش هتحس إنك ورا.": "minutes. If you split it into two, each part becomes its own session, and you won't feel behind.",
+"مفيش مهمة مختارة، فمفيش حاجة أقسمها. سجّلت إن الوقت كان صغير، والخطة الجاية هتدّي المادة وقت أكتر.": "No task was picked, so there's nothing to split. I saved that the time was short, and the next plan gives the subject more time.",
+"الخطة الجاية هتزوّد وقت «": "The next plan will give more time to \"",
+"» تلقائياً.": "\" automatically.",
+"الخطة الجاية هتزوّد وقت المادة تلقائياً.": "The next plan will give the subject more time automatically.",
+"المهمة مش موجودة، يمكن اتمسحت": "The task doesn't exist, it may have been deleted",
+"المهمة": "Task",
+"(جزء ١)": "(part 1)",
+"(جزء ٢)": "(part 2)",
+"اتقسمت لجزئين، وزوّدت جلسة للمادة في الخطة": "Split into two, and added a session for the subject in the plan",
+"اتقسمت لجزئين": "Split into two",
+"تمام، سيبناها زي ما هي": "Done, left it as it is",
+"متاح للخطة:": "Free for the plan:",
+"في الأسبوع": "a week",
+"مدرسة": "School",
+"درس": "Lesson",
+"مفيش وقت فاضي في أسبوعك، راجع ساعات المدرسة والدروس": "There's no free time in your week, check your school hours and lessons",
+"بنظبط حاجات صغيرة، ونرجع خلال دقايق.": "We're fixing a few small things, back in a few minutes.",
+"لوحة المالك": "Owner panel",
+"اللغة": "Language",
+"الموقع كله بيتحول إنجليزي، وترجع عربي في أي وقت.": "The whole site switches to English, and you can switch back to Arabic any time.",
+"لا توجد مهام هنا": "No tasks here",
+"لا مهام اليوم": "No tasks today",
+"أضف مهام لرؤية التقدم": "Add tasks to see progress",
+"ضيف مادة لمهامك عشان تشوف تقدمك في كل مادة": "Add a subject to your tasks to see progress in each one",
+"تغيير حالة المهمة": "Change task status",
+"مفيش امتحانات مضافة": "No exams added",
+"مفيش مكافآت بعد — أضف أول مكافأة ليك": "No rewards yet, add your first reward",
+"مفيش امتحانات — أضف من قسم حسابي": "No exams, add one from My Account",
+"كل الامتحانات انتهت": "All exams are over",
+"الجدول فاضي — اضغط \"+ إضافة وقت\" عشان تبدأ": "The schedule is empty, tap \"+ Add time\" to start",
+"مفيش مشاريع — أضف مشروعك الأول": "No projects, add your first project",
+"أضف مهام لرؤية الإحصائيات": "Add tasks to see analytics",
+"أكمل تحديات عشان تكسب شارات": "Complete challenges to earn badges",
+"ملخص الأسبوع": "Week summary",
+"المهام المنجزة هذا الأسبوع": "Tasks completed this week",
+"مفيش مهام منجزة الأسبوع ده": "No tasks completed this week",
+"الأسبوع الماضي": "Last week",
+"رصيد النجوم الحالي": "Current star balance",
+"هدفك هذا الأسبوع:": "Your goal this week:",
+"جاري تحميل لوحة الشرف...": "Loading the leaderboard...",
+"مفيش متصدرين لسه — اضغط \"تحديث مركزي\" وكن رقم 1!": "No leaders yet, tap \"Refresh leaderboard\" and be number 1!",
+"تعذر تحميل المتصدرين.": "Couldn't load the leaderboard.",
+"جاري تحميل مجموعات البطاقات...": "Loading card decks...",
+"مفيش بطاقات منشورة لسه — كن أول من ينشر!": "No published cards yet, be the first to publish!",
+"مفيش تعليقات لسه — اكتب أول تعليق!": "No comments yet, write the first one!",
+"اكتب رأيك أو شكر لزملائك...": "Write your opinion or a thank you to your classmates...",
+"اكتب رأيك أو شكر لزميلك...": "Write your opinion or a thank you to your classmate...",
+"مفيش مجموعات بطاقات منشورة حالياً": "No published card decks right now",
+"تعذر تحميل المجموعات.": "Couldn't load the decks.",
+"مفيش ملاحظات هنا لسه — سجل أهم القوانين وتريكات الدروس أول بأول!": "No notes here yet, write down the key formulas and lesson tricks as you go!",
+"مفيش درجات مضافة لسه — ضيف درجات امتحاناتك الشهرية أو الشيتات وتابع مستواك!": "No grades added yet, add your monthly exam or sheet marks and track your level!",
+"مفيش امتحانات، أضف أول امتحان فوق عشان الخطة ترتّب أولوياتك": "No exams, add your first exam above so the plan can set your priorities",
+"المواد بتتجمع من امتحاناتك وحاسبة الدرجات، أو أضف مادة يدوي تحت": "Subjects come from your exams and the grade calculator, or add one by hand below",
+"جاري تحميل ملخصات المجتمع...": "Loading community summaries...",
+"مفيش ملخصات منشورة لسه — انشر أول ملخص أو قانون واكسب 10 نجوم!": "No published summaries yet, publish your first summary or formula and earn 10 stars!",
+"تعذر تحميل الملخصات.": "Couldn't load the summaries.",
+"جاري البحث عن أبطال بيذاكروا دلوقتي...": "Looking for students studying right now...",
+"كن أول واحد يفتح غرفة التركيز دلوقتي ويشجّع زمايله!": "Be the first to open a focus room now and cheer on your classmates!",
+"تعذر تحميل الغرف الحية.": "Couldn't load the live rooms.",
+"لا توجد غرف جماعية نشطة حالياً — اضغط \"إنشاء غرفة مذاكرة جديدة\" وابدأ مع زمايلك!": "No active group rooms right now, tap \"Create a new study room\" and start with your classmates!",
+"الغرفة فاضية حالياً": "The room is empty right now",
+"لا توجد ملازم أو كتب في هذا القسم حالياً": "No notes or books in this section right now",
+"مفيش ملازم في المكتبة، ارفع واحدة من صفحة PDF الأول": "No notes in the library, upload one from the PDF page first",
+"المساعد محتاج حساب": "The assistant needs an account",
+"اعمل حساب": "Create an account",
+"مفيش دروس مسجّلة. لو عندك سنتر أو درس خصوصي، ضيفه هنا عشان الخطة تحسبه ومتحطش جلسة في وقته.": "No lessons saved. If you have tutoring or a private lesson, add it here so the plan counts it and doesn't put a session in that time.",
+"مشغول": "Busy",
+"مفيش جلسات في اليوم ده، يوم راحة": "No sessions on this day, a rest day",
+"الجلسات دي لسه من غير أوقات.": "These sessions don't have times yet.",
+"سجّل أسبوعك فوق، وبعدها اضغط «حدّث باقي الأسبوع» عشان كل جلسة تاخد وقتها.": "Enter your week above, then tap \"Update the rest of the week\" so every session gets its time.",
+"متعوّضة": "Made up",
+"رسالة للغرفة": "Room message",
+"دخول الغرفة": "Join the room",
+"إرسال للغرفة": "Send to the room",
+"خلصت مذاكرة (بدون نقاط إضافية)": "Finished studying (no extra points)",
+"خروج من الغرفة": "Leave the room",
+"شجّعه": "Cheer",
+"إعادة الاختبار": "Retake the test",
+"مستوى خورافي يا بطل! (+10 )": "Legendary level! (+10 )",
+"عاش جداً! راجع البطاقات الصعبة وجرب تاني": "Nice work! Review the hard cards and try again",
+"نتيجتك:": "Your score:",
+"احفظ المختار في بطاقاتي": "Save the selected to my flashcards",
+"راجع البطاقات قبل الحفظ": "Review the cards before saving",
+"احفظ": "Save",
+"بواسطة": "by",
+"مفيش متصدرين لسه، اختار إظهار اسمك وابدأ المنافسة!": "No leaders yet, choose to show your name and start competing!",
+"مفيش مشاركات لسه.": "No posts yet.",
+"مفيش حالات مذاكرة ظاهرة دلوقتي.": "No visible study statuses right now.",
+"اسمك والظهور في لوحة الشرف": "Your name and appearing on the leaderboard",
+"سجّل بحساب غير زائر للمشاركة. بياناتك ونجومك الشخصية زي ما هي.": "Sign up with an account, not a guest, to take part. Your data and personal stars stay as they are.",
+"إنت داخل كزائر، وبيانات الزائر بتفضل على الجهاز بس ومش بتوصل للسيرفر — عشان كده المساعد مش قادر يقرأ مهامك أو يعدّل خطتك. اعمل حساب في نص دقيقة، ومهامك اللي على الجهاز هتفضل زي ما هي.": "You're signed in as a guest, and guest data stays on the device only and never reaches the server, so the assistant can't read your tasks or change your plan. Create an account in half a minute, and your tasks on this device stay exactly as they are.",
+"اسم الدرس أو السنتر (اختياري)": "Lesson or tutoring name (optional)",
+"اسم الدرس": "Lesson name",
+"بداية مدرسة": "School start",
+"نهاية مدرسة": "School end",
+"بداية الدرس": "Lesson start",
+"نهاية الدرس": "Lesson end",
+"خطة": "Plan",
+"إجازة": "Day off",
+"تراجع": "Undo",
+"خلصت الجلسة": "Session done",
+"السؤال": "Question",
+"مشاركة للمجتمع": "Share to community",
+"تثبيت": "Pin",
+"نسخ": "Copy",
+"حذف": "Delete",
+"استبدال": "Redeem",
+"جلسات تركيز": "Focus sessions",
+"نفس الأسبوع اللي فات": "Same as last week",
+"أهلاً بيك": "Welcome",
+"أنا مساعدك في مُنَظَّمْ. اسألني في شرح درس، مراجعة، تنظيم وقتك، أو قولي عدّل في جدولك وأنا أعمله بعد ما توافق.": "I'm your Monazzam assistant. Ask me to explain a lesson, review something, organize your time, or tell me to change your schedule and I'll do it once you approve.",
+"تقرير مذاكرة الأسبوع - من تطبيق مُنَظَّمْ": "Weekly study report - from the Monazzam app",
+"امتحانات قادمة:": "Upcoming exams:",
+"آخر الدرجات:": "Latest grades:",
+"تحدي صديق": "Friend challenge",
+"الترتيب بعدد نجوم حسابك (رصيدك الحالي) — مش بجلسات التركيز": "Ranked by your account's stars (current balance), not by focus sessions",
+"تحديث لوحة الشرف": "Refresh leaderboard",
+"أظهر اسمي ونقاطي وحالة المذاكرة في الترتيب": "Show my name, points and study status in the ranking",
+"حفظ اسم المجتمع": "Save community name",
+"اسمك يظهر مع أي منشور أو تعليق تنشره حتى لو الترتيب مقفول.": "Your name shows with any post or comment you publish, even if the ranking is off.",
+"+10 بعد 25 دقيقة، حتى 80 يومياً UTC. بدون نقاط للنشر أو الضغط.": "+10 after 25 minutes, up to 80 a day UTC. No points for posting or cheering.",
+"ابدأ جلسة 25 دقيقة": "Start a 25-minute session",
+"جلسة منفصلة عن المؤقت الشخصي، تنتهي بدون نقاط بعد ساعتين. الزمن ليس إثباتاً للمذاكرة. النجوم القديمة لم تتغير.": "A session separate from your personal timer, it ends with no points after two hours. Time isn't proof of studying. Old stars are unchanged.",
+"انشر بطاقاتك ليستفيد منها غيرك": "Publish your cards so others can use them",
+"انشر ملخص أو قوانين مادة لزمايلك": "Publish a summary or formulas for your classmates",
+"سلسلة التحدي المشترك": "Shared challenge streak",
+"اتحدى صاحبك: كل يوم تذاكروا الاتنين 25 دقيقة تركيز على الأقل، السلسلة بتكبر. حد فيكم فوّت يوم؟ السلسلة بتقع! خصوصيتك محفوظة: صاحبك يشوف بس ذاكرت ولا لأ، من غير مواد ولا مهام ولا تفاصيل.": "Challenge a friend: every day you both study at least 25 focused minutes, the streak grows. One of you misses a day? The streak drops! Your privacy is safe: your friend only sees whether you studied, with no subjects, tasks or details.",
+"ابدأ تحدي جديد": "Start a new challenge",
+"هيطلعلك كود دعوة، ابعته لصاحبك يدخل بيه من عنده. الكود صالح 48 ساعة وبيشتغل مرة واحدة بس": "You'll get an invite code, send it to your friend to enter from their side. The code is valid for 48 hours and works once.",
+"اعمل كود دعوة": "Make an invite code",
+"عندك كود من صاحبك؟": "Have a code from your friend?",
+"اكتبه هنا، وبدخولك أنت وافقت على التحدي وعلى إنه يشوف أيام مذاكرتك (نعم/لا فقط)": "Write it here. By joining you agree to the challenge and to your friend seeing your study days (yes/no only)",
+"اقبل التحدي": "Accept the challenge",
+"مستني صاحبك يدخل بالكود ده": "Waiting for your friend to enter this code",
+"ابعته له في أي مكان — أول ما يدخله هيبدأ التحدي ويظهر هنا": "Send it anywhere. As soon as they enter it the challenge starts and shows here",
+"نسخ الكود": "Copy the code",
+"إلغاء الدعوة": "Cancel the invite",
+"السلسلة المشتركة": "Shared streak",
+"يوم مذاكرة متتالي مع بعض": "consecutive study days together",
+"التحدي شغال": "Challenge is on",
+"صاحبك يشوف بس إنك ذاكرت ولا لأ — من غير أي تفاصيل تانية": "Your friend only sees whether you studied, with no other details",
+"تحديث": "Refresh",
+"إنهاء التحدي": "End the challenge",
+"اسم المجتمع": "Community name",
+"اسم الغرفة": "Room name",
+"هدف الغرفة": "Room goal",
+"مثال: K7M2QP": "For example: K7M2QP"
+};
+var I18N_TPL = [
+["^باقي\\ (.+?)\\ يوم$","$1 days left"],
+["^تستبدل\\ (.+?)\\ بـ\\ \"(.+?)\"؟$","Trade $1 for \"$2\"?"],
+["^باقي\\ (.+?)\\ يوم$","$1 days left"],
+["^عندك\\ (.+?)\\ بطاقة\\ جاهزة\\ للمراجعة\\ الآن$","You have $1 cards ready to review now"],
+["^(.+?)\\ نجوم$","$1 stars"],
+["^تم\\ استيراد\\ (.+?)\\ بطاقة\\ لحسابك!$","Imported $1 cards to your account!"],
+["^تم\\ تسجيل\\ تقييمك\\ \\((.+?)/5\\)$","Your rating was saved ($1/5)"],
+["^(.+?)\\ س\\ و\\ (.+?)\\ د$","$1h $2m"],
+["^(.+?)\\ د$","$1m"],
+["^(.+?)\\ د\\ /\\ يوم$","$1m / day"],
+["^(.+?)\\ امتحان\\ /\\ مادة$","$1 exam / subject"],
+["^باقي\\ (.+?)%\\ لهدفك$","$1% to your goal"],
+["^(.+?)/(.+?):\\ (.+?)\\ د\\ تركيز\\ •\\ (.+?)\\ مهام$","$1/$2: $3m focus • $4 tasks"],
+["^سؤال\\ (.+?)\\ من\\ (.+?)\\ •\\ النتيجة:\\ (.+?)$","Question $1 of $2 • Score: $3"],
+["^أهلاً\\ بكم\\ في\\ غرفة\\ \"(.+?)\"!\\ ذاكروا\\ 10\\ دقائق\\ على\\ الأقل\\ واضغطوا\\ \"خلصت\\ مذاكرة\"\\ لاستلام\\ النجوم$","Welcome to the \"$1\" room! Study at least 10 minutes and tap \"I finished studying\" to collect the stars"],
+["^(.+?)\\ متواجد\\ الآن\\ •\\ (.+?)$","$1 online now • $2"],
+["^(.+?)\\ متصلين$","$1 online"],
+["^باقي\\ (.+?)\\ دقيقة\\ على\\ الأقل\\ لفتح\\ مكافأة\\ الـ\\ \\+15$","$1 minutes left at least to unlock the +15 reward"],
+["^لسه\\ مكمّلتش\\ 10\\ دقائق\\ مذاكرة\\ في\\ الغرفة\\ \\(باقي\\ (.+?)\\ د\\)\\.\\ لو\\ خرجت\\ دلوقتي\\ مش\\ هتاخد\\ نجوم\\.\\ تخرج\\ دلوقتي؟$","You haven't done 10 minutes of study in the room yet ($1 m left). If you leave now you won't get stars. Leave now?"],
+["^البطل\\ (.+?)\\ خلص\\ (.+?)\\ دقيقة\\ مذاكرة\\ في\\ الغرفة\\ وكسب\\ \\+15!$","$1 finished $2 minutes of study in the room and earned +15!"],
+["^عاش\\ يا\\ بطل!\\ ذاكرت\\ (.+?)\\ دقيقة\\ وكسبت\\ \\+15$","Nice work! You studied $1 minutes and earned +15"],
+["^تذاكر\\ الآن:\\ (.+?)\\ \\((.+?)\\)$","Studying now: $1 ($2)"],
+["^تم\\ حفظ\\ علامة\\ التوقف\\ عند\\ صفحة\\ (.+?)$","Bookmark saved at page $1"]
+];
+var I18N_RULES = [
+ [/^([\d\u0660-\u0669]+)\s*د$/, '$1m'],
+ [/^([\d\u0660-\u0669]+)\s*س$/, '$1h'],
+ [/^([\d\u0660-\u0669]+)\s*س\s*([\d\u0660-\u0669]+)\s*د$/, '$1h $2m'],
+ [/^([\d\u0660-\u0669]+)\s*د\/يوم$/, '$1m/day'],
+ [/^([\d\u0660-\u0669]+)\s*يوم$/, '$1 days'],
+ [/^([\d\u0660-\u0669]+)\s*ملف$/, '$1 files'],
+ [/^([\d\u0660-\u0669]+)\s*مادة مضافة$/, '$1 subjects added'],
+ [/^([\d\u0660-\u0669]+)\s*نجوم$/, '$1 stars'],
+ [/^([\d\u0660-\u0669]+)\s*جلسة$/, '$1 sessions'],
+ [/^([\d\u0660-\u0669]+)\s*مهمة$/, '$1 tasks'],
+ [/^([\d\u0660-\u0669]+)\s*دقيقة$/, '$1 min'],
+ [/^([\d\u0660-\u0669]+)\s*امتحان \/ مادة$/, '$1 exam / subject'],
+ [/^([\d\u0660-\u0669]+)\s*متصلين$/, '$1 online'],
+ [/^([\d\u0660-\u0669]+)\s*متواجد الآن • هدف الجلسة: (.+)$/, function(m){ return m[1] + ' online now • Session goal: ' + T(m[2]); }],
+ [/^الكل \((\d+)\)$/, 'All ($1)'],
+ [/^باقي\s*([\d\u0660-\u0669]+)\s*يوم$/, '$1 days left'],
+ [/^(.+)\s+يا\s+(.+)!$/, function(m){ return (T(m[1]) || m[1]) + ', ' + m[2] + '!'; }],
+ [/^([\d\u0660-\u0669]+)\s*أيام$/, '$1 days'],
+ [/^(.+) · أولوية عالية$/, function(m){ return m[1] + ' · High priority'; }],
+ [/^(.+) · أولوية متوسطة$/, function(m){ return m[1] + ' · Medium priority'; }],
+ [/^(.+) · أولوية منخفضة$/, function(m){ return m[1] + ' · Low priority'; }],
+ [/^أظهر الباقي \((\d+)\)$/, 'Show the rest ($1)'],
+ [/^و (\d+) امتحان تاني قادم$/, 'and $1 more exam'],
+ [/^متاح للخطة: (.+) في الأسبوع$/, function(m){ return 'Free for the plan: ' + T(m[1]) + ' a week'; }],
+ [/^(الأحد|الإثنين|الثلاثاء|الأربعاء|الخميس|الجمعة|السبت)\s+(.+)$/, function(m){ return T(m[1]) + ' ' + T(m[2]); }],
+ [/^المجموع: (.+) ساعة في الأسبوع \((.+) جلسة (.+) د\)\.$/, function(m){ return 'Total: ' + m[1] + ' hours a week (' + m[2] + ' sessions of ' + m[3] + ' min).'; }],
+ [/^امتحان بعد (\d+) يوم$/, 'Exam in $1 days'],
+ [/^امتحان النهارده$/, 'Exam today'],
+ [/^بداية مدرسة (.+)$/, function(m){ return 'School start ' + T(m[1]); }],
+ [/^نهاية مدرسة (.+)$/, function(m){ return 'School end ' + T(m[1]); }],
+ [/^مستواك في (.+)$/, function(m){ return 'Your level in ' + m[1]; }],
+ [/^(.+): (\d+) دقيقة$/, function(m){ return T(m[1]) + ': ' + m[2] + ' min'; }],
+ [/^باقي (\d+) دقيقة$/, '$1 min left'],
+ [/^باقي (\d+) يوم$/, '$1 days left'],
+ [/^جلسة المنافسة · (\d+)$/, 'Competition session · $1']
+];
+
+var LANG = 'ar';
+var I18N_AR = /[\u0600-\u06FF]/;
+var I18N_SKIPTAGS = {SCRIPT:1, STYLE:1, TEXTAREA:1, NOSCRIPT:1, CODE:1, PRE:1};
+var I18N_ATTRS = ['placeholder','title','aria-label','alt'];
+var _i18nTextOrig = new WeakMap();
+var _i18nAttrOrig = new WeakMap();
+
+function i18nLocale(){ return LANG === 'en' ? 'en-GB' : 'ar-EG'; }
+function i18nNorm(s){ return String(s).replace(/[\u200e\u200f\u202a-\u202e]/g,'').replace(/\s+/g,' ').trim(); }
+
+/* يرجّع الترجمة أو نفس النص لو مفيش ترجمة */
+function T(s){
+ if(s == null) return s;
+ var raw = String(s);
+ if(!I18N_AR.test(raw)) return raw;
+ var k = i18nNorm(raw);
+ if(!k) return raw;
+ if(Object.prototype.hasOwnProperty.call(I18N_MAP, k)) return I18N_MAP[k];
+ var i, m;
+ for(i = 0; i < I18N_TPL.length; i++){
+  m = k.match(new RegExp(I18N_TPL[i][0]));
+  if(m){ return k.replace(new RegExp(I18N_TPL[i][0]), I18N_TPL[i][1]); }
+ }
+ for(i = 0; i < I18N_RULES.length; i++){
+  var r = I18N_RULES[i][0];
+  m = k.match(r);
+  if(m){
+   var rep = I18N_RULES[i][1];
+   if(typeof rep === 'function') return rep(m);
+   return k.replace(r, rep);
+  }
+ }
+ if(raw.indexOf('\n') >= 0){
+  var lines = raw.split('\n'), changedLines = 0;
+  var out2 = lines.map(function(line){
+   var kk = i18nNorm(line);
+   if(!kk || !I18N_AR.test(kk)) return line;
+   var v = T(kk);
+   if(v && v !== kk){ changedLines++; return line.replace(kk, v); }
+   return line;
+  });
+  if(changedLines) return out2.join('\n');
+ }
+ return raw;
+}
+
+function i18nIsSkipped(node){
+ for(var el = node.parentNode; el && el !== document.documentElement; el = el.parentNode){
+  if(el.nodeType === 1 && (el.hasAttribute('data-i18n-skip') || el.getAttribute('translate') === 'no')) return true;
+ }
+ return false;
+}
+
+function i18nTextNode(node){
+ if(LANG !== 'en') return;
+ var raw = node.nodeValue;
+ if(!raw || !I18N_AR.test(raw)) return;
+ var k = i18nNorm(raw);
+ if(!k) return;
+ if(i18nIsSkipped(node)) return;
+ var out = T(raw);
+ if(out === raw || !out) return;
+ if(!_i18nTextOrig.has(node)) _i18nTextOrig.set(node, raw);
+ var lead = (raw.match(/^\s*/) || [''])[0];
+ var trail = (raw.match(/\s*$/) || [''])[0];
+ node.nodeValue = lead + out + trail;
+}
+
+function i18nAttrs(el){
+ if(LANG !== 'en') return;
+ var i, a, v, out, store;
+ for(i = 0; i < I18N_ATTRS.length; i++){
+  a = I18N_ATTRS[i];
+  if(!el.hasAttribute(a)) continue;
+  v = el.getAttribute(a);
+  if(!v || !I18N_AR.test(v)) continue;
+  out = T(v);
+  if(out === v) continue;
+  store = _i18nAttrOrig.get(el);
+  if(!store){ store = {}; _i18nAttrOrig.set(el, store); }
+  if(!(a in store)) store[a] = v;
+  el.setAttribute(a, out);
+ }
+ if(el.tagName === 'INPUT' && /^(button|submit|reset)$/i.test(el.type || '') && el.value && I18N_AR.test(el.value)){
+  out = T(el.value);
+  if(out !== el.value){
+   store = _i18nAttrOrig.get(el);
+   if(!store){ store = {}; _i18nAttrOrig.set(el, store); }
+   if(!('value' in store)) store.value = el.value;
+   el.value = out;
+  }
+ }
+}
+
+function translateDOM(root){
+ if(LANG !== 'en' || !root) return;
+ if(root.nodeType === 3){ i18nTextNode(root); return; }
+ if(root.nodeType !== 1 && root.nodeType !== 9 && root.nodeType !== 11) return;
+ if(root.nodeType === 1){
+  i18nAttrs(root);
+  i18nAttrsDeep(root);
+  if(I18N_SKIPTAGS[root.tagName]) return;
+  if(root.hasAttribute('data-i18n-skip') || root.getAttribute('translate') === 'no') return;
+ } else if(root.nodeType === 9 || root.nodeType === 11){
+  i18nAttrsDeep(root);
+ }
+ var walker = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, {
+  acceptNode: function(n){
+   if(n.nodeType === 1){
+    if(I18N_SKIPTAGS[n.tagName]) return NodeFilter.FILTER_REJECT;
+    if(n.hasAttribute('data-i18n-skip') || n.getAttribute('translate') === 'no') return NodeFilter.FILTER_REJECT;
+   }
+   return NodeFilter.FILTER_ACCEPT;
+  }
+ });
+ var n;
+ while((n = walker.nextNode())){
+  if(n.nodeType === 1) i18nAttrs(n);
+  else i18nTextNode(n);
+ }
+}
+
+function i18nAttrsDeep(root){
+ var list = root.querySelectorAll ? root.querySelectorAll('[placeholder],[title],[aria-label],[alt],input[type=button],input[type=submit],input[type=reset]') : [];
+ for(var i = 0; i < list.length; i++) i18nAttrs(list[i]);
+}
+
+function restoreArabic(){
+ var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null);
+ var nodes = [], n;
+ while((n = walker.nextNode())) if(_i18nTextOrig.has(n)) nodes.push(n);
+ nodes.forEach(function(t){ t.nodeValue = _i18nTextOrig.get(t); _i18nTextOrig['delete'](t); });
+ Array.prototype.forEach.call(document.querySelectorAll('[placeholder],[title],[aria-label],[alt]'), function(el){
+  var store = _i18nAttrOrig.get(el);
+  if(!store) return;
+  Object.keys(store).forEach(function(a){ if(a === 'value') el.value = store[a]; else el.setAttribute(a, store[a]); });
+  _i18nAttrOrig['delete'](el);
+ });
+ Array.prototype.forEach.call(document.querySelectorAll('input[type=button],input[type=submit],input[type=reset]'), function(el){
+  var store = _i18nAttrOrig.get(el);
+  if(store && 'value' in store){ el.value = store.value; _i18nAttrOrig['delete'](el); }
+ });
+}
+
+function applyLangAttrs(){
+ var h = document.documentElement;
+ var en = LANG === 'en';
+ h.setAttribute('lang', en ? 'en' : 'ar');
+ h.setAttribute('dir', en ? 'ltr' : 'rtl');
+ h.setAttribute('data-lang', en ? 'en' : 'ar');
+ h.style.setProperty('--mz-dir', en ? '-1' : '1');
+ document.title = en ? 'Monazzam: get your studying organized' : 'مُنَظَّمْ — نظّم مذاكرتك';
+ var d = document.querySelector('meta[name="description"]');
+ if(d) d.setAttribute('content', en
+  ? 'Monazzam: organize your tasks, plan your week and study with focus. A weekly plan built around your free time, a focus timer, flashcards, and progress tracking, for students in Egypt.'
+  : 'مُنَظَّمْ: نظّم مهامك وخطط أسبوعك وذاكر بتركيز. خطة أسبوعية على وقتك الفاضي، مؤقت تركيز، بطاقات مراجعة، ومتابعة تقدمك — للطلاب في مصر.');
+}
+
+function i18nPaintSwitch(){
+ ['lang-ar','lang-en'].forEach(function(id){
+  var b = document.getElementById(id);
+  if(!b) return;
+  var active = (id === (LANG === 'en' ? 'lang-en' : 'lang-ar'));
+  b.setAttribute('aria-pressed', active ? 'true' : 'false');
+ });
+}
+
+/* يعيد رسم الصفحة الحالية بعد تغيير اللغة عشان الأرقام والتواريخ تاخد شكلها */
+function i18nRerender(){
+ try{ if(typeof updateDate === 'function') updateDate(); }catch(e){}
+ var page = window.__i18nPage || 'dashboard';
+ try{
+  if(page === 'dashboard'){ renderDashboard(); renderDashExam(); }
+  else if(page === 'tasks') renderTasks();
+  else if(page === 'profile'){ renderProfile(); renderWeeklyComparison(); }
+  else if(page === 'flashcards'){ renderFlashcards(); }
+  else if(page === 'analytics') renderAnalytics();
+  else if(page === 'projects') renderProjects();
+  else if(page === 'report') renderWeeklyReport();
+  else if(page === 'lessons') renderLessons();
+  else if(page === 'plan') renderPlanPage();
+  else if(page === 'store') renderRewards();
+  else if(page === 'notes') renderQuickNotes();
+  else if(page === 'grades') renderGrades();
+ }catch(e){ console.warn('i18n rerender', e); }
+ if(LANG === 'en') translateDOM(document.body);
+}
+
+function setLang(lang, opts){
+ opts = opts || {};
+ var next = (lang === 'en') ? 'en' : 'ar';
+ var changed = next !== LANG;
+ LANG = next;
+ try{ localStorage.setItem('lang', LANG); }catch(e){}
+ applyLangAttrs();
+ if(LANG === 'ar') restoreArabic();
+ i18nPaintSwitch();
+ i18nRerender();
+ i18nPaintSwitch();
+ if(!opts.silent){
+  if(changed) showToast(LANG === 'ar' ? 'تم التغيير للعربية' : 'Switched to English');
+  try{ if(typeof saveUserData === 'function') saveUserData(); }catch(e){}
+ }
+ try{ window.dispatchEvent(new Event('i18nchange')); }catch(e){}
+}
+
+function i18nBoot(){
+ try{ LANG = (localStorage.getItem('lang') === 'en') ? 'en' : 'ar'; }catch(e){ LANG = 'ar'; }
+ applyLangAttrs();
+ i18nPaintSwitch();
+ /* showToast / confirm / alert / prompt بيتبعتلهم النص العربي من الكود، فبنترجمه هنا */
+ if(typeof window.showToast === 'function' && !window.__i18nToastWrapped){
+  var _st = window.showToast;
+  window.showToast = function(msg){
+   var args = Array.prototype.slice.call(arguments);
+   if(LANG === 'en' && typeof msg === 'string') args[0] = T(msg);
+   return _st.apply(this, args);
+  };
+  window.__i18nToastWrapped = true;
+ }
+ if(!window.__i18nDialogWrapped){
+  var _confirm = window.confirm, _alert = window.alert, _prompt = window.prompt;
+  window.confirm = function(msg){ return _confirm.call(window, (LANG === 'en' && typeof msg === 'string') ? T(msg) : msg); };
+  window.alert = function(msg){ return _alert.call(window, (LANG === 'en' && typeof msg === 'string') ? T(msg) : msg); };
+  window.prompt = function(msg, def){ return _prompt.call(window, (LANG === 'en' && typeof msg === 'string') ? T(msg) : msg, def); };
+  window.__i18nDialogWrapped = true;
+ }
+ if(LANG === 'en') translateDOM(document.body);
+ i18nPaintSwitch();
+ if(window.MutationObserver && !window.__i18nMo){
+  window.__i18nMo = new MutationObserver(function(muts){
+   if(LANG !== 'en') return;
+   for(var i = 0; i < muts.length; i++){
+    var added = muts[i].addedNodes;
+    for(var j = 0; j < added.length; j++) translateDOM(added[j]);
+   }
+  });
+  window.__i18nMo.observe(document.body, { childList: true, subtree: true });
+ }
+}
+
+if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', i18nBoot);
+else i18nBoot();
+</script>
 <!-- ICON SPRITE — خط واحد، 24×24، بيتلوّن مع النص -->
 <svg class="mz-sprite" aria-hidden="true" focusable="false" style="position:absolute;width:0;height:0;overflow:hidden">
 <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 10.6 12 4l8 6.6V19a1.4 1.4 0 0 1-1.4 1.4h-3.7v-5.6H9.1v5.6H5.4A1.4 1.4 0 0 1 4 19z"/></symbol>
@@ -2666,6 +3981,47 @@ function doLogin() {
 /* مساحة اللمس: لازم تفضل جوه حدود الزرار، مش على الشريط كله */
 .bn-item, .bn-more-btn, .task-del { position: relative; }
 
+
+/* ══════════════════════════════════════════════════════════════════════
+ ENGLISH / LTR
+ الملف مبني على RTL، فالتحويل للإنجليزي بيقلب الجهات اللي متكتبة يدوي
+ (السايدبار، المارجن، text-align، direction:rtl) وبس. Flex/Grid بيتقلبوا
+ لوحدهم مع dir=ltr.
+ ══════════════════════════════════════════════════════════════════════ */
+html[data-lang="en"] { --mz-dir: -1; }
+html[dir="ltr"] body { font-family: 'Tajawal', 'Segoe UI', system-ui, sans-serif; }
+html[dir="ltr"] .sidebar { right: auto; left: 0; border-left: none; border-right: 1px solid var(--border); }
+html[dir="ltr"] .main { margin-right: 0; margin-left: 240px; }
+html[dir="ltr"] .nav-item { text-align: left; }
+html[dir="ltr"] .user-name { text-align: left; }
+html[dir="ltr"] .stat-body { text-align: left; }
+html[dir="ltr"] .page-title,
+html[dir="ltr"] .sidebar-logo,
+html[dir="ltr"] .date-day,
+html[dir="ltr"] .login-logo { font-family: 'Tajawal', 'Segoe UI', system-ui, sans-serif; }
+html[dir="ltr"] [style*="text-align:right"] { text-align: left !important; }
+html[dir="ltr"] [style*="text-align: right"] { text-align: left !important; }
+html[dir="ltr"] [style*="margin-right:auto"] { margin-right: 0 !important; margin-left: auto !important; }
+html[dir="ltr"] [style*="margin-right: auto"] { margin-right: 0 !important; margin-left: auto !important; }
+html[dir="ltr"] [style*="direction:rtl"] { direction: ltr !important; }
+html[dir="ltr"] [style*="direction: rtl"] { direction: ltr !important; }
+html[dir="ltr"] .mz-enter { animation-name: mzEnterLtr; }
+html[dir="ltr"] body.focus-mode .main { margin-left: 0 !important; }
+@media (min-width: 861px) {
+ html[dir="ltr"] .main { margin-left: 240px !important; margin-right: 0 !important; }
+}
+@media (max-width: 860px) {
+ html[dir="ltr"] .main { margin-left: 0 !important; margin-right: 0 !important; }
+}
+/* مفتاح اللغة في الإعدادات */
+.lang-row { display: flex; gap: .6rem; }
+.lang-btn {
+ flex: 1; padding: .8rem 1rem; border-radius: 12px; cursor: pointer;
+ border: 1.5px solid var(--border); background: var(--surface2); color: var(--ink);
+ font-family: 'Tajawal', sans-serif; font-weight: 700; font-size: .95rem;
+ transition: background .18s ease, color .18s ease, border-color .18s ease;
+}
+.lang-btn[aria-pressed="true"] { background: var(--green); color: #fff; border-color: var(--green); }
 </style>
 <section class="page" id="page-ai"><div class="ai-shell">
 <div class="ai-heading"><div><div class="ai-kicker">مساحة للفهم والإنجاز</div><h2>مساعد مُنَظَّمْ</h2><p>سؤال صغير. خطوة أوضح. مذاكرة أهدى.</p></div><div class="ai-orb" aria-hidden="true"><svg class="ic"><use href="#i-sparkle"/></svg></div></div>
@@ -3499,6 +4855,18 @@ function doLogin() {
  </div>
 
  <!-- اللغة ووضع التركيز -->
+<!-- اللغة -->
+ <div class="card" style="margin-bottom:1rem" id="langCard">
+ <div class="section-head" style="margin-bottom:.5rem">
+ <h2 class="section-title"><span data-ar="اللغة" data-en="Language">اللغة</span></h2>
+ </div>
+ <p style="font-size:.85rem;color:var(--ink3);margin:0 0 .85rem" data-ar="الموقع كله بيتحول إنجليزي، وترجع عربي في أي وقت." data-en="The whole site switches to English, and you can switch back to Arabic any time.">الموقع كله بيتحول إنجليزي، وترجع عربي في أي وقت.</p>
+ <div class="lang-row">
+ <button type="button" id="lang-ar" class="lang-btn" aria-pressed="true" data-i18n-skip onclick="setLang('ar')">العربية</button>
+ <button type="button" id="lang-en" class="lang-btn" aria-pressed="false" data-i18n-skip onclick="setLang('en')">English</button>
+ </div>
+ </div>
+
 
  <div class="card" style="margin-bottom:1rem">
  <div class="section-head">
@@ -3839,14 +5207,23 @@ function updateDate() {
  const now = new Date();
  const days = ['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
  const months = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+ const en = (typeof LANG !== 'undefined' && LANG === 'en');
+ const dayName = en ? T(days[now.getDay()]) : days[now.getDay()];
+ const monthName = en ? T(months[now.getMonth()]) : months[now.getMonth()];
  document.getElementById('sideDate').textContent = now.getDate();
- document.getElementById('sideDay').textContent = days[now.getDay()] + ' ' + months[now.getMonth()];
+ document.getElementById('sideDay').textContent = en ? (dayName + ', ' + monthName) : (dayName + ' ' + monthName);
 
  const h = now.getHours();
  let greeting = h < 12 ? 'صباح الخير': h < 17 ? 'مساء النشاط': 'مساء الإنجاز';
  const userName = localStorage.getItem('userName') || '';
- document.getElementById('dashGreeting').textContent = greeting + (userName ? ' يا ' + userName + '!': ' — يلا نذاكر!');
- document.getElementById('dashTitle').textContent = userName ? 'أهلاً يا ' + userName: 'أهلاً، يلا نذاكر';
+ if(en) {
+  const g = T(greeting);
+  document.getElementById('dashGreeting').textContent = g + (userName ? ', ' + userName + '!': ", let's study!");
+  document.getElementById('dashTitle').textContent = userName ? ('Hey ' + userName) : "Hey, let's study";
+ } else {
+  document.getElementById('dashGreeting').textContent = greeting + (userName ? ' يا ' + userName + '!': ' — يلا نذاكر!');
+  document.getElementById('dashTitle').textContent = userName ? 'أهلاً يا ' + userName: 'أهلاً، يلا نذاكر';
+ }
 }
 
 /* ══════════════════════════════════════════════════════════════════════
@@ -4003,6 +5380,7 @@ function goPage(name, btn) {
  document.querySelectorAll('.page').forEach(p =>p.classList.remove('active'));
  document.querySelectorAll('.nav-item').forEach(n =>n.classList.remove('active'));
  document.getElementById('page-' + name).classList.add('active');
+ window.__i18nPage = name;
  if(btn) btn.classList.add('active');
  mzPageTransition(prevPage, document.getElementById('page-' + name));
  if(name === 'dashboard') { renderDashboard(); renderDashExam(); }
@@ -4021,6 +5399,9 @@ function goPage(name, btn) {
  if(name === 'pdfs') { loadUserPDFs(); renderPDFList(allUserPDFs); }
  // Scroll to top on every page change
  window.scrollTo(0, 0);
+ if(typeof translateDOM === 'function' && typeof LANG !== 'undefined' && LANG === 'en') {
+ try { translateDOM(document.getElementById('page-' + name)); } catch(e) {}
+ }
 }
 
 /* ══════════════════════════════════════════════════════════════════════
@@ -4184,7 +5565,7 @@ function renderTasks() {
  <div class="task-card ${t.done ? 'done-card': ''}" id="tcard-${Number(t.id)}">
  <div class="task-check ${getTaskStatusClass(t)}" role="button" tabindex="0" aria-label="تغيير حالة المهمة" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="toggleTask(${Number(t.id)})"></div>
  <div class="task-card-info">
- <div class="task-card-name" style="${t.done?'text-decoration:line-through;color:var(--ink3)':''}">${escapeHTML(t.name)}</div>
+ <div class="task-card-name" data-i18n-skip style="${t.done?'text-decoration:line-through;color:var(--ink3)':''}">${escapeHTML(t.name)}</div>
  <div class="task-card-meta">
  <span>${escapeHTML(t.subject)}</span>
  <span>${escapeHTML(t.date || '')}</span>
@@ -4276,7 +5657,7 @@ function renderDashboard() {
  <div class="task-item ${t.done?'done':''}">
  <div class="task-check ${getTaskStatusClass(t)}" role="button" tabindex="0" aria-label="تغيير حالة المهمة" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}" onclick="toggleTask(${Number(t.id)}); renderDashboard()"></div>
  <div class="task-info">
- <div class="task-name">${escapeHTML(t.name)}</div>
+ <div class="task-name" data-i18n-skip>${escapeHTML(t.name)}</div>
  <div class="task-meta">${escapeHTML(t.subject)}</div>
  </div>
  <span class="task-priority priority-${escapeHTML(t.priority)}">${t.priority==='high'?'عالية':t.priority==='med'?'متوسطة':'منخفضة'}</span>
@@ -4823,6 +6204,10 @@ async function loadUserData() {
  if(data.userName && data.userName!== 'زائر' && data.userName!== 'مستخدم') {
  localStorage.setItem('userName', data.userName);
  }
+ /* اللغة محفوظة مع بيانات الحساب، زي أي إعداد تاني */
+ if((data.lang === 'en' || data.lang === 'ar') && data.lang !== LANG) {
+ try { setLang(data.lang, { silent: true }); } catch(e) {}
+ }
  localStorage.setItem('tasks', JSON.stringify(tasks));
  localStorage.setItem('pomoSessions', String(pomodoroSessions));
  localStorage.setItem('scheduleData', JSON.stringify(scheduleData));
@@ -4871,6 +6256,7 @@ async function saveUserData() {
  quickNotes,
  gradeItems,
  targetGradePct: parseFloat(localStorage.getItem('targetGradePct') || '90'),
+ lang: (typeof LANG !== 'undefined' ? LANG : 'ar'),
  focusHistory,
  updatedAt: new Date().toISOString()
  }, { merge: true });
@@ -5808,7 +7194,7 @@ function renderProjects() {
  <div class="card" style="margin-bottom:.75rem;display:flex;align-items:center;gap:1rem">
  <div style="flex:1">
  <div style="font-weight:700;font-size:.95rem;color:var(--ink)">${escapeHTML(p.name)}</div>
- <div style="font-size:.78rem;color:var(--ink3);margin-top:.2rem">${p.created ? new Date(p.created).toLocaleDateString('ar-EG'): ''}</div>
+ <div style="font-size:.78rem;color:var(--ink3);margin-top:.2rem">${p.created ? new Date(p.created).toLocaleDateString(i18nLocale()): ''}</div>
  </div>
  <div style="font-size:.82rem;font-weight:700;color:${statusColor[p.status]}">${statusLabel[p.status]}</div>
  <button onclick="deleteProject(${Number(p.id)})" style="border:none;background:none;cursor:pointer;color:var(--ink3);font-size:.9rem;padding:.3rem"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button>
@@ -5882,18 +7268,7 @@ function renderWeeklyReport() {
 /* ══════════════════════════════════════════════════════════════════════
  LANGUAGE
  ══════════════════════════════════════════════════════════════════════ */
-function setLang(lang) {
- localStorage.setItem('lang', lang);
- document.querySelectorAll('.t').forEach(el =>{
- const val = el.getAttribute('data-' + lang);
- if(val) el.textContent = val;
- });
- document.getElementById('lang-ar') && (document.getElementById('lang-ar').style.background = lang==='ar' ? 'var(--green)': 'var(--surface2)');
- document.getElementById('lang-ar') && (document.getElementById('lang-ar').style.color = lang==='ar' ? 'white': 'var(--ink)');
- document.getElementById('lang-en') && (document.getElementById('lang-en').style.background = lang==='en' ? 'var(--green)': 'var(--surface2)');
- document.getElementById('lang-en') && (document.getElementById('lang-en').style.color = lang==='en' ? 'white': 'var(--ink)');
- showToast(lang==='ar' ? 'تم التغيير للعربية': 'Switched to English');
-}
+/* setLang بقت في i18n-runtime فوق، وبتتعامل مع كل نص في الموقع. */
 
 /* ══════════════════════════════════════════════════════════════════════
  FOCUS MODE
@@ -6999,7 +8374,7 @@ function addQuickNote() {
  color,
  content,
  pinned: false,
- createdAt: new Date().toLocaleDateString('ar-EG')
+ createdAt: new Date().toLocaleDateString(i18nLocale())
  });
 
  localStorage.setItem('quickNotes', JSON.stringify(quickNotes));
@@ -7135,7 +8510,7 @@ function addGradeItem() {
  name,
  score,
  max,
- date: new Date().toLocaleDateString('ar-EG')
+ date: new Date().toLocaleDateString(i18nLocale())
  });
 
  localStorage.setItem('gradeItems', JSON.stringify(gradeItems));
@@ -7466,7 +8841,7 @@ function saveCommNoteToMyNotes(docId) {
  color: 'green',
  content: d.content,
  pinned: false,
- createdAt: new Date().toLocaleDateString('ar-EG')
+ createdAt: new Date().toLocaleDateString(i18nLocale())
  });
  localStorage.setItem('quickNotes', JSON.stringify(quickNotes));
  saveUserData();
@@ -7612,7 +8987,7 @@ function createStudyRoom() {
  hostName: myName,
  hostUid: myUid,
  participants: participants,
- messages: [{ author: ' مُنَظَّمْ', text: `أهلاً بكم في غرفة "${roomName.trim()}"! ذاكروا 10 دقائق على الأقل واضغطوا "خلصت مذاكرة" لاستلام النجوم `, time: new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' }) }],
+ messages: [{ author: ' مُنَظَّمْ', text: `أهلاً بكم في غرفة "${roomName.trim()}"! ذاكروا 10 دقائق على الأقل واضغطوا "خلصت مذاكرة" لاستلام النجوم `, time: new Date().toLocaleTimeString(i18nLocale(), { hour: '2-digit', minute: '2-digit' }) }],
  createdAt: new Date().toISOString()
  }).then((docRef) =>{
  showToast(" تم إنشاء الغرفة! جاري دخولك الآن...");
@@ -7841,7 +9216,7 @@ async function finishRoomStudySession() {
  messages.push({
  author: ' مُنَظَّمْ',
  text: `البطل ${myName} خلص ${studiedMins} دقيقة مذاكرة في الغرفة وكسب +15!`,
- time: new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' })
+ time: new Date().toLocaleTimeString(i18nLocale(), { hour: '2-digit', minute: '2-digit' })
  });
  await ref.set({ participants, messages: messages.slice(-30) }, { merge: true });
  }
@@ -7892,7 +9267,7 @@ async function sendRoomMessage(quickText) {
  msgs.push({
  author: myName,
  text: text,
- time: new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' })
+ time: new Date().toLocaleTimeString(i18nLocale(), { hour: '2-digit', minute: '2-digit' })
  });
  await ref.set({ messages: msgs.slice(-30) }, { merge: true });
  } catch(e) {
@@ -8370,7 +9745,7 @@ async function refresh(){
  const [me,posts,board]=await Promise.all([api('/me'),api('/posts'),api('/leaderboard')]);cache={me,items:posts.items,board:board.items};draw();
 }
 let currentTab='leaderboard';
-const CLASSIC_TEMPLATE=" <div class=\"page\" id=\"page-community\">\n <div class=\"page-header\">\n <h1 class=\"page-title\"><svg class="ic"><use href="#i-trophy"/></svg> المجتمع ولوحة المتصدرين</h1>\n <p class=\"page-sub\">نافس زمايلك في المذاكرة وشارك بطاقات المراجعة</p>\n </div>\n\n <div class=\"filter-tabs\" style=\"margin-bottom:1.25rem;flex-wrap:wrap\">\n <button class=\"filter-tab active\" onclick=\"switchCommTab('leaderboard', this)\">لوحة المتصدرين</button>\n <button class=\"filter-tab\" onclick=\"switchCommTab('decks', this)\">مكتبة البطاقات التشاركية</button>\n <button class=\"filter-tab\" onclick=\"switchCommTab('notes', this)\">ملخصات المجتمع</button>\n <button class=\"filter-tab\" onclick=\"switchCommTab('rooms', this)\">غرف التركيز الحية</button>\n <button class=\"filter-tab\">تحدي صديق</button>\n </div>\n\n <div id=\"comm-leaderboard\">\n <div class=\"card\" style=\"margin-bottom:1rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.75rem\">\n <div>\n <div style=\"font-weight:700;font-size:.95rem;color:var(--ink)\">شارك تقدمك في لوحة الشرف! </div>\n <div style=\"font-size:.78rem;color:var(--ink3)\">الترتيب بعدد نجوم حسابك (رصيدك الحالي) — مش بجلسات التركيز</div>\n </div>\n <button class=\"btn-primary\" data-action=\"refresh\" style=\"font-size:.85rem;padding:.6rem 1.1rem\">تحديث لوحة الشرف</button>\n </div>\n <div id=\"serverControls\"></div><div class=\"card\" id=\"leaderboardList\">\n <div class=\"empty-state\"><div class=\"empty-icon\"><svg class="ic"><use href="#i-trophy"/></svg></div><div class=\"empty-text\">اضغط \"تحديث مركزي\" لعرض المتصدرين</div></div>\n </div>\n </div>\n\n <div id=\"comm-decks\" style=\"display:none\">\n <div class=\"card\" style=\"margin-bottom:1rem\">\n <div class=\"section-head\" style=\"margin-bottom:.75rem\">\n <h2 class=\"section-title\"><svg class="ic"><use href="#i-upload"/></svg> انشر بطاقاتك ليستفيد منها غيرك </h2>\n </div>\n <div style=\"display:flex;gap:.6rem;flex-wrap:wrap\">\n <input id=\"shareDeckTitle\" class=\"input-field\" placeholder=\"عنوان المجموعة (مثال: أحياء - الباب الأول)...\" style=\"flex:2\">\n <button class=\"btn-primary\" onclick=\"publishMyDeckToCommunity()\">نشر للمجتمع</button>\n </div>\n </div>\n <div id=\"communityDecksList\" style=\"display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:1rem\"></div>\n </div>\n\n <!-- SHARED COMMUNITY NOTES -->\n <div id=\"comm-notes\" style=\"display:none\">\n <div class=\"card\" style=\"margin-bottom:1rem\">\n <div class=\"section-head\" style=\"margin-bottom:.75rem\">\n <h2 class=\"section-title\"><svg class="ic"><use href="#i-upload"/></svg> انشر ملخص أو قوانين مادة لزمايلك </h2>\n </div>\n <div style=\"display:flex;gap:.6rem;flex-wrap:wrap;margin-bottom:.6rem\">\n <input id=\"commNoteTitle\" class=\"input-field\" placeholder=\"عنوان الملخص (مثال: قوانين الكهرباء - فيزياء)...\" style=\"flex:2\">\n <select id=\"commNoteSubj\" class=\"select-field\" style=\"flex:1\">\n <option value=\"عام\">عام</option>\n <option value=\"عربي\">عربي</option>\n <option value=\"إنجليزي\">إنجليزي</option>\n <option value=\"فرنساوي\">فرنساوي</option>\n <option value=\"رياضيات\">رياضيات</option>\n <option value=\"فيزياء\">فيزياء</option>\n <option value=\"كيمياء\">كيمياء</option>\n <option value=\"أحياء\">أحياء</option>\n <option value=\"علوم متكاملة\">علوم متكاملة</option>\n <option value=\"تاريخ\">تاريخ</option>\n <option value=\"جغرافيا\">جغرافيا</option>\n <option value=\"فلسفة ومنطق\">فلسفة ومنطق</option>\n </select>\n </div>\n <textarea id=\"commNoteContent\" placeholder=\"اكتب الملخص أو أهم التريكات هنا...\" style=\"width:100%;min-height:90px;padding:.75rem;border:1px solid var(--border);border-radius:10px;font-family:Tajawal,sans-serif;font-size:.9rem;background:var(--surface2);color:var(--ink);outline:none;margin-bottom:.6rem\"></textarea>\n <button class=\"btn-primary\" onclick=\"publishCommunityNote()\">نشر الملخص للمجتمع</button>\n </div>\n <div id=\"communityNotesList\" style=\"display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:1rem\"></div>\n </div>\n\n <!-- LIVE STUDY ROOMS -->\n <div id=\"comm-rooms\" style=\"display:none\">\n <div class=\"card\" style=\"margin-bottom:1rem;background:linear-gradient(135deg,var(--green-light),var(--surface));border-color:var(--green)\">\n <div style=\"display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.75rem\">\n <div>\n <div style=\"font-family:Cairo,sans-serif;font-weight:900;font-size:1.15rem;color:var(--green)\"><svg class="ic"><use href="#i-wave"/></svg> غرف المذاكرة الحية والأبطال المتصلين</div>\n <div style=\"font-size:.82rem;color:var(--ink2);margin-top:.2rem\">أنشئ غرفة مذاكرة جماعية لزمايلك أو سجّل المادة اللي بتفرمها دلوقتي!</div>\n </div>\n <button class=\"btn-primary\" data-action=\"room\" style=\"background:var(--amber)\">إنشاء غرفة مذاكرة جديدة</button>\n </div>\n <div style=\"display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.85rem\"><input id=\"serverRoom\" class=\"input-field\" maxlength=\"100\" placeholder=\"اسم الغرفة\" aria-label=\"اسم الغرفة\"><input id=\"serverGoal\" class=\"input-field\" maxlength=\"200\" placeholder=\"هدف الغرفة\" aria-label=\"هدف الغرفة\"></div><div style=\"display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.85rem\">\n <input id=\"studyRoomStatus\" class=\"input-field\" placeholder=\"بتذاكر إيه دلوقتي؟ (مثال: بفرم الباب التاني كيمياء )...\" style=\"flex:2;background:var(--surface)\">\n <button class=\"btn-primary\" onclick=\"joinLiveStudyRoom()\">سجّل حالتي دلوقتي</button>\n </div>\n </div>\n\n <!-- غرف المذاكرة الجماعية -->\n <div class=\"card\" style=\"margin-bottom:1rem\">\n <div class=\"section-head\" style=\"margin-bottom:.75rem\">\n <h2 class=\"section-title\"><svg class="ic"><use href="#i-building"/></svg> غرف المذاكرة النشطة (انضم لزملائك)</h2>\n </div>\n <div id=\"rooms-list\" style=\"display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:.75rem\"></div>\n </div>\n\n <!-- الطلاب المتصلين حالياً -->\n <div class=\"section-head\" style=\"margin-bottom:.75rem\">\n <h2 class=\"section-title\"><svg class="ic"><use href="#i-dot"/></svg> أبطال بيذاكروا في اللحظة دي</h2>\n </div>\n <div id=\"liveStudyRoomsList\" style=\"display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:.85rem\"></div>\n </div>\n<div id=\"comm-streak\" style=\"display:none\">\n <div class=\"card\" style=\"margin-bottom:1rem;background:linear-gradient(135deg,var(--amber-light),var(--surface));border-color:var(--amber)\">\n <div style=\"display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.75rem\">\n <div>\n <div style=\"font-family:Cairo,sans-serif;font-weight:900;font-size:1.15rem;color:var(--amber)\"><svg class="ic"><use href="#i-flame"/></svg> سلسلة التحدي المشترك</div>\n <div style=\"font-size:.82rem;color:var(--ink2);margin-top:.2rem\">اتحدى صاحبك: كل يوم تذاكروا الاتنين 25 دقيقة تركيز على الأقل، السلسلة بتكبر. حد فيكم فوّت يوم؟ السلسلة بتقع! خصوصيتك محفوظة: صاحبك يشوف بس ذاكرت ولا لأ، من غير مواد ولا مهام ولا تفاصيل.</div>\n </div>\n </div>\n </div>\n\n <div id=\"streakSetup\" style=\"display:none\">\n <div style=\"display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1rem\">\n <div class=\"card\">\n <div style=\"font-family:Cairo,sans-serif;font-weight:900;font-size:1rem;color:var(--ink);margin-bottom:.35rem\"><svg class="ic"><use href="#i-bolt"/></svg> ابدأ تحدي جديد</div>\n <div style=\"font-size:.8rem;color:var(--ink3);margin-bottom:.75rem;line-height:1.7\">هيطلعلك كود دعوة، ابعته لصاحبك يدخل بيه من عنده. الكود صالح 48 ساعة وبيشتغل مرة واحدة بس</div>\n <button class=\"btn-primary\" onclick=\"createFriendInvite()\" style=\"width:100%;background:var(--amber)\">اعمل كود دعوة</button>\n </div>\n <div class=\"card\">\n <div style=\"font-family:Cairo,sans-serif;font-weight:900;font-size:1rem;color:var(--ink);margin-bottom:.35rem\"><svg class="ic"><use href="#i-users"/></svg> عندك كود من صاحبك؟</div>\n <div style=\"font-size:.8rem;color:var(--ink3);margin-bottom:.75rem;line-height:1.7\">اكتبه هنا، وبدخولك أنت وافقت على التحدي وعلى إنه يشوف أيام مذاكرتك (نعم/لا فقط)</div>\n <div style=\"display:flex;gap:.5rem\">\n <input id=\"streakJoinCode\" class=\"input-field\" placeholder=\"مثال: K7M2QP\" maxlength=\"6\" style=\"flex:1;text-align:center;letter-spacing:.35em;font-weight:800;text-transform:uppercase\">\n <button class=\"btn-primary\" onclick=\"acceptFriendInvite()\">اقبل التحدي</button>\n </div>\n </div>\n </div>\n </div>\n\n <div id=\"streakPending\" style=\"display:none\">\n <div class=\"card\" style=\"text-align:center;border:1.5px dashed var(--amber)\">\n <div style=\"font-size:.85rem;color:var(--ink3);font-weight:700\"><svg class="ic"><use href="#i-hourglass"/></svg> مستني صاحبك يدخل بالكود ده</div>\n <div id=\"streakPendingCode\" style=\"font-family:monospace;font-weight:900;font-size:2.6rem;color:var(--amber);letter-spacing:.4em;margin:.75rem 0\"></div>\n <div style=\"font-size:.78rem;color:var(--ink3);margin-bottom:.85rem\">ابعته له في أي مكان — أول ما يدخله هيبدأ التحدي ويظهر هنا</div>\n <div style=\"display:flex;gap:.5rem;justify-content:center;flex-wrap:wrap\">\n <button class=\"btn-primary\" onclick=\"copyStreakCode()\" style=\"background:var(--amber)\">نسخ الكود</button>\n <button class=\"btn-sm\" onclick=\"leaveFriendStreak(true)\" style=\"border-color:var(--red);color:var(--red)\">إلغاء الدعوة</button>\n </div>\n </div>\n </div>\n\n <div id=\"streakActive\" style=\"display:none\">\n <div class=\"card\" style=\"margin-bottom:1rem;text-align:center;border:1.5px solid var(--amber)\">\n <div style=\"font-size:.8rem;color:var(--ink3);font-weight:700\"><svg class="ic"><use href="#i-flame"/></svg> السلسلة المشتركة</div>\n <div id=\"streakBigNum\" style=\"font-family:Cairo,sans-serif;font-weight:900;font-size:3.6rem;color:var(--amber);line-height:1.2\">0</div>\n <div style=\"font-size:.85rem;color:var(--ink2);font-weight:700\">يوم مذاكرة متتالي مع بعض</div>\n <div id=\"streakTodayLine\" style=\"font-size:.78rem;color:var(--ink3);margin-top:.4rem\"></div>\n <div id=\"streakWeekDots\" style=\"display:flex;justify-content:center;gap:.4rem;margin-top:.85rem;flex-wrap:wrap\"></div>\n </div>\n\n <div id=\"streakMembers\" style=\"display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:.75rem;margin-bottom:1rem\"></div>\n\n <div class=\"card\">\n <div style=\"display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.6rem\">\n <div>\n <div style=\"font-size:.82rem;font-weight:800;color:var(--ink)\">التحدي شغال </div>\n <div id=\"streakSyncLine\" style=\"font-size:.72rem;color:var(--ink3);margin-top:.2rem\">صاحبك يشوف بس إنك ذاكرت ولا لأ — من غير أي تفاصيل تانية</div>\n </div>\n <div style=\"display:flex;gap:.5rem;flex-wrap:wrap\">\n <button class=\"btn-sm\" onclick=\"refreshFriendStreak()\">تحديث</button>\n <button class=\"btn-sm\" onclick=\"leaveFriendStreak()\" style=\"border-color:var(--red);color:var(--red)\">إنهاء التحدي</button>\n </div>\n </div>\n </div>\n </div>\n </div>\n </div>\n";
+const CLASSIC_TEMPLATE=" <div class=\"page\" id=\"page-community\">\n <div class=\"page-header\">\n <h1 class=\"page-title\"><svg class=\"ic\"><use href=\"#i-trophy\"/></svg> المجتمع ولوحة المتصدرين</h1>\n <p class=\"page-sub\">نافس زمايلك في المذاكرة وشارك بطاقات المراجعة</p>\n </div>\n\n <div class=\"filter-tabs\" style=\"margin-bottom:1.25rem;flex-wrap:wrap\">\n <button class=\"filter-tab active\" onclick=\"switchCommTab('leaderboard', this)\">لوحة المتصدرين</button>\n <button class=\"filter-tab\" onclick=\"switchCommTab('decks', this)\">مكتبة البطاقات التشاركية</button>\n <button class=\"filter-tab\" onclick=\"switchCommTab('notes', this)\">ملخصات المجتمع</button>\n <button class=\"filter-tab\" onclick=\"switchCommTab('rooms', this)\">غرف التركيز الحية</button>\n <button class=\"filter-tab\">تحدي صديق</button>\n </div>\n\n <div id=\"comm-leaderboard\">\n <div class=\"card\" style=\"margin-bottom:1rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.75rem\">\n <div>\n <div style=\"font-weight:700;font-size:.95rem;color:var(--ink)\">شارك تقدمك في لوحة الشرف! </div>\n <div style=\"font-size:.78rem;color:var(--ink3)\">الترتيب بعدد نجوم حسابك (رصيدك الحالي) — مش بجلسات التركيز</div>\n </div>\n <button class=\"btn-primary\" data-action=\"refresh\" style=\"font-size:.85rem;padding:.6rem 1.1rem\">تحديث لوحة الشرف</button>\n </div>\n <div id=\"serverControls\"></div><div class=\"card\" id=\"leaderboardList\">\n <div class=\"empty-state\"><div class=\"empty-icon\"><svg class=\"ic\"><use href=\"#i-trophy\"/></svg></div><div class=\"empty-text\">اضغط \"تحديث مركزي\" لعرض المتصدرين</div></div>\n </div>\n </div>\n\n <div id=\"comm-decks\" style=\"display:none\">\n <div class=\"card\" style=\"margin-bottom:1rem\">\n <div class=\"section-head\" style=\"margin-bottom:.75rem\">\n <h2 class=\"section-title\"><svg class=\"ic\"><use href=\"#i-upload\"/></svg> انشر بطاقاتك ليستفيد منها غيرك </h2>\n </div>\n <div style=\"display:flex;gap:.6rem;flex-wrap:wrap\">\n <input id=\"shareDeckTitle\" class=\"input-field\" placeholder=\"عنوان المجموعة (مثال: أحياء - الباب الأول)...\" style=\"flex:2\">\n <button class=\"btn-primary\" onclick=\"publishMyDeckToCommunity()\">نشر للمجتمع</button>\n </div>\n </div>\n <div id=\"communityDecksList\" style=\"display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:1rem\"></div>\n </div>\n\n <!-- SHARED COMMUNITY NOTES -->\n <div id=\"comm-notes\" style=\"display:none\">\n <div class=\"card\" style=\"margin-bottom:1rem\">\n <div class=\"section-head\" style=\"margin-bottom:.75rem\">\n <h2 class=\"section-title\"><svg class=\"ic\"><use href=\"#i-upload\"/></svg> انشر ملخص أو قوانين مادة لزمايلك </h2>\n </div>\n <div style=\"display:flex;gap:.6rem;flex-wrap:wrap;margin-bottom:.6rem\">\n <input id=\"commNoteTitle\" class=\"input-field\" placeholder=\"عنوان الملخص (مثال: قوانين الكهرباء - فيزياء)...\" style=\"flex:2\">\n <select id=\"commNoteSubj\" class=\"select-field\" style=\"flex:1\">\n <option value=\"عام\">عام</option>\n <option value=\"عربي\">عربي</option>\n <option value=\"إنجليزي\">إنجليزي</option>\n <option value=\"فرنساوي\">فرنساوي</option>\n <option value=\"رياضيات\">رياضيات</option>\n <option value=\"فيزياء\">فيزياء</option>\n <option value=\"كيمياء\">كيمياء</option>\n <option value=\"أحياء\">أحياء</option>\n <option value=\"علوم متكاملة\">علوم متكاملة</option>\n <option value=\"تاريخ\">تاريخ</option>\n <option value=\"جغرافيا\">جغرافيا</option>\n <option value=\"فلسفة ومنطق\">فلسفة ومنطق</option>\n </select>\n </div>\n <textarea id=\"commNoteContent\" placeholder=\"اكتب الملخص أو أهم التريكات هنا...\" style=\"width:100%;min-height:90px;padding:.75rem;border:1px solid var(--border);border-radius:10px;font-family:Tajawal,sans-serif;font-size:.9rem;background:var(--surface2);color:var(--ink);outline:none;margin-bottom:.6rem\"></textarea>\n <button class=\"btn-primary\" onclick=\"publishCommunityNote()\">نشر الملخص للمجتمع</button>\n </div>\n <div id=\"communityNotesList\" style=\"display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:1rem\"></div>\n </div>\n\n <!-- LIVE STUDY ROOMS -->\n <div id=\"comm-rooms\" style=\"display:none\">\n <div class=\"card\" style=\"margin-bottom:1rem;background:linear-gradient(135deg,var(--green-light),var(--surface));border-color:var(--green)\">\n <div style=\"display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.75rem\">\n <div>\n <div style=\"font-family:Cairo,sans-serif;font-weight:900;font-size:1.15rem;color:var(--green)\"><svg class=\"ic\"><use href=\"#i-wave\"/></svg> غرف المذاكرة الحية والأبطال المتصلين</div>\n <div style=\"font-size:.82rem;color:var(--ink2);margin-top:.2rem\">أنشئ غرفة مذاكرة جماعية لزمايلك أو سجّل المادة اللي بتفرمها دلوقتي!</div>\n </div>\n <button class=\"btn-primary\" data-action=\"room\" style=\"background:var(--amber)\">إنشاء غرفة مذاكرة جديدة</button>\n </div>\n <div style=\"display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.85rem\"><input id=\"serverRoom\" class=\"input-field\" maxlength=\"100\" placeholder=\"اسم الغرفة\" aria-label=\"اسم الغرفة\"><input id=\"serverGoal\" class=\"input-field\" maxlength=\"200\" placeholder=\"هدف الغرفة\" aria-label=\"هدف الغرفة\"></div><div style=\"display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.85rem\">\n <input id=\"studyRoomStatus\" class=\"input-field\" placeholder=\"بتذاكر إيه دلوقتي؟ (مثال: بفرم الباب التاني كيمياء )...\" style=\"flex:2;background:var(--surface)\">\n <button class=\"btn-primary\" onclick=\"joinLiveStudyRoom()\">سجّل حالتي دلوقتي</button>\n </div>\n </div>\n\n <!-- غرف المذاكرة الجماعية -->\n <div class=\"card\" style=\"margin-bottom:1rem\">\n <div class=\"section-head\" style=\"margin-bottom:.75rem\">\n <h2 class=\"section-title\"><svg class=\"ic\"><use href=\"#i-building\"/></svg> غرف المذاكرة النشطة (انضم لزملائك)</h2>\n </div>\n <div id=\"rooms-list\" style=\"display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:.75rem\"></div>\n </div>\n\n <!-- الطلاب المتصلين حالياً -->\n <div class=\"section-head\" style=\"margin-bottom:.75rem\">\n <h2 class=\"section-title\"><svg class=\"ic\"><use href=\"#i-dot\"/></svg> أبطال بيذاكروا في اللحظة دي</h2>\n </div>\n <div id=\"liveStudyRoomsList\" style=\"display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:.85rem\"></div>\n </div>\n<div id=\"comm-streak\" style=\"display:none\">\n <div class=\"card\" style=\"margin-bottom:1rem;background:linear-gradient(135deg,var(--amber-light),var(--surface));border-color:var(--amber)\">\n <div style=\"display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.75rem\">\n <div>\n <div style=\"font-family:Cairo,sans-serif;font-weight:900;font-size:1.15rem;color:var(--amber)\"><svg class=\"ic\"><use href=\"#i-flame\"/></svg> سلسلة التحدي المشترك</div>\n <div style=\"font-size:.82rem;color:var(--ink2);margin-top:.2rem\">اتحدى صاحبك: كل يوم تذاكروا الاتنين 25 دقيقة تركيز على الأقل، السلسلة بتكبر. حد فيكم فوّت يوم؟ السلسلة بتقع! خصوصيتك محفوظة: صاحبك يشوف بس ذاكرت ولا لأ، من غير مواد ولا مهام ولا تفاصيل.</div>\n </div>\n </div>\n </div>\n\n <div id=\"streakSetup\" style=\"display:none\">\n <div style=\"display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1rem\">\n <div class=\"card\">\n <div style=\"font-family:Cairo,sans-serif;font-weight:900;font-size:1rem;color:var(--ink);margin-bottom:.35rem\"><svg class=\"ic\"><use href=\"#i-bolt\"/></svg> ابدأ تحدي جديد</div>\n <div style=\"font-size:.8rem;color:var(--ink3);margin-bottom:.75rem;line-height:1.7\">هيطلعلك كود دعوة، ابعته لصاحبك يدخل بيه من عنده. الكود صالح 48 ساعة وبيشتغل مرة واحدة بس</div>\n <button class=\"btn-primary\" onclick=\"createFriendInvite()\" style=\"width:100%;background:var(--amber)\">اعمل كود دعوة</button>\n </div>\n <div class=\"card\">\n <div style=\"font-family:Cairo,sans-serif;font-weight:900;font-size:1rem;color:var(--ink);margin-bottom:.35rem\"><svg class=\"ic\"><use href=\"#i-users\"/></svg> عندك كود من صاحبك؟</div>\n <div style=\"font-size:.8rem;color:var(--ink3);margin-bottom:.75rem;line-height:1.7\">اكتبه هنا، وبدخولك أنت وافقت على التحدي وعلى إنه يشوف أيام مذاكرتك (نعم/لا فقط)</div>\n <div style=\"display:flex;gap:.5rem\">\n <input id=\"streakJoinCode\" class=\"input-field\" placeholder=\"مثال: K7M2QP\" maxlength=\"6\" style=\"flex:1;text-align:center;letter-spacing:.35em;font-weight:800;text-transform:uppercase\">\n <button class=\"btn-primary\" onclick=\"acceptFriendInvite()\">اقبل التحدي</button>\n </div>\n </div>\n </div>\n </div>\n\n <div id=\"streakPending\" style=\"display:none\">\n <div class=\"card\" style=\"text-align:center;border:1.5px dashed var(--amber)\">\n <div style=\"font-size:.85rem;color:var(--ink3);font-weight:700\"><svg class=\"ic\"><use href=\"#i-hourglass\"/></svg> مستني صاحبك يدخل بالكود ده</div>\n <div id=\"streakPendingCode\" style=\"font-family:monospace;font-weight:900;font-size:2.6rem;color:var(--amber);letter-spacing:.4em;margin:.75rem 0\"></div>\n <div style=\"font-size:.78rem;color:var(--ink3);margin-bottom:.85rem\">ابعته له في أي مكان — أول ما يدخله هيبدأ التحدي ويظهر هنا</div>\n <div style=\"display:flex;gap:.5rem;justify-content:center;flex-wrap:wrap\">\n <button class=\"btn-primary\" onclick=\"copyStreakCode()\" style=\"background:var(--amber)\">نسخ الكود</button>\n <button class=\"btn-sm\" onclick=\"leaveFriendStreak(true)\" style=\"border-color:var(--red);color:var(--red)\">إلغاء الدعوة</button>\n </div>\n </div>\n </div>\n\n <div id=\"streakActive\" style=\"display:none\">\n <div class=\"card\" style=\"margin-bottom:1rem;text-align:center;border:1.5px solid var(--amber)\">\n <div style=\"font-size:.8rem;color:var(--ink3);font-weight:700\"><svg class=\"ic\"><use href=\"#i-flame\"/></svg> السلسلة المشتركة</div>\n <div id=\"streakBigNum\" style=\"font-family:Cairo,sans-serif;font-weight:900;font-size:3.6rem;color:var(--amber);line-height:1.2\">0</div>\n <div style=\"font-size:.85rem;color:var(--ink2);font-weight:700\">يوم مذاكرة متتالي مع بعض</div>\n <div id=\"streakTodayLine\" style=\"font-size:.78rem;color:var(--ink3);margin-top:.4rem\"></div>\n <div id=\"streakWeekDots\" style=\"display:flex;justify-content:center;gap:.4rem;margin-top:.85rem;flex-wrap:wrap\"></div>\n </div>\n\n <div id=\"streakMembers\" style=\"display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:.75rem;margin-bottom:1rem\"></div>\n\n <div class=\"card\">\n <div style=\"display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.6rem\">\n <div>\n <div style=\"font-size:.82rem;font-weight:800;color:var(--ink)\">التحدي شغال </div>\n <div id=\"streakSyncLine\" style=\"font-size:.72rem;color:var(--ink3);margin-top:.2rem\">صاحبك يشوف بس إنك ذاكرت ولا لأ — من غير أي تفاصيل تانية</div>\n </div>\n <div style=\"display:flex;gap:.5rem;flex-wrap:wrap\">\n <button class=\"btn-sm\" onclick=\"refreshFriendStreak()\">تحديث</button>\n <button class=\"btn-sm\" onclick=\"leaveFriendStreak()\" style=\"border-color:var(--red);color:var(--red)\">إنهاء التحدي</button>\n </div>\n </div>\n </div>\n </div>\n </div>\n </div>\n";
 function postCards(items,u){return items.map(post=>{
  const mine=post.authorUid===u.uid,member=post.participants?.[u.uid];
  return `<article class="card" style="padding:1rem;margin:1rem 0;overflow-wrap:anywhere"><h3>${esc(post.title||post.name)}</h3><p>بواسطة ${esc(post.authorName)}</p>${post.type==='note'?`<p style="white-space:pre-wrap">${esc(post.content)}</p><button class="btn-sm" data-action="like" data-id="${esc(post.id)}">إعجاب (${esc(post.likes)})</button>`:post.type==='deck'?`<p>${post.cards.length} بطاقة</p><details><summary>عرض البطاقات</summary>${post.cards.map(c=>`<p><b>${esc(c.q)}</b><br>${esc(c.a)}</p>`).join('')}</details><label>التقييم <select id="rate-${esc(post.id)}" aria-label="تقييم البطاقات"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label><button class="btn-sm" data-action="rate" data-id="${esc(post.id)}">حفظ التقييم</button>`:`<p>الهدف: ${esc(post.goal)}</p><p>الأعضاء (${Object.keys(post.participants||{}).length}): ${Object.values(post.participants||{}).map(m=>esc(m.name)+(m.status==='done'?' ':'')).join('، ')}</p>${member?`<button class="btn-sm" data-action="roomFinish" data-id="${esc(post.id)}">خلصت مذاكرة (بدون نقاط إضافية)</button><button class="btn-sm" data-action="leave" data-id="${esc(post.id)}">خروج من الغرفة</button>`:`<button class="btn-primary" data-action="join" data-id="${esc(post.id)}">دخول الغرفة</button>`}<div>${(post.messages||[]).map(m=>`<p><b>${esc(m.author)}:</b>${esc(m.text)}</p>`).join('')}</div>${member?`<input id="msg-${esc(post.id)}" class="input-field" maxlength="500" placeholder="رسالة للغرفة" aria-label="رسالة الغرفة"><button class="btn-sm" data-action="message" data-id="${esc(post.id)}">إرسال للغرفة</button>`:''}`}
@@ -8390,9 +9765,9 @@ function draw(){
  root.querySelectorAll('.filter-tab').forEach((b,i)=>{b.dataset.tab=['leaderboard','decks','notes','rooms','streak'][i];b.removeAttribute('onclick');b.onclick=()=>switchTab(b.dataset.tab,b);});
  if(!u||u.isAnonymous){root.querySelectorAll('[id^="comm-"]').forEach(n=>n.style.display='none');el('comm-leaderboard').style.display='block';el('comm-leaderboard').innerHTML='<div class="card"><p>سجّل بحساب غير زائر للمشاركة. بياناتك ونجومك الشخصية زي ما هي.</p></div>';return;}
  const me=cache.me,p=me?.profile;
- el('serverControls').innerHTML=`<div class="card" style="margin-bottom:1rem"><details><summary style="cursor:pointer;font-weight:700;color:var(--green)"><svg class="ic"><use href="#i-calc"/></svg> اسمك والظهور في لوحة الشرف</summary><div style="margin-top:.8rem"><input class="input-field" id="serverName" maxlength="60" aria-label="اسم المجتمع" value="${esc(p?.name||localStorage.getItem('userName')||'')}"><label style="display:block;margin:.75rem 0"><input id="serverListed" type="checkbox" ${p?.listed?'checked':''}>أظهر اسمي ونقاطي وحالة المذاكرة في الترتيب</label><button class="btn-primary" data-action="profile">حفظ اسم المجتمع</button><p style="font-size:.78rem;color:var(--ink3)">اسمك يظهر مع أي منشور أو تعليق تنشره حتى لو الترتيب مقفول.</p></div></details></div><div class="card" style="margin-bottom:1rem;display:flex;align-items:center;justify-content:space-between;gap:.75rem;flex-wrap:wrap"><div><div style="font-weight:700;color:var(--green)"><svg class="ic"><use href="#i-timer"/></svg> جلسة المنافسة · ${esc(me?.stars||0)} </div><div style="font-size:.78rem;color:var(--ink3);margin-top:.3rem">+10 بعد 25 دقيقة، حتى 80 يومياً UTC. بدون نقاط للنشر أو الضغط.</div></div><div>${me?.active?'<button class="btn-primary" data-action="finish">إنهاء الجلسة وطلب النقاط</button><button class="btn-sm" data-action="cancel">إلغاء</button>':'<button class="btn-primary" data-action="start">ابدأ جلسة 25 دقيقة</button>'}</div><div style="font-size:.75rem;color:var(--ink3);width:100%">جلسة منفصلة عن المؤقت الشخصي، تنتهي بدون نقاط بعد ساعتين. الزمن ليس إثباتاً للمذاكرة. النجوم القديمة لم تتغير.</div></div>`;
+ el('serverControls').innerHTML=`<div class="card" style="margin-bottom:1rem"><details><summary style="cursor:pointer;font-weight:700;color:var(--green)"><svg class=\"ic\"><use href=\"#i-calc\"/></svg> اسمك والظهور في لوحة الشرف</summary><div style="margin-top:.8rem"><input class="input-field" id="serverName" maxlength="60" aria-label="اسم المجتمع" value="${esc(p?.name||localStorage.getItem('userName')||'')}"><label style="display:block;margin:.75rem 0"><input id="serverListed" type="checkbox" ${p?.listed?'checked':''}>أظهر اسمي ونقاطي وحالة المذاكرة في الترتيب</label><button class="btn-primary" data-action="profile">حفظ اسم المجتمع</button><p style="font-size:.78rem;color:var(--ink3)">اسمك يظهر مع أي منشور أو تعليق تنشره حتى لو الترتيب مقفول.</p></div></details></div><div class="card" style="margin-bottom:1rem;display:flex;align-items:center;justify-content:space-between;gap:.75rem;flex-wrap:wrap"><div><div style="font-weight:700;color:var(--green)"><svg class=\"ic\"><use href=\"#i-timer\"/></svg> جلسة المنافسة · ${esc(me?.stars||0)} </div><div style="font-size:.78rem;color:var(--ink3);margin-top:.3rem">+10 بعد 25 دقيقة، حتى 80 يومياً UTC. بدون نقاط للنشر أو الضغط.</div></div><div>${me?.active?'<button class="btn-primary" data-action="finish">إنهاء الجلسة وطلب النقاط</button><button class="btn-sm" data-action="cancel">إلغاء</button>':'<button class="btn-primary" data-action="start">ابدأ جلسة 25 دقيقة</button>'}</div><div style="font-size:.75rem;color:var(--ink3);width:100%">جلسة منفصلة عن المؤقت الشخصي، تنتهي بدون نقاط بعد ساعتين. الزمن ليس إثباتاً للمذاكرة. النجوم القديمة لم تتغير.</div></div>`;
  const medals=['1','2','3'];
- el('leaderboardList').innerHTML=cache.board.length?cache.board.map((d,i)=>`<div style="display:flex;align-items:center;gap:.85rem;padding:.75rem;border-bottom:1px solid var(--border);background:${i<3?'var(--amber-light)':'transparent'};border-radius:${i<3?'10px':'0'};margin-bottom:${i<3?'.4rem':'0'}"><div style="font-family:Cairo,sans-serif;font-weight:900;font-size:1.15rem;width:32px;text-align:center;flex:none">${medals[i]||'#'+(i+1)}</div><div style="flex:1;min-width:0;overflow-wrap:anywhere"><div style="font-weight:700;font-size:.95rem;color:var(--ink)">${esc(d.name||'طالب')}</div><div style="font-size:.75rem;color:var(--ink3)"><svg class="ic"><use href="#i-timer"/></svg> ${esc(d.pomoSessions||0)} جلسة تركيز</div></div><div style="font-family:Cairo,sans-serif;font-weight:900;font-size:1.05rem;color:var(--amber);white-space:nowrap"><svg class="ic"><use href="#i-star"/></svg> ${esc(d.stars||0)}</div></div>`).join(''):'<div class="empty-state"><div class="empty-icon"><svg class="ic"><use href="#i-trophy"/></svg></div><div class="empty-text">مفيش متصدرين لسه، اختار إظهار اسمك وابدأ المنافسة!</div></div>';
+ el('leaderboardList').innerHTML=cache.board.length?cache.board.map((d,i)=>`<div style="display:flex;align-items:center;gap:.85rem;padding:.75rem;border-bottom:1px solid var(--border);background:${i<3?'var(--amber-light)':'transparent'};border-radius:${i<3?'10px':'0'};margin-bottom:${i<3?'.4rem':'0'}"><div style="font-family:Cairo,sans-serif;font-weight:900;font-size:1.15rem;width:32px;text-align:center;flex:none">${medals[i]||'#'+(i+1)}</div><div style="flex:1;min-width:0;overflow-wrap:anywhere"><div style="font-weight:700;font-size:.95rem;color:var(--ink)">${esc(d.name||'طالب')}</div><div style="font-size:.75rem;color:var(--ink3)"><svg class=\"ic\"><use href=\"#i-timer\"/></svg> ${esc(d.pomoSessions||0)} جلسة تركيز</div></div><div style="font-family:Cairo,sans-serif;font-weight:900;font-size:1.05rem;color:var(--amber);white-space:nowrap"><svg class=\"ic\"><use href=\"#i-star\"/></svg> ${esc(d.stars||0)}</div></div>`).join(''):'<div class="empty-state"><div class="empty-icon"><svg class=\"ic\"><use href=\"#i-trophy\"/></svg></div><div class="empty-text">مفيش متصدرين لسه، اختار إظهار اسمك وابدأ المنافسة!</div></div>';
  const groups=[['deck','communityDecksList'],['note','communityNotesList'],['study_room','rooms-list']];
  for(const [type,id] of groups)el(id).innerHTML=postCards(cache.items.filter(p=>p.type===type),u)||'<div class="empty-state"><div class="empty-text">مفيش مشاركات لسه.</div></div>';
  const live=cache.board.filter(p=>p.currentStudyStatus);el('liveStudyRoomsList').innerHTML=live.map(p=>`<div class="card"><b>${esc(p.name)}</b><p>${esc(p.currentStudyStatus)}</p><button class="btn-sm" data-action="cheer" data-id="${esc(p.id)}">شجّعه (${esc(p.cheers||0)})</button></div>`).join('')||'<p style="color:var(--ink3)">مفيش حالات مذاكرة ظاهرة دلوقتي.</p>';
@@ -10603,6 +11978,11 @@ function wpFmt(min) {
 function wpDur(min) {
  const m = Math.max(0, Math.round(min));
  const h = Math.floor(m / 60), r = m % 60;
+ const en = (typeof LANG !== 'undefined' && LANG === 'en');
+ if(en) {
+  if(!h) return r + 'm';
+  return h + 'h' + (r ? ' ' + r + 'm': '');
+ }
  if(!h) return r + 'د';
  return h + 'س' + (r ? ' ' + r + 'د': '');
 }
