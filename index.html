@@ -1530,6 +1530,312 @@ html[data-theme=dark] .bn-item.active { color:var(--green); }
   .tt-hour { width: 40px; }
   .tt-card .tt-name { font-size: .76rem; }
 }
+/* ══════════════════════════════════════════════════════════════════════
+   UI PASS v4 — نظام بصري واحد: مقاسات خط، مسافات، لون، وأيقونات
+   كل حاجة هنا فوق اللي قبلها. مفيش كلاس اتشال ومفيش دالة اتغيّرت.
+   ══════════════════════════════════════════════════════════════════════ */
+:root{
+  /* سطح وألوان: أرضية أدفأ سنة، وكروت أنضف */
+  --bg:#edeae5;
+  --surface:#fdfcfa;
+  --surface2:#f3f0eb;
+  --ink:#1b1917;
+  --ink2:#5d574f;
+  --ink3:#928b83;
+  --border:rgba(30,28,26,.085);
+  --line:rgba(30,28,26,.085);
+  --line-2:rgba(30,28,26,.16);
+  --green:#43734f;
+  --green-ink:#2c5438;
+  --shadow:0 1px 2px rgba(28,26,24,.045), 0 2px 8px rgba(28,26,24,.045);
+  --shadow-md:0 2px 4px rgba(28,26,24,.05), 0 14px 30px -14px rgba(28,26,24,.18);
+  --radius:18px;
+  --radius-sm:12px;
+  --radius-xs:10px;
+
+  /* إيقاع */
+  --gap:1rem;
+  --pad:1.25rem;
+  --t-1:120ms;
+  --t-2:200ms;
+  --t-3:280ms;
+  --ease:cubic-bezier(.2,.7,.3,1);
+  --ease-out:cubic-bezier(.16,1,.3,1);
+
+  /* مقاسات خط */
+  --fs-title:1.5rem;
+  --fs-h2:.97rem;
+  --fs-body:.94rem;
+  --fs-meta:.79rem;
+  --fs-micro:.72rem;
+}
+html[data-theme="dark"]{
+  --bg:#151413;
+  --surface:#201f1d;
+  --surface2:#282624;
+  --ink:#f2efe9;
+  --ink2:#b3aca2;
+  --ink3:#7d766d;
+  --border:rgba(255,255,255,.09);
+  --line:rgba(255,255,255,.09);
+  --line-2:rgba(255,255,255,.2);
+  --green:#6aa87d;
+  --green-ink:#a8d6b7;
+  --shadow:0 1px 2px rgba(0,0,0,.35);
+  --shadow-md:0 12px 30px -14px rgba(0,0,0,.7);
+}
+
+/* ── أيقونات: خط واحد، نفس الوزن، نفس الحجم ── */
+.ic{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;
+    stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+.ic-fill{fill:currentColor;stroke:none}
+
+/* ── خطوط: عربي مفيش فيه letter-spacing سالب (بيكسر الوصل) ── */
+.page-title,.section-title,h1,h2,h3,.streak-count,.stat-val,.subj-name{letter-spacing:0 !important}
+body{font-size:16px;line-height:1.6}
+.page-title{font-family:'Cairo',sans-serif;font-weight:900;font-size:var(--fs-title);line-height:1.45}
+.page-sub{font-size:.87rem;color:var(--ink2);line-height:1.75;margin-top:.3rem}
+.page-header{margin-bottom:1.15rem}
+
+/* ── كروت: نفس الحافة ونفس الظل ── */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+      box-shadow:var(--shadow);padding:var(--pad)}
+.section-head{margin-bottom:.85rem;gap:.6rem;align-items:center}
+.section-title{font-family:'Cairo',sans-serif;font-weight:700;font-size:var(--fs-h2);
+      display:flex;align-items:center;gap:.45rem;line-height:1.5}
+.section-title .ic{width:17px;height:17px;color:var(--ink3);stroke-width:1.8}
+.section-count{font-size:var(--fs-micro);font-weight:700;color:var(--ink3);
+      background:var(--surface2);border-radius:99px;padding:.1rem .45rem}
+
+/* ── أزرار ── */
+.btn-primary{padding:.7rem 1.15rem;border-radius:var(--radius-sm);font-weight:700;font-size:.88rem;
+      box-shadow:0 1px 2px rgba(28,26,24,.12)}
+.btn-sm{padding:.4rem .8rem;border-radius:99px;font-size:var(--fs-micro);font-weight:700;
+      background:var(--surface2);color:var(--ink2);border:1px solid var(--border);display:inline-flex;
+      align-items:center;gap:.3rem;line-height:1.6}
+.btn-sm .ic{width:14px;height:14px}
+.btn-sm:hover{background:var(--green-light);color:var(--green-ink);border-color:transparent}
+.icon-btn{width:30px;height:30px;border-radius:9px;border:none;background:transparent;color:var(--ink3);
+      display:inline-grid;place-items:center;cursor:pointer;flex:none}
+.icon-btn:hover{background:var(--surface2);color:var(--ink2)}
+.icon-btn .ic{width:16px;height:16px}
+:focus-visible{outline:2px solid var(--green);outline-offset:2px;border-radius:8px}
+
+/* ══ SHELL: سايدبار ══ */
+.sidebar{padding:1.15rem .85rem .9rem;gap:.1rem}
+.sidebar-logo{font-size:1.1rem;margin-bottom:.9rem;padding-bottom:.9rem;gap:.5rem;letter-spacing:0}
+.sidebar-logo .logo-dot{width:8px;height:8px}
+.nav-item{padding:.52rem .7rem;border-radius:11px;font-size:.86rem;font-weight:500;gap:.6rem;
+      color:var(--ink2);line-height:1.5;transition:background var(--t-1) var(--ease),color var(--t-1) var(--ease)}
+.nav-item:hover{background:var(--surface2);color:var(--ink);transform:none}
+.nav-item.active{background:var(--green-light);color:var(--green-ink);font-weight:700}
+.nav-icon{width:19px;height:19px;display:grid;place-items:center;flex:none;font-size:1rem}
+.nav-icon .ic{width:18px;height:18px}
+.sidebar-bottom{margin-top:auto;padding-top:.75rem;border-top:1px solid var(--border)}
+.date-badge{padding:.5rem .6rem;border-radius:10px;background:var(--surface2);text-align:center}
+.date-day{font-size:1.05rem;font-weight:900;line-height:1.2}
+.date-rest{font-size:.7rem;color:var(--ink3);margin-top:.1rem}
+
+/* ══ SHELL: هيدر الموبايل + الناف بار ══ */
+.mob-header{height:56px;padding:0 .9rem;box-shadow:none;background:var(--surface)}
+.mob-header-logo{font-size:1.02rem;display:flex;align-items:center;gap:.4rem;letter-spacing:0}
+.mob-header-actions{gap:.15rem}
+.mob-header-btn{width:34px;height:34px;display:grid;place-items:center;border-radius:10px;color:var(--ink2);font-size:1rem}
+.mob-header-btn .ic{width:19px;height:19px}
+.stars-chip{font-size:.78rem;font-weight:700;color:var(--amber);display:inline-flex;align-items:center;
+      gap:.22rem;padding:.28rem .5rem;border-radius:99px;background:var(--amber-light);line-height:1}
+.stars-chip .ic{width:13px;height:13px}
+.bottom-nav{padding:.35rem .3rem calc(.35rem + env(safe-area-inset-bottom));box-shadow:0 -1px 0 var(--border)}
+.bn-item{padding:.3rem .35rem;border-radius:12px;gap:3px;min-width:50px}
+.bn-icon{font-size:1rem;line-height:1;display:grid;place-items:center;height:22px}
+.bn-icon .ic{width:21px;height:21px;stroke-width:1.7}
+.bn-item .bn-label{font-size:.66rem;font-weight:600;letter-spacing:0}
+.bn-item.active{background:var(--green-light)}
+.bn-item.active .bn-icon{transform:none;filter:none;color:var(--green-ink)}
+.bn-item.active .bn-label{color:var(--green-ink)}
+.bn-item{color:var(--ink2)}
+.bn-more-btn .bn-icon .ic{width:21px;height:21px}
+
+/* درج المزيد */
+.mob-tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.5rem;
+      padding:.9rem .35rem;background:var(--surface2);border:1px solid var(--border);border-radius:14px;
+      cursor:pointer;font-family:'Tajawal',sans-serif;color:var(--ink2);transition:background var(--t-1) var(--ease)}
+.mob-tile:active{background:var(--green-light)}
+.mob-tile .ic{width:21px;height:21px}
+.mob-tile .mob-tile-lbl{font-size:.73rem;font-weight:600;color:var(--ink2);line-height:1.4}
+
+/* ══ DASHBOARD ══ */
+.dash-head{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:1rem}
+.dash-head-txt{flex:1;min-width:0}
+.stats-row{gap:var(--gap);margin-bottom:var(--gap)}
+.stat-card{display:grid;grid-template-columns:1fr auto;align-items:center;gap:.6rem;
+      padding:.95rem 1.05rem;background:var(--surface);border:1px solid var(--border);
+      border-radius:var(--radius);box-shadow:var(--shadow)}
+.stat-body{grid-column:1;grid-row:1;text-align:right;min-width:0}
+.stat-icon{grid-column:2;grid-row:1;justify-self:end}
+.card:hover{box-shadow:var(--shadow)}
+.task-card:hover{box-shadow:var(--shadow-md)}
+.stat-icon{width:34px;height:34px;border-radius:11px;font-size:1rem;display:grid;place-items:center}
+.stat-icon .ic{width:17px;height:17px;stroke-width:1.8}
+.stat-icon.g{color:var(--green);background:var(--green-light)}
+.stat-icon.a{color:var(--amber);background:var(--amber-light)}
+.stat-icon.r{color:var(--red);background:var(--red-light)}
+.stat-icon.b{color:var(--blue);background:var(--blue-light)}
+.stat-val{font-family:'Cairo',sans-serif;font-weight:900;font-size:1.42rem;line-height:1.1;
+      font-variant-numeric:tabular-nums}
+.stat-lbl{font-size:var(--fs-micro);color:var(--ink3);margin-top:.18rem;line-height:1.4;white-space:nowrap}
+.dashboard-grid{gap:var(--gap)}
+
+/* سلسلة الأيام — شريحة في هيدر الصفحة */
+.streak{display:flex;align-items:center;gap:.75rem;padding:.65rem .9rem;margin:0;flex:none;max-width:330px}
+.streak-ic{min-width:34px;height:34px;padding:0 .28rem;border-radius:11px;background:var(--amber-light);
+      display:flex;align-items:center;justify-content:center;font-size:.9rem;line-height:1;flex:none}
+.streak-body{min-width:0}
+.streak-count{font-family:'Cairo',sans-serif;font-weight:900;font-size:1.05rem;line-height:1.3;color:var(--ink)}
+.streak-msg{font-size:var(--fs-micro);color:var(--ink3);margin-top:.05rem;line-height:1.5}
+
+/* بانر التذكير */
+.notice{display:flex;align-items:center;gap:.7rem;padding:.8rem 1rem;margin-bottom:var(--gap)}
+.notice-ic{width:32px;height:32px;border-radius:10px;background:var(--green-light);color:var(--green);
+      display:grid;place-items:center;flex:none}
+.notice-ic .ic{width:17px;height:17px}
+.notice-txt{flex:1;font-size:var(--fs-meta);font-weight:600;color:var(--ink2);line-height:1.6;min-width:0}
+.btn-xs{padding:.42rem .8rem;font-size:var(--fs-micro);border-radius:99px;flex:none}
+
+/* صفوف المهام (الداشبورد) */
+.task-item{padding:.72rem 0;gap:.7rem;border-bottom:1px solid var(--border)}
+.task-item:last-child{border-bottom:none;padding-bottom:.1rem}
+.task-check{width:20px;height:20px;border-width:1.5px;background:transparent;border-color:var(--line-2)}
+.task-check.status-todo{background:transparent;border-color:var(--ink3)}
+.task-check.status-progress{background:var(--amber);border-color:var(--amber)}
+.task-check.status-done,.task-check.checked{background:var(--green);border-color:var(--green)}
+.task-name{font-size:.89rem;font-weight:600;line-height:1.55}
+.task-meta{font-size:var(--fs-micro);color:var(--ink3);margin-top:.15rem}
+.task-item.done .task-name{color:var(--ink3)}
+.task-priority{padding:.12rem .5rem;border-radius:99px;font-size:.66rem;font-weight:700;letter-spacing:0;flex:none}
+.priority-high{background:rgba(185,64,64,.1);color:var(--red)}
+.priority-med{background:rgba(196,124,43,.13);color:var(--amber)}
+.priority-low{background:rgba(67,115,79,.1);color:var(--green)}
+html[data-theme="dark"] .priority-high{background:rgba(201,80,80,.18)}
+html[data-theme="dark"] .priority-med{background:rgba(212,144,58,.18)}
+html[data-theme="dark"] .priority-low{background:rgba(90,156,110,.18)}
+
+/* تقدم المواد */
+.subject-progress{margin-bottom:.9rem}
+.subject-progress:last-child{margin-bottom:0}
+.subj-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:.4rem;gap:.5rem}
+.subj-name{font-size:.85rem;font-weight:600;color:var(--ink)}
+.subj-pct{font-size:var(--fs-micro);color:var(--ink3);font-variant-numeric:tabular-nums;flex:none}
+.progress-bar{height:6px;border-radius:99px;background:var(--surface2);overflow:hidden;
+      box-shadow:inset 0 0 0 1px var(--border)}
+.progress-fill{border-radius:99px;transition:width .9s var(--ease-out)}
+
+/* التحديات */
+.quest-row{display:flex;align-items:center;gap:.7rem;padding:.62rem 0;border-bottom:1px solid var(--border)}
+.quest-row:last-child{border-bottom:none;padding-bottom:0}
+.quest-ic{width:30px;height:30px;border-radius:10px;background:var(--surface2);display:grid;place-items:center;
+      color:var(--ink2);flex:none}
+.quest-ic .ic{width:16px;height:16px}
+.quest-lbl{flex:1;font-size:.86rem;color:var(--ink);font-weight:600;line-height:1.55;min-width:0}
+.quest-row.done .quest-lbl{color:var(--ink3);text-decoration:line-through;font-weight:500}
+.quest-stars{font-size:var(--fs-micro);font-weight:700;color:var(--amber);flex:none;
+      display:inline-flex;align-items:center;gap:.15rem}
+.quest-stars .ic{width:12px;height:12px}
+.quest-tick{width:19px;height:19px;border-radius:50%;background:var(--surface2);border:1.5px solid var(--line-2);
+      display:grid;place-items:center;color:transparent;flex:none}
+.quest-tick .ic{width:11px;height:11px;stroke-width:2.6}
+.quest-row.done .quest-tick{background:var(--green);border-color:var(--green);color:#fff}
+.quest-total{font-size:var(--fs-meta);font-weight:700;color:var(--amber);display:inline-flex;align-items:center;gap:.25rem}
+.quest-total .ic{width:13px;height:13px}
+
+/* أقرب امتحان */
+.exam-row{display:flex;align-items:center;justify-content:space-between;gap:.75rem;padding:.8rem .95rem;
+      background:var(--surface2);border-radius:var(--radius-sm)}
+.exam-name{font-weight:700;font-size:.9rem;color:var(--ink);line-height:1.5}
+.exam-date{font-size:var(--fs-micro);color:var(--ink3);margin-top:.2rem;font-variant-numeric:tabular-nums}
+.exam-left{font-family:'Cairo',sans-serif;font-weight:900;font-size:1rem;flex:none;white-space:nowrap}
+.exam-more{font-size:var(--fs-micro);color:var(--ink3);text-align:center;margin-top:.55rem}
+.exam-empty{text-align:center;padding:.9rem 1rem;color:var(--ink3);font-size:var(--fs-meta);line-height:1.7}
+
+/* خلفية الموقع */
+.bg-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:.55rem}
+.bg-theme-btn{border:1px solid rgba(0,0,0,.06);border-radius:12px;padding:.7rem .3rem;font-size:var(--fs-micro);
+      font-weight:700;line-height:1.5;min-height:56px}
+.bg-theme-btn:hover{transform:none;box-shadow:var(--shadow-md)}
+.bg-theme-btn.on{outline:2px solid var(--ink);outline-offset:2px}
+
+/* ── حالات فاضية ── */
+.empty-state{padding:1.9rem 1rem;text-align:center;color:var(--ink3);border-radius:var(--radius-sm)}
+.empty-icon{width:46px;height:46px;border-radius:14px;background:var(--surface2);display:grid;place-items:center;
+      margin:0 auto .65rem;font-size:1.25rem;line-height:1}
+.empty-text{font-size:.86rem;line-height:1.75;color:var(--ink3)}
+
+/* ── حقول ── */
+.input-field,.select-field{border-radius:var(--radius-sm);border:1px solid var(--line-2);background:var(--surface);
+      font-size:.9rem;padding:.65rem .9rem}
+.input-field:focus,.select-field:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(67,115,79,.12)}
+.filter-tab{padding:.38rem .85rem;border-radius:99px;font-size:.8rem;font-weight:600}
+
+/* ── انتقال بين الصفحات: انزلاق خفيف + تلاشي، ٢٠٠ms ── */
+.page.active > *{animation:none !important}
+@keyframes mz-page-in{
+  from{opacity:0;transform:translateX(calc(12px * var(--mz-dir,1)))}
+  to{opacity:1;transform:translateX(0)}
+}
+.page.active.mz-enter{animation:mz-page-in 200ms var(--ease-out) both}
+@media (prefers-reduced-motion: reduce){
+  .page.active.mz-enter{animation:none !important}
+}
+
+/* ── شاشات واسعة: عرض مقروء للصفحة ── */
+@media (min-width:861px){
+  .main{padding:1.75rem 2rem 4rem !important}
+  .page{max-width:1180px !important;margin:0 auto !important}
+}
+@media (min-width:1400px){
+  .stats-row{gap:1.1rem}
+}
+
+/* ── موبايل ٣٩٠: نفس الترتيب، مسافات أضيق ومقاسات أهدى ── */
+@media (max-width:860px){
+  :root{--gap:.75rem;--pad:1rem;--fs-title:1.3rem}
+  .main{padding-left:.8rem !important;padding-right:.8rem !important}
+  .page-header{margin-bottom:.85rem}
+  .page-title{line-height:1.4}
+  .page-sub{font-size:.8rem;line-height:1.7}
+  .stats-row{grid-template-columns:1fr 1fr;gap:.6rem;margin-bottom:.75rem}
+  .stat-card{padding:.8rem .85rem;gap:.5rem}
+  .stat-body{text-align:right}
+  .stat-icon{width:30px;height:30px;border-radius:10px}
+  .stat-icon .ic{width:15px;height:15px}
+  .stat-val{font-size:1.22rem}
+  .stat-lbl{font-size:.68rem;white-space:normal}
+  .dash-head{flex-direction:column;align-items:stretch;gap:.7rem;margin-bottom:.85rem}
+  .streak{max-width:none;padding:.7rem .85rem;gap:.65rem}
+  .streak-ic{min-width:32px;height:32px;border-radius:10px;font-size:.82rem}
+  .streak-count{font-size:.98rem}
+  .streak-msg{font-size:.72rem}
+  .card{padding:1rem;border-radius:15px}
+  .dashboard-grid{gap:.75rem}
+  .streak{padding:.8rem .9rem;gap:.7rem}
+  .section-title{font-size:.92rem}
+  .task-item{padding:.68rem 0;gap:.6rem}
+  .task-name{font-size:.85rem}
+  .task-priority{font-size:.63rem;padding:.1rem .45rem}
+  .bg-grid{grid-template-columns:repeat(4,1fr);gap:.45rem}
+  .bg-theme-btn{padding:.6rem .2rem;font-size:.66rem;min-height:52px}
+  .quest-row{gap:.55rem;padding:.55rem 0}
+  .quest-ic{width:27px;height:27px;border-radius:9px}
+  .quest-lbl{font-size:.82rem}
+  .exam-row{padding:.7rem .8rem}
+  .exam-name{font-size:.85rem}
+  .empty-state{padding:1.5rem .75rem}
+}
+@media (max-width:380px){
+  .stat-lbl{font-size:.65rem}
+  .bg-grid{grid-template-columns:repeat(2,1fr)}
+}
+
 </style>
 <!-- Firebase -->
 <script>
@@ -1770,6 +2076,42 @@ function tasksNormalize(list) {
 </script>
 </head>
 <body>
+<!-- ICON SPRITE — خط واحد، 24×24، بيتلوّن مع النص -->
+<svg class="mz-sprite" aria-hidden="true" focusable="false" style="position:absolute;width:0;height:0;overflow:hidden">
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M4 10.6 12 4l8 6.6V19a1.4 1.4 0 0 1-1.4 1.4h-3.7v-5.6H9.1v5.6H5.4A1.4 1.4 0 0 1 4 19z"/></symbol>
+<symbol id="i-tasks" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><path d="m8 12.2 2.6 2.6L16.2 9"/></symbol>
+<symbol id="i-timer" viewBox="0 0 24 24"><circle cx="12" cy="13.2" r="7.3"/><path d="M12 9.8v3.6l2.3 1.7M9.4 3.1h5.2"/></symbol>
+<symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="3.5"/><path d="M8 3.2v3.6M16 3.2v3.6M3.5 10h17"/></symbol>
+<symbol id="i-plan" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="3.5"/><path d="M8 3.2v3.6M16 3.2v3.6M3.5 10h17M7.5 13.8h3.2M13.3 13.8h3.2M7.5 17.2h3.2"/></symbol>
+<symbol id="i-cards" viewBox="0 0 24 24"><rect x="3.2" y="7" width="11.6" height="13.6" rx="3"/><path d="M8.6 4.7h8.2a3 3 0 0 1 3 3v9.4"/></symbol>
+<symbol id="i-note" viewBox="0 0 24 24"><path d="M5 4.6h9.4L19 9.2v10.3a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 19.5z"/><path d="M14 4.6v4.6h4.6M8.4 13.2h7M8.4 16.6h4.4"/></symbol>
+<symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 20.8s6.1-5.5 6.1-10.1A6.1 6.1 0 0 0 5.9 10.7c0 4.6 6.1 10.1 6.1 10.1z"/><circle cx="12" cy="10.3" r="2.3"/></symbol>
+<symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.2"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1.1" class="ic-fill"/></symbol>
+<symbol id="i-book" viewBox="0 0 24 24"><path d="M4.2 5.6A2.6 2.6 0 0 1 6.8 3h12.1v15.2H6.8a2.6 2.6 0 0 0-2.6 2.6z"/><path d="M4.2 18.4V5.6M18.9 18.2V21H6.8"/></symbol>
+<symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M11 3.4 12.7 8l4.6 1.7-4.6 1.7L11 16l-1.7-4.6L4.7 9.7 9.3 8z"/><path d="m18.2 15.4.9 2.2 2.2.9-2.2.9-.9 2.2-.9-2.2-2.2-.9 2.2-.9z"/></symbol>
+<symbol id="i-calc" viewBox="0 0 24 24"><rect x="4.6" y="2.8" width="14.8" height="18.4" rx="3.4"/><path d="M8 7.4h8M8.5 12h.02M12 12h.02M15.5 12h.02M8.5 16.2h.02M12 16.2h.02M15.5 16.2h.02"/></symbol>
+<symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20h16"/><path d="M7 19v-5.4M12 19V7.6M17 19v-8"/></symbol>
+<symbol id="i-folder" viewBox="0 0 24 24"><path d="M3.5 7.6A2.6 2.6 0 0 1 6.1 5h3.3l2 2.6h6.5A2.6 2.6 0 0 1 20.5 10v6.4a2.6 2.6 0 0 1-2.6 2.6H6.1a2.6 2.6 0 0 1-2.6-2.6z"/></symbol>
+<symbol id="i-bag" viewBox="0 0 24 24"><path d="M5.6 8h12.8l1 11.1a1.9 1.9 0 0 1-1.9 2.1H6.5a1.9 1.9 0 0 1-1.9-2.1z"/><path d="M9 8V6.6a3 3 0 0 1 6 0V8"/></symbol>
+<symbol id="i-grad" viewBox="0 0 24 24"><path d="M3 9.4 12 5l9 4.4-9 4.4z"/><path d="M6.6 11.3v4.5c0 1.5 2.4 2.7 5.4 2.7s5.4-1.2 5.4-2.7v-4.5"/></symbol>
+<symbol id="i-trophy" viewBox="0 0 24 24"><path d="M8 4.4h8v4.3a4 4 0 0 1-8 0z"/><path d="M8 5.5H5.3v1.6a3.2 3.2 0 0 0 3.2 3.2M16 5.5h2.7v1.6a3.2 3.2 0 0 1-3.2 3.2M12 12.7v3.4M9.2 19.6h5.6"/></symbol>
+<symbol id="i-clipboard" viewBox="0 0 24 24"><rect x="5" y="4.6" width="14" height="16.4" rx="3"/><path d="M9.2 4.6v-.7A1.3 1.3 0 0 1 10.5 2.6h3A1.3 1.3 0 0 1 14.8 3.9v.7zM8.8 11.2h6.4M8.8 15.2h4.2"/></symbol>
+<symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8.2" r="3.6"/><path d="M4.9 20.4a7.1 7.1 0 0 1 14.2 0"/></symbol>
+<symbol id="i-message" viewBox="0 0 24 24"><path d="M4 6.6A2.6 2.6 0 0 1 6.6 4h10.8A2.6 2.6 0 0 1 20 6.6v6.9a2.6 2.6 0 0 1-2.6 2.6H9.2L4 20z"/></symbol>
+<symbol id="i-logout" viewBox="0 0 24 24"><path d="M14.6 4.6h2.9A1.6 1.6 0 0 1 19.1 6.2v11.6a1.6 1.6 0 0 1-1.6 1.6h-2.9"/><path d="M11 8.6 14.4 12 11 15.4M14.4 12H5"/></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.2 14.7A8.3 8.3 0 0 1 9.3 3.8 8.4 8.4 0 1 0 20.2 14.7z"/></symbol>
+<symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.1"/><path d="M12 2.9v2.3M12 18.8v2.3M4.3 12H2M22 12h-2.3M6.4 6.4 4.8 4.8M19.2 19.2l-1.6-1.6M6.4 17.6 4.8 19.2M19.2 4.8l-1.6 1.6"/></symbol>
+<symbol id="i-star" viewBox="0 0 24 24"><path class="ic-fill" d="M12 3.4l2.7 5.5 6.1.9-4.4 4.3 1 6-5.4-2.9-5.4 2.9 1-6-4.4-4.3 6.1-.9z"/></symbol>
+<symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 21c3.9 0 6.4-2.6 6.4-6 0-4.6-4-6.7-4.6-10.6-2.2 1.4-3.1 3.4-3.1 5.2 0 1.2.4 2 .4 2s-1.6-.6-2.3-2.4C7.3 11 5.6 13 5.6 15c0 3.4 2.5 6 6.4 6z"/></symbol>
+<symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13.4 2.6 5.8 13.2h5l-1.2 8.2 7.6-10.6h-5z"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 9.6a6 6 0 1 0-12 0c0 4.6-1.6 5.8-1.6 5.8h15.2S18 14.2 18 9.6z"/><path d="M10.2 19a2 2 0 0 0 3.6 0"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5.4v13.2M5.4 12h13.2"/></symbol>
+<symbol id="i-close" viewBox="0 0 24 24"><path d="M6.4 6.4l11.2 11.2M17.6 6.4 6.4 17.6"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="m5.4 12.6 4.4 4.4 8.8-9.6"/></symbol>
+<symbol id="i-dots" viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.5" class="ic-fill"/><circle cx="12" cy="12" r="1.5" class="ic-fill"/><circle cx="18" cy="12" r="1.5" class="ic-fill"/></symbol>
+<symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="2"/></symbol>
+</svg>
+
 
 <!-- AUTH SESSION LOADING -->
 <div id="authLoading" role="status" aria-live="polite" style="position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:99999">
@@ -1783,8 +2125,7 @@ function tasksNormalize(list) {
 <div id="loginScreen" style="position:fixed;inset:0;background:var(--bg);display:none;align-items:center;justify-content:center;z-index:99999">
   <div style="background:var(--surface);border:1px solid var(--border);border-radius:24px;padding:2.5rem 2rem;max-width:380px;width:90%;box-shadow:var(--shadow-md)">
     <div style="text-align:center;margin-bottom:1.5rem">
-      <div style="font-size:2.5rem">🗂️</div>
-      <div style="font-family:Cairo,sans-serif;font-weight:900;font-size:1.8rem;color:var(--green)">مُنَظَّمْ</div>
+      <div style="font-family:Cairo,sans-serif;font-weight:900;font-size:2rem;color:var(--green);display:flex;align-items:center;justify-content:center;gap:.5rem"><span style="width:11px;height:11px;border-radius:50%;background:var(--green);display:inline-block"></span>مُنَظَّمْ</div>
     </div>
     <div style="display:flex;background:var(--surface2);border-radius:12px;padding:3px;gap:3px;margin-bottom:1.5rem">
       <button id="tab-login" onclick="switchTab('login')" style="flex:1;padding:.5rem;border-radius:9px;border:none;font-family:Tajawal,sans-serif;font-size:.82rem;cursor:pointer;background:var(--surface);color:var(--green);font-weight:700">دخول</button>
@@ -1796,15 +2137,15 @@ function tasksNormalize(list) {
       <input id="authPass" type="password" placeholder="كلمة السر" style="width:100%;padding:.75rem 1rem;border:1px solid var(--border);border-radius:10px;font-family:Tajawal,sans-serif;font-size:.92rem;background:var(--surface2);color:var(--ink);outline:none;margin-bottom:1rem;display:block">
     </div>
     <div id="loginBtn">
-      <button onclick="doLogin()" style="width:100%;padding:.85rem;background:var(--green);color:white;border:none;border-radius:10px;font-family:Tajawal,sans-serif;font-weight:700;font-size:.95rem;cursor:pointer">دخول ←</button>
+      <button onclick="doLogin()" style="width:100%;padding:.85rem;background:var(--green);color:white;border:none;border-radius:10px;font-family:Tajawal,sans-serif;font-weight:700;font-size:.95rem;cursor:pointer">دخول</button>
     </div>
     <div id="registerBtn" style="display:none">
-      <button onclick="doRegister()" style="width:100%;padding:.85rem;background:var(--green);color:white;border:none;border-radius:10px;font-family:Tajawal,sans-serif;font-weight:700;font-size:.95rem;cursor:pointer">إنشاء حساب 🚀</button>
+      <button onclick="doRegister()" style="width:100%;padding:.85rem;background:var(--green);color:white;border:none;border-radius:10px;font-family:Tajawal,sans-serif;font-weight:700;font-size:.95rem;cursor:pointer">إنشاء حساب</button>
     </div>
     <div id="anonPanel" style="display:none;text-align:center;padding:.5rem 0">
       <div style="font-size:3rem;margin-bottom:1rem">👤</div>
       <div style="font-size:.88rem;color:var(--ink2);margin-bottom:1.5rem;line-height:1.8">بياناتك على الجهاز بس</div>
-      <button onclick="doAnon()" style="width:100%;padding:.85rem;background:var(--amber);color:white;border:none;border-radius:10px;font-family:Tajawal,sans-serif;font-weight:700;font-size:.95rem;cursor:pointer">دخول كزائر 👤</button>
+      <button onclick="doAnon()" style="width:100%;padding:.85rem;background:var(--amber);color:white;border:none;border-radius:10px;font-family:Tajawal,sans-serif;font-weight:700;font-size:.95rem;cursor:pointer">دخول كزائر</button>
     </div>
     <div id="authError" style="margin-top:1rem;font-size:.82rem;color:var(--red);text-align:center;display:none;padding:.5rem;background:var(--red-light);border-radius:8px"></div>
   </div>
@@ -1817,7 +2158,7 @@ function tasksNormalize(list) {
     <div style="font-family:Cairo,sans-serif;font-weight:900;font-size:1.4rem;color:var(--ink);margin-bottom:.35rem">أهلاً بيك في مُنَظَّمْ!</div>
     <div style="font-size:.85rem;color:var(--ink3);margin-bottom:1.25rem;line-height:1.6">اكتب اسمك أو لقبك عشان نحيّيك بيه. مش هننشره إلا لو اخترت المشاركة بنفسك.</div>
     <input id="nameInput" type="text" maxlength="25" placeholder="اكتب اسمك هنا (مثال: عمارة)..." onkeydown="if(event.key==='Enter')saveName()" style="width:100%;padding:.8rem 1rem;border:1.5px solid var(--border);border-radius:12px;font-family:Tajawal,sans-serif;font-size:1rem;font-weight:600;background:var(--surface2);color:var(--ink);outline:none;text-align:center;margin-bottom:1rem;display:block">
-    <button onclick="saveName()" style="width:100%;padding:.85rem;background:var(--green);color:white;border:none;border-radius:12px;font-family:Tajawal,sans-serif;font-weight:700;font-size:.95rem;cursor:pointer;box-shadow:var(--shadow)">حفظ والبدء 🚀</button>
+    <button onclick="saveName()" style="width:100%;padding:.85rem;background:var(--green);color:white;border:none;border-radius:12px;font-family:Tajawal,sans-serif;font-weight:700;font-size:.95rem;cursor:pointer;box-shadow:var(--shadow)">حفظ والبدء</button>
   </div>
 </div>
 <!-- APP -->
@@ -1830,75 +2171,41 @@ function tasksNormalize(list) {
     </div>
     <div style="display:flex;align-items:center;gap:.5rem">
       <span id="starsDisplay" style="font-size:.85rem;color:var(--amber);font-weight:700">⭐ 0</span>
-      <button onclick="toggleDark()" id="darkBtn" title="تبديل الوضع" style="border:none;background:var(--surface2);border-radius:8px;padding:.3rem .5rem;cursor:pointer;font-size:1rem">🌙</button>
+      <button onclick="toggleDark()" id="darkBtn" title="تبديل الوضع" aria-label="تبديل الوضع" class="icon-btn" style="width:30px;height:30px;border-radius:9px"><svg class="ic"><use href="#i-moon"/></svg></button>
     </div>
   </div>
 
-<button class="nav-item active" onclick="goPage('dashboard',this)">
-    <span class="nav-icon">🏠</span> لوحة التحكم
-  </button>
-  <button class="nav-item" onclick="goPage('tasks',this)">
-    <span class="nav-icon">✅</span> المهام
-  </button>
-  <button class="nav-item" onclick="goPage('pomodoro',this)">
-    <span class="nav-icon">⏱</span> وقت التركيز
-  </button>
-  <button class="nav-item" onclick="goPage('schedule',this)">
-    <span class="nav-icon">📅</span> جدول المواد
-  </button>
-  <button class="nav-item" onclick="goPage('plan',this)">
-    <span class="nav-icon">🗓️</span> خطة الأسبوع
-  </button>
-  <button class="nav-item" onclick="goPage('flashcards',this)">
-    <span class="nav-icon">🃏</span> بطاقات المراجعة
-  </button>
-  <button class="nav-item" onclick="goPage('notes',this)">
-    <span class="nav-icon">📝</span> ملاحظات المواد
-  </button>
+<button class="nav-item active" onclick="goPage('dashboard',this)"><span class="nav-icon" aria-hidden="true"><svg class="ic"><use href="#i-home"/></svg></span> لوحة التحكم</button>
+  <button class="nav-item" onclick="goPage('tasks',this)"><span class="nav-icon" aria-hidden="true"><svg class="ic"><use href="#i-tasks"/></svg></span> المهام</button>
+  <button class="nav-item" onclick="goPage('pomodoro',this)"><span class="nav-icon" aria-hidden="true"><svg class="ic"><use href="#i-timer"/></svg></span> وقت التركيز</button>
+  <button class="nav-item" onclick="goPage('schedule',this)"><span class="nav-icon" aria-hidden="true"><svg class="ic"><use href="#i-calendar"/></svg></span> جدول المواد</button>
+  <button class="nav-item" onclick="goPage('plan',this)"><span class="nav-icon" aria-hidden="true"><svg class="ic"><use href="#i-plan"/></svg></span> خطة الأسبوع</button>
+  <button class="nav-item" onclick="goPage('flashcards',this)"><span class="nav-icon" aria-hidden="true"><svg class="ic"><use href="#i-cards"/></svg></span> بطاقات المراجعة</button>
+  <button class="nav-item" onclick="goPage('notes',this)"><span class="nav-icon" aria-hidden="true"><svg class="ic"><use href="#i-note"/></svg></span> ملاحظات المواد</button>
   <a class="nav-item" href="kont-wakef.html" style="text-decoration:none">
-    <span class="nav-icon">📍</span> كنت واقف فين؟
+    <span class="nav-icon" aria-hidden="true"><svg class="ic"><use href="#i-pin"/></svg></span> كنت واقف فين؟
   </a>
   <a class="nav-item" href="imtihan-marhalten.html" style="text-decoration:none">
-    <span class="nav-icon">🎯</span> امتحان على مرحلتين
+    <span class="nav-icon" aria-hidden="true"><svg class="ic"><use href="#i-target"/></svg></span> امتحان على مرحلتين
   </a>
-  <button class="nav-item" onclick="goPage('pdfs',this)">
-    <span class="nav-icon">📚</span> مكتبة الكتب (PDF)
-  </button>
-  <button class="nav-item" onclick="goPage('ai',this)"><span class="nav-icon">✦</span> مساعد مُنَظَّمْ</button>
-  <button class="nav-item" onclick="goPage('grades',this)">
-    <span class="nav-icon">🧮</span> حاسبة الدرجات
-  </button>
-  <button class="nav-item" onclick="goPage('analytics',this)">
-    <span class="nav-icon">📈</span> <span class="t" data-ar="الإحصائيات" data-en="Analytics">الإحصائيات</span>
-  </button>
-  <button class="nav-item" onclick="goPage('projects',this)">
-    <span class="nav-icon">📁</span> <span class="t" data-ar="المشاريع" data-en="Projects">المشاريع</span>
-  </button>
-  <button class="nav-item" onclick="goPage('store',this)">
-    <span class="nav-icon">🛍️</span> متجر النجوم
-  </button>
-  <button class="nav-item" onclick="goPage('lessons',this)">
-    <span class="nav-icon">🎓</span> دروس يوتيوب
-  </button>
-  <button class="nav-item" onclick="goPage('community',this)">
-    <span class="nav-icon">🏆</span> المجتمع والمتصدرين
-  </button>
-  <button class="nav-item" onclick="goPage('report',this)">
-    <span class="nav-icon">📋</span> <span class="t" data-ar="التقرير الأسبوعي" data-en="Weekly Report">التقرير الأسبوعي</span>
-  </button>
+  <button class="nav-item" onclick="goPage('pdfs',this)"><span class="nav-icon" aria-hidden="true"><svg class="ic"><use href="#i-book"/></svg></span> مكتبة الكتب (PDF)</button>
+  <button class="nav-item" onclick="goPage('ai',this)"><span class="nav-icon" aria-hidden="true"><svg class="ic"><use href="#i-sparkle"/></svg></span> مساعد مُنَظَّمْ</button>
+  <button class="nav-item" onclick="goPage('grades',this)"><span class="nav-icon" aria-hidden="true"><svg class="ic"><use href="#i-calc"/></svg></span> حاسبة الدرجات</button>
+  <button class="nav-item" onclick="goPage('analytics',this)"><span class="nav-icon" aria-hidden="true"><svg class="ic"><use href="#i-chart"/></svg></span> <span class="t" data-ar="الإحصائيات" data-en="Analytics">الإحصائيات</span></button>
+  <button class="nav-item" onclick="goPage('projects',this)"><span class="nav-icon" aria-hidden="true"><svg class="ic"><use href="#i-folder"/></svg></span> <span class="t" data-ar="المشاريع" data-en="Projects">المشاريع</span></button>
+  <button class="nav-item" onclick="goPage('store',this)"><span class="nav-icon" aria-hidden="true"><svg class="ic"><use href="#i-bag"/></svg></span> متجر النجوم</button>
+  <button class="nav-item" onclick="goPage('lessons',this)"><span class="nav-icon" aria-hidden="true"><svg class="ic"><use href="#i-grad"/></svg></span> دروس يوتيوب</button>
+  <button class="nav-item" onclick="goPage('community',this)"><span class="nav-icon" aria-hidden="true"><svg class="ic"><use href="#i-trophy"/></svg></span> المجتمع والمتصدرين</button>
+  <button class="nav-item" onclick="goPage('report',this)"><span class="nav-icon" aria-hidden="true"><svg class="ic"><use href="#i-clipboard"/></svg></span> <span class="t" data-ar="التقرير الأسبوعي" data-en="Weekly Report">التقرير الأسبوعي</span></button>
 
-  <button class="nav-item" onclick="goPage('profile',this)"><span class="nav-icon">👤</span> حسابي والإعدادات</button>
+  <button class="nav-item" onclick="goPage('profile',this)"><span class="nav-icon" aria-hidden="true"><svg class="ic"><use href="#i-user"/></svg></span> حسابي والإعدادات</button>
   <div class="sidebar-bottom">
     <div class="date-badge">
       <div class="date-day" id="sideDate">--</div>
       <div class="date-rest" id="sideDay">--</div>
     </div>
-    <button class="nav-item" onclick="openFeedback()" style="margin-top:.5rem">
-      <span class="nav-icon">💬</span> اقتراح
-    </button>
-    <button class="nav-item" onclick="fbLogout()" style="color:var(--red)">
-      <span class="nav-icon">🚪</span> خروج
-    </button>
+    <button class="nav-item" onclick="openFeedback()" style="margin-top:.5rem"><span class="nav-icon" aria-hidden="true"><svg class="ic"><use href="#i-message"/></svg></span> اقتراح</button>
+    <button class="nav-item" onclick="fbLogout()" style="color:var(--red)"><span class="nav-icon" aria-hidden="true"><svg class="ic"><use href="#i-logout"/></svg></span> خروج</button>
   </div>
 </aside>
 
@@ -1907,53 +2214,57 @@ function tasksNormalize(list) {
 
   <!-- ══ DASHBOARD ══ -->
   <div class="page active" id="page-dashboard">
-    <div class="page-header" style="margin-bottom:0.75rem">
-      <h1 class="page-title" id="dashTitle">أهلاً 👋 يلا نذاكر</h1>
-      <p class="page-sub" id="dashGreeting">تنظيم وقتك هو أول خطوة للنجاح</p>
-    </div>
+    <div class="page-header dash-head">
+      <div class="dash-head-txt">
+        <h1 class="page-title" id="dashTitle">أهلاً، يلا نذاكر</h1>
+        <p class="page-sub" id="dashGreeting">تنظيم وقتك هو أول خطوة للنجاح</p>
+      </div>
 
-    <!-- REMINDER BANNER -->
-    <div class="card" id="reminderBanner" style="display:none;align-items:center;gap:.75rem;margin-bottom:1rem;padding:.8rem 1rem;background:linear-gradient(135deg,var(--green-light),var(--surface));border-color:var(--green)">
-      <div style="font-size:1.5rem">🔔</div>
-      <div style="flex:1;font-size:.85rem;font-weight:600;color:var(--ink2);line-height:1.6">فعّل التذكير اليومي والموقع يفكرك بوقت المذاكرة كل يوم</div>
-      <button onclick="goToReminder()" style="padding:.5rem 1rem;background:var(--green);color:white;border:none;border-radius:8px;font-family:Tajawal,sans-serif;font-weight:700;font-size:.82rem;cursor:pointer;white-space:nowrap">فعّل 🔔</button>
-      <button onclick="dismissReminderBanner()" title="إخفاء" style="background:none;border:none;color:var(--ink3);font-size:1rem;cursor:pointer;padding:.25rem">✕</button>
-    </div>
-
-    <!-- STREAK BANNER -->
-    <div class="card" id="streakBanner" style="margin-bottom:1rem;background:linear-gradient(135deg,var(--amber-light),var(--surface));border-color:var(--amber);display:flex;align-items:center;gap:1rem;padding:1rem 1.25rem">
-      <div style="font-size:2rem" id="streakFireIcon">🔥</div>
-      <div style="flex:1">
-        <div style="font-family:Cairo,sans-serif;font-weight:900;font-size:1.4rem;color:var(--amber)" id="streakCount">0 يوم</div>
-        <div style="font-size:.78rem;color:var(--ink3)" id="streakMsg">ذاكر النهاردة عشان تبدأ السلسلة!</div>
+      <!-- STREAK -->
+      <div class="card streak" id="streakBanner">
+        <div class="streak-ic" id="streakFireIcon">🔥</div>
+        <div class="streak-body">
+          <div class="streak-count" id="streakCount">0 يوم</div>
+          <div class="streak-msg" id="streakMsg">ذاكر النهاردة عشان تبدأ السلسلة!</div>
+        </div>
       </div>
     </div>
 
+    <!-- REMINDER BANNER -->
+    <div class="card notice" id="reminderBanner" style="display:none">
+      <span class="notice-ic" aria-hidden="true"><svg class="ic"><use href="#i-bell"/></svg></span>
+      <div class="notice-txt">فعّل التذكير اليومي والموقع يفكرك بوقت المذاكرة كل يوم</div>
+      <button class="btn-primary btn-xs" onclick="goToReminder()">فعّل</button>
+      <button class="icon-btn" onclick="dismissReminderBanner()" title="إخفاء" aria-label="إخفاء"><svg class="ic"><use href="#i-close"/></svg></button>
+    </div>
+
+    <!-- STREAK BANNER moved into header -->
+
     <div class="stats-row">
       <div class="stat-card">
-        <div class="stat-icon g">📝</div>
-        <div>
+        <div class="stat-icon g"><svg class="ic"><use href="#i-note"/></svg></div>
+        <div class="stat-body">
           <div class="stat-val" id="statTotal">0</div>
           <div class="stat-lbl">إجمالي المهام</div>
         </div>
       </div>
       <div class="stat-card">
-        <div class="stat-icon a">⚡</div>
-        <div>
+        <div class="stat-icon a"><svg class="ic"><use href="#i-bolt"/></svg></div>
+        <div class="stat-body">
           <div class="stat-val" id="statPending">0</div>
           <div class="stat-lbl">مهام متبقية</div>
         </div>
       </div>
       <div class="stat-card">
-        <div class="stat-icon g">✅</div>
-        <div>
+        <div class="stat-icon g"><svg class="ic"><use href="#i-tasks"/></svg></div>
+        <div class="stat-body">
           <div class="stat-val" id="statDone">0</div>
           <div class="stat-lbl">تم إنجازها</div>
         </div>
       </div>
       <div class="stat-card">
-        <div class="stat-icon b">🍅</div>
-        <div>
+        <div class="stat-icon b"><svg class="ic"><use href="#i-timer"/></svg></div>
+        <div class="stat-body">
           <div class="stat-val" id="statPomo">0</div>
           <div class="stat-lbl">جلسات التركيز</div>
         </div>
@@ -1963,8 +2274,8 @@ function tasksNormalize(list) {
     <div class="dashboard-grid">
       <div class="card">
         <div class="section-head">
-          <h2 class="section-title">📋 مهام اليوم</h2>
-          <button class="btn-sm" onclick="goPage('tasks', document.querySelectorAll('.nav-item')[1])">+ إضافة</button>
+          <h2 class="section-title"><svg class="ic"><use href="#i-clipboard"/></svg> مهام اليوم</h2>
+          <button class="btn-sm" onclick="goPage('tasks', document.querySelectorAll('.nav-item')[1])"><svg class="ic"><use href="#i-plus"/></svg> إضافة</button>
         </div>
         <div id="dashTasksList">
           <div class="empty-state">
@@ -1976,35 +2287,35 @@ function tasksNormalize(list) {
 
       <div class="card">
         <div class="section-head">
-          <h2 class="section-title">📊 تقدم المواد</h2>
+          <h2 class="section-title"><svg class="ic"><use href="#i-chart"/></svg> تقدم المواد</h2>
         </div>
         <div id="subjectProgress"></div>
       </div>
     </div>
 
     <!-- التحديات اليومية -->
-    <div class="card" style="margin-top:1rem">
-      <div class="section-head" style="margin-bottom:1rem">
-        <h2 class="section-title">🎯 <span class="t" data-ar="تحديات اليوم" data-en="Daily Quests">تحديات اليوم</span></h2>
-        <span id="questStarsTotal" style="font-size:.85rem;color:var(--amber);font-weight:700">⭐ 0/60</span>
+    <div class="card" style="margin-top:var(--gap)">
+      <div class="section-head">
+        <h2 class="section-title"><svg class="ic"><use href="#i-target"/></svg> <span class="t" data-ar="تحديات اليوم" data-en="Daily Quests">تحديات اليوم</span></h2>
+        <span id="questStarsTotal" class="quest-total"><svg class="ic"><use href="#i-star"/></svg><span id="questStarsNum">0/60</span></span>
       </div>
       <div id="questsList"></div>
     </div>
 
     <!-- مؤقت الامتحانات على الداشبورد -->
-    <div class="card" style="margin-top:1rem" id="dashExamCard">
-      <div class="section-head" style="margin-bottom:.75rem">
-        <h2 class="section-title">⏰ <span class="t" data-ar="أقرب امتحان" data-en="Next Exam">أقرب امتحان</span></h2>
+    <div class="card" style="margin-top:var(--gap)" id="dashExamCard">
+      <div class="section-head">
+        <h2 class="section-title"><svg class="ic"><use href="#i-calendar"/></svg> <span class="t" data-ar="أقرب امتحان" data-en="Next Exam">أقرب امتحان</span></h2>
       </div>
       <div id="dashExamDisplay"></div>
     </div>
 
     <!-- خلفيات الموقع -->
-    <div class="card" style="margin-top:1rem">
-      <div class="section-head" style="margin-bottom:1rem">
-        <h2 class="section-title">🎨 خلفية الموقع</h2>
+    <div class="card" style="margin-top:var(--gap)">
+      <div class="section-head">
+        <h2 class="section-title"><svg class="ic"><use href="#i-grid"/></svg> خلفية الموقع</h2>
       </div>
-      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:.6rem">
+      <div class="bg-grid">
         <button onclick="setBgTheme('default')" class="bg-theme-btn" style="background:linear-gradient(135deg,#f0ede8,#e8f0ea);color:#1e1c1a">☀️ افتراضي</button>
         <button onclick="setBgTheme('night')" class="bg-theme-btn" style="background:linear-gradient(135deg,#1a1a2e,#16213e);color:#e0e0ff">🌙 ليلي</button>
         <button onclick="setBgTheme('ocean')" class="bg-theme-btn" style="background:linear-gradient(135deg,#0077b6,#023e8a);color:#fff">🌊 بحري</button>
@@ -2020,13 +2331,13 @@ function tasksNormalize(list) {
     <!-- ══ QUICK NOTES ══ -->
   <div class="page" id="page-notes">
     <div class="page-header">
-      <h1 class="page-title">📝 ملاحظات المواد السريعة</h1>
+      <h1 class="page-title">ملاحظات المواد السريعة</h1>
       <p class="page-sub">سجّل القوانين، تريكات المدرسين، والملخصات السريعة لكل مادة في مكان واحد</p>
     </div>
 
     <div class="card" style="margin-bottom:1.25rem">
       <div class="section-head" style="margin-bottom:.75rem">
-        <h2 class="section-title">➕ إضافة ملاحظة جديدة</h2>
+        <h2 class="section-title">إضافة ملاحظة جديدة</h2>
       </div>
       <div style="display:flex;gap:.6rem;flex-wrap:wrap;margin-bottom:.65rem">
         <input id="noteTitle" class="input-field" placeholder="عنوان الملاحظة (مثال: قوانين الحركة / تريكات البلاغة)..." style="flex:2;min-width:180px">
@@ -2056,7 +2367,7 @@ function tasksNormalize(list) {
       <div style="display:flex;gap:.5rem;flex-wrap:wrap;justify-content:space-between;align-items:center">
         <div style="display:flex;gap:.5rem;flex-wrap:wrap">
         </div>
-        <button type="button" class="btn-primary" onclick="addQuickNote()">💾 حفظ الملاحظة (+3 ⭐)</button>
+        <button type="button" class="btn-primary" onclick="addQuickNote()">حفظ الملاحظة (+3 )</button>
       </div>
     </div>
 
@@ -2083,21 +2394,21 @@ function tasksNormalize(list) {
 <section class="page" id="page-ai"><div class="ai-shell">
 <div class="ai-heading"><div><div class="ai-kicker">مساحة للفهم والإنجاز</div><h2>مساعد مُنَظَّمْ</h2><p>سؤال صغير. خطوة أوضح. مذاكرة أهدى.</p></div><div class="ai-orb" aria-hidden="true">✦</div></div>
 <div class="ai-prompts"><button type="button" data-ai-prompt="اشرحلي درس صعب بطريقة بسيطة، وابدأ بسؤالي عن الموضوع">افهم درس</button><button type="button" data-ai-prompt="ساعدني أعمل خطة مذاكرة واقعية، اسألني عن المواد والوقت المتاح">رتّب يومي</button><button type="button" data-ai-prompt="اعمللي أسئلة مراجعة، اسألني الأول عن المادة والدرس">اختبر فهمي</button><button type="button" data-ai-prompt="ساعدني أحسن كتابة فقرة، هبعتلك النص">حسّن كتابتي</button><button type="button" data-ai-prompt="عدّل في جدول مذاكرتي: ">عدّل جدولي</button><button type="button" data-ai-prompt="اعمللي بطاقات مراجعة من درس: ">اعمللي بطاقات</button></div>
-<div class="ai-chat"><div class="ai-messages" id="aiMessages" role="log" aria-label="المحادثة" aria-live="polite"></div><form id="aiForm" class="ai-compose"><textarea id="aiInput" maxlength="2000" rows="2" aria-label="رسالتك للمساعد" placeholder="اسأل براحتك... إيه اللي محتاج تفهمه؟"></textarea><button type="submit" id="aiSend" class="btn-primary">إرسال ↑</button></form></div>
-<div class="ai-foot"><span id="aiStatus" role="status">12 طلب يومياً للحساب، حسب الحصة المشتركة.</span><button class="btn-sm" id="aiNew" type="button">محادثة جديدة</button><button class="btn-sm" id="aiUndo" type="button">↩️ تراجع عن آخر تعديل</button></div>
+<div class="ai-chat"><div class="ai-messages" id="aiMessages" role="log" aria-label="المحادثة" aria-live="polite"></div><form id="aiForm" class="ai-compose"><textarea id="aiInput" maxlength="2000" rows="2" aria-label="رسالتك للمساعد" placeholder="اسأل براحتك... إيه اللي محتاج تفهمه؟"></textarea><button type="submit" id="aiSend" class="btn-primary">إرسال</button></form></div>
+<div class="ai-foot"><span id="aiStatus" role="status">12 طلب يومياً للحساب، حسب الحصة المشتركة.</span><button class="btn-sm" id="aiNew" type="button">محادثة جديدة</button><button class="btn-sm" id="aiUndo" type="button">تراجع عن آخر تعديل</button></div>
 <div class="ai-disclaimer">المساعد ممكن يغلط، فراجع المعلومات المهمة. مفيش تصفح مباشر للإنترنت. مش بديل لمتخصص أو مساعدة طوارئ.</div>
 <p class="ai-privacy">بالضغط على إرسال، نص رسالتك وآخر جزء من المحادثة بيروحوا لـCloudflare Workers AI للرد. ولو طلبت تعديل في جدولك، المساعد بيشوف مهامك وجدول موادك وخطة أسبوعك عشان يقدر يعدّلهم — ملفات PDF وملاحظاتك مش بيتبعتوا. أي تعديل بيظهرلك قبل الحفظ، ومش بيتحفظ غير لما توافق، والكتابة بتحصل بصلاحية حسابك انت بس. المحادثة في ذاكرة الصفحة فقط وبتتمسح لما تقفلها أو تسجل خروج. حد الاستخدام بيتجدد 00:00 UTC. لما الحصة المجانية المشتركة تخلص، الخدمة بتقف مؤقتاً من غير ترقية مدفوعة.</p>
 </div></section>
 
   <div class="page" id="page-pdfs">
     <div class="page-header">
-      <h1 class="page-title">📚 مكتبة ملازمي وكتبي (PDF)</h1>
+      <h1 class="page-title">مكتبة ملازمي وكتبي (PDF)</h1>
       <p class="page-sub">ارفع ملازمك وكتبك الدراسية مصنفة بالمواد وافتحها داخل المنصة مع مؤقت التركيز</p>
     </div>
 
     <div class="card" style="margin-bottom:1.25rem">
       <div class="section-head" style="margin-bottom:.75rem">
-        <h2 class="section-title">⬆️ إضافة ملزمة أو كتاب جديد</h2>
+        <h2 class="section-title">إضافة ملزمة أو كتاب جديد</h2>
       </div>
       <div style="display:flex;flex-wrap:wrap;gap:.65rem;align-items:center;background:var(--surface2);padding:.85rem;border-radius:12px;border:1px solid var(--border)">
         <select id="pdfSubject" class="select-field" style="min-width:150px;font-weight:700">
@@ -2114,7 +2425,7 @@ function tasksNormalize(list) {
         </select>
         <input type="text" id="pdfCustomTitle" class="input-field" placeholder="اسم الملزمة (اختياري - مثال: الباب الأول كيمياء)..." style="flex:1;min-width:180px">
         <input type="file" id="pdfUploader" accept="application/pdf" style="flex:1;min-width:190px;font-size:.82rem;color:var(--ink2)">
-        <button onclick="uploadPDF()" class="btn-primary" style="background:var(--amber)">⬆️ رفع للمكتبة (+5 ⭐)</button>
+        <button onclick="uploadPDF()" class="btn-primary" style="background:var(--amber)">رفع للمكتبة (+5 )</button>
       </div>
       <p id="upload-status" style="margin-top:.65rem;font-size:.85rem;font-weight:700;display:none"></p>
     </div>
@@ -2156,10 +2467,10 @@ function tasksNormalize(list) {
             <span id="pdfPageIndicator" style="font-size:.82rem;font-weight:800;color:var(--ink);padding:0 .35rem">1 / 1</span>
             <button onclick="pdfNextPage()" class="btn-sm" style="font-weight:700">التالي ▶</button>
             <input type="number" id="pdfBookmarkPage" placeholder="صفحة" min="1" style="width:72px;padding:.35rem .45rem;border:1px solid var(--border);border-radius:6px;font-family:Cairo,sans-serif;font-size:.82rem;background:var(--surface);color:var(--ink);text-align:center" onchange="jumpToPdfPage(this.value)">
-            <button onclick="pdfZoom(-0.2)" class="btn-sm" title="تصغير">➖</button>
-            <button onclick="pdfZoom(0.2)" class="btn-sm" title="تكبير">➕</button>
-            <button onclick="openCurrentPdfExternal()" class="btn-sm" style="background:var(--blue-light);color:var(--blue);border-color:var(--blue);font-weight:700">↗️ خارجي</button>
-            <button onclick="closePDFViewer()" style="background:var(--red-light);color:var(--red);border:1px solid var(--red);border-radius:8px;padding:.4rem .85rem;cursor:pointer;font-weight:700;font-family:Tajawal,sans-serif">✖ إغلاق</button>
+            <button onclick="pdfZoom(-0.2)" class="btn-sm" title="تصغير">−</button>
+            <button onclick="pdfZoom(0.2)" class="btn-sm" title="تكبير">+</button>
+            <button onclick="openCurrentPdfExternal()" class="btn-sm" style="background:var(--blue-light);color:var(--blue);border-color:var(--blue);font-weight:700">خارجي</button>
+            <button onclick="closePDFViewer()" style="background:var(--red-light);color:var(--red);border:1px solid var(--red);border-radius:8px;padding:.4rem .85rem;cursor:pointer;font-weight:700;font-family:Tajawal,sans-serif">إغلاق</button>
           </div>
         </div>
         <div id="pdfCanvasWrap" style="width:100%;max-height:72vh;overflow:auto;border:1px solid var(--border);border-radius:12px;background:#2b2b2b;padding:.75rem;text-align:center">
@@ -2174,7 +2485,7 @@ function tasksNormalize(list) {
   <!-- ══ GRADE CALCULATOR (GPA) ══ -->
   <div class="page" id="page-grades">
     <div class="page-header">
-      <h1 class="page-title">🧮 حاسبة الدرجات والمعدل</h1>
+      <h1 class="page-title">حاسبة الدرجات والمعدل</h1>
       <p class="page-sub">احسب مجموعك ونسبتك المئوية في الامتحانات وتابع مدى قربك من هدفك</p>
     </div>
 
@@ -2205,7 +2516,7 @@ function tasksNormalize(list) {
 
     <div class="card" style="margin-bottom:1.25rem">
       <div class="section-head" style="margin-bottom:.75rem">
-        <h2 class="section-title">➕ إضافة درجة امتحان أو مادة</h2>
+        <h2 class="section-title">إضافة درجة امتحان أو مادة</h2>
       </div>
       <div style="display:flex;gap:.6rem;flex-wrap:wrap">
         <input id="gradeSubjName" class="input-field" placeholder="اسم المادة أو الامتحان (مثال: فيزياء - شهر ١)..." style="flex:2;min-width:170px">
@@ -2221,7 +2532,7 @@ function tasksNormalize(list) {
   <!-- ══ PROJECTS ══ -->
   <div class="page" id="page-projects">
     <div class="page-header">
-      <h1 class="page-title">📁 <span class="t" data-ar="المشاريع" data-en="Projects">المشاريع</span></h1>
+      <h1 class="page-title"><span class="t" data-ar="المشاريع" data-en="Projects">المشاريع</span></h1>
       <p class="page-sub"><span class="t" data-ar="تابع مشاريعك وخطواتها" data-en="Track your projects">تابع مشاريعك وخطواتها</span></p>
     </div>
     <div class="card" style="margin-bottom:1rem">
@@ -2242,7 +2553,7 @@ function tasksNormalize(list) {
   <!-- ══ STORE ══ -->
   <div class="page" id="page-store">
     <div class="page-header">
-      <h1 class="page-title">🛍️ متجر النجوم</h1>
+      <h1 class="page-title">متجر النجوم</h1>
       <p class="page-sub">استبدل نجومك بمكافآت حددتها لنفسك</p>
     </div>
 
@@ -2253,7 +2564,7 @@ function tasksNormalize(list) {
 
     <div class="card" style="margin-bottom:1rem">
       <div class="section-head" style="margin-bottom:1rem">
-        <h2 class="section-title">➕ أضف مكافأة جديدة</h2>
+        <h2 class="section-title">أضف مكافأة جديدة</h2>
       </div>
       <div style="display:flex;gap:.5rem;flex-wrap:wrap">
         <input id="rewardName" placeholder="مثال: نزلة فسحة..." style="flex:2;min-width:140px;padding:.7rem 1rem;border:1px solid var(--border);border-radius:10px;font-family:Tajawal,sans-serif;font-size:.9rem;background:var(--surface2);color:var(--ink);outline:none">
@@ -2268,7 +2579,7 @@ function tasksNormalize(list) {
   <!-- ══ WEEKLY REPORT ══ -->
   <div class="page" id="page-lessons">
     <div class="page-header">
-      <h1 class="page-title">🎓 دروس يوتيوب</h1>
+      <h1 class="page-title">دروس يوتيوب</h1>
       <p class="page-sub">شروحات ومراجعات من مدرّسين، الفيديوهات بتتشغل من يوتيوب مباشرة</p>
     </div>
     <div class="card" style="margin-bottom:1rem">
@@ -2279,11 +2590,11 @@ function tasksNormalize(list) {
       <div id="lessonsPlayerBox" style="position:relative;width:100%;aspect-ratio:16/9;background:var(--surface2);border-radius:12px;overflow:hidden"></div>
       <div style="font-size:.75rem;color:var(--ink3);margin-top:.5rem">القايمة جوّه المشغّل فيها كل فيديوهات القناة، وأي فيديو جديد بيظهر لوحده.</div>
     </div>
-    <div class="section-head" style="margin-bottom:.75rem"><h2 class="section-title">👩‍🏫 ابحث عن مدرسك</h2></div>
+    <div class="section-head" style="margin-bottom:.75rem"><h2 class="section-title">ابحث عن مدرسك</h2></div>
     <div class="card" style="margin-bottom:1rem">
       <form id="lessonsSearchForm" style="display:flex;gap:.5rem;flex-wrap:wrap" onsubmit="lessonsSearch();return false">
         <input id="lessonsQ" type="search" placeholder="اسم المدرس أو المادة، مثال: كيمياء تالتة ثانوي" style="flex:1;min-width:180px;padding:.65rem .8rem;border:1px solid var(--border);border-radius:10px;background:var(--surface2);color:var(--ink);font-family:inherit;font-size:.95rem">
-        <button type="submit" class="btn-sm" style="cursor:pointer;background:var(--green);color:#fff">🔍 بحث</button>
+        <button type="submit" class="btn-sm" style="cursor:pointer;background:var(--green);color:#fff">بحث</button>
       </form>
       <div id="lessonsStages" style="display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.6rem"></div>
       <div id="lessonsSubjects" style="display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.6rem"></div>
@@ -2291,7 +2602,7 @@ function tasksNormalize(list) {
     </div>
     <div id="lessonsStatus" style="font-size:.85rem;color:var(--ink3);margin-bottom:.6rem"></div>
     <div id="lessonsResults" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:.75rem;margin-bottom:1rem"></div>
-    <div class="section-head" style="margin:1rem 0 .6rem"><h2 class="section-title">⭐ مدرسين مختارين</h2></div>
+    <div class="section-head" style="margin:1rem 0 .6rem"><h2 class="section-title">مدرسين مختارين</h2></div>
     <div id="lessonsTeachers" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:.75rem;margin-bottom:1rem"></div>
     <div class="card" id="lessonsTeacherPanel" style="display:none">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.6rem;margin-bottom:.75rem">
@@ -2301,15 +2612,15 @@ function tasksNormalize(list) {
       <div id="lessonsTeacherPlayer" style="position:relative;width:100%;aspect-ratio:16/9;background:var(--surface2);border-radius:12px;overflow:hidden"></div>
       <div id="lessonsNowTitle" style="font-weight:800;color:var(--ink);margin-top:.6rem;font-size:.95rem"></div>
       <div style="font-size:.75rem;color:var(--ink3);margin-top:.3rem">لو الفيديو مش بيشتغل جوّه الموقع، اضغط "افتح القناة على يوتيوب".</div>
-      <div class="section-head" style="margin:1rem 0 .6rem"><h2 class="section-title">📺 كل فيديوهات القناة</h2></div>
+      <div class="section-head" style="margin:1rem 0 .6rem"><h2 class="section-title">كل فيديوهات القناة</h2></div>
       <div id="lessonsVideos" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:.7rem"></div>
-      <div style="text-align:center;margin-top:.8rem"><button type="button" id="lessonsMore" class="btn-sm" style="cursor:pointer;display:none" onclick="lessonsLoadMore()">⬇️ فيديوهات أكتر</button></div>
+      <div style="text-align:center;margin-top:.8rem"><button type="button" id="lessonsMore" class="btn-sm" style="cursor:pointer;display:none" onclick="lessonsLoadMore()">فيديوهات أكتر</button></div>
     </div>
   </div>
 
   <div class="page" id="page-report">
     <div class="page-header">
-      <h1 class="page-title">📋 <span class="t" data-ar="التقرير الأسبوعي" data-en="Weekly Report">التقرير الأسبوعي</span></h1>
+      <h1 class="page-title"><span class="t" data-ar="التقرير الأسبوعي" data-en="Weekly Report">التقرير الأسبوعي</span></h1>
       <p class="page-sub"><span class="t" data-ar="ملخص إنجازاتك هذا الأسبوع" data-en="Your weekly achievements">ملخص إنجازاتك هذا الأسبوع</span></p>
     </div>
     <div id="weeklyReportContent"></div>
@@ -2319,13 +2630,13 @@ function tasksNormalize(list) {
           <div style="font-family:Cairo,sans-serif;font-weight:900;font-size:1.05rem;color:var(--ink)">🏅 بطاقة إنجاز الأسبوع</div>
           <div style="font-size:.78rem;color:var(--ink3);margin-top:.2rem">صورة ستوري جاهزة بإنجازك الأسبوعي بشعار مُنَظَّمْ، شاركها مع صحابك</div>
         </div>
-        <button class="btn-primary" onclick="buildShareCard()" style="background:var(--amber);font-size:.85rem;padding:.65rem 1.2rem">🎨 اعمل البطاقة</button>
+        <button class="btn-primary" onclick="buildShareCard()" style="background:var(--amber);font-size:.85rem;padding:.65rem 1.2rem">اعمل البطاقة</button>
       </div>
       <div id="shareCardWrap" style="display:none;margin-top:1rem;text-align:center">
         <canvas id="shareCardCanvas" width="1080" height="1920" style="max-width:min(100%,340px);height:auto;border-radius:18px;box-shadow:var(--shadow)"></canvas>
         <div style="display:flex;gap:.6rem;justify-content:center;flex-wrap:wrap;margin-top:.85rem">
-          <button class="btn-primary" onclick="downloadShareCard()">⬇️ تحميل الصورة</button>
-          <button class="btn-sm" id="shareCardShareBtn" onclick="shareShareCard()" style="display:none">📤 مشاركة</button>
+          <button class="btn-primary" onclick="downloadShareCard()">تحميل الصورة</button>
+          <button class="btn-sm" id="shareCardShareBtn" onclick="shareShareCard()" style="display:none">مشاركة</button>
         </div>
       </div>
     </div>
@@ -2336,15 +2647,15 @@ function tasksNormalize(list) {
           <div style="font-family:Cairo,sans-serif;font-weight:900;font-size:1.05rem;color:var(--ink)">👨‍👩‍👦 تقرير الأهل</div>
           <div style="font-size:.78rem;color:var(--ink3);margin-top:.2rem">تقرير أسبوعي مرتب عن مذاكرتك تبعته لأهلك على واتساب، صورة أو نص جاهز للنسخ</div>
         </div>
-        <button class="btn-primary" onclick="buildParentsReport()" style="font-size:.85rem;padding:.65rem 1.2rem">📋 اعمل التقرير</button>
+        <button class="btn-primary" onclick="buildParentsReport()" style="font-size:.85rem;padding:.65rem 1.2rem">اعمل التقرير</button>
       </div>
       <div id="parentsReportWrap" style="display:none;margin-top:1rem;text-align:center">
         <canvas id="parentsReportCanvas" width="1080" height="1400" style="max-width:min(100%,360px);height:auto;border-radius:18px;box-shadow:var(--shadow)"></canvas>
         <div id="parentsReportText" style="display:none;text-align:right;white-space:pre-wrap;background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:.85rem;font-size:.82rem;color:var(--ink2);line-height:1.9;margin-top:.85rem"></div>
         <div style="display:flex;gap:.6rem;justify-content:center;flex-wrap:wrap;margin-top:.85rem">
-          <button class="btn-primary" onclick="downloadParentsReport()">⬇️ تحميل الصورة</button>
-          <button class="btn-sm" onclick="copyParentsReportText()">📄 نسخ نص التقرير</button>
-          <button class="btn-sm" id="parentsReportShareBtn" onclick="shareParentsReport()" style="display:none">📤 مشاركة</button>
+          <button class="btn-primary" onclick="downloadParentsReport()">تحميل الصورة</button>
+          <button class="btn-sm" onclick="copyParentsReportText()">نسخ نص التقرير</button>
+          <button class="btn-sm" id="parentsReportShareBtn" onclick="shareParentsReport()" style="display:none">مشاركة</button>
         </div>
       </div>
     </div>
@@ -2354,7 +2665,7 @@ function tasksNormalize(list) {
   <!-- ══ ANALYTICS ══ -->
   <div class="page" id="page-analytics">
     <div class="page-header">
-      <h1 class="page-title">📈 الإحصائيات</h1>
+      <h1 class="page-title">الإحصائيات</h1>
       <p class="page-sub">تابع تقدمك وإنجازاتك</p>
     </div>
 
@@ -2379,7 +2690,7 @@ function tasksNormalize(list) {
 
     <div class="card" style="margin-bottom:1rem">
       <div class="section-head" style="margin-bottom:.75rem;flex-wrap:wrap;gap:.5rem">
-        <h2 class="section-title">🍅 منحنى وقت التركيز</h2>
+        <h2 class="section-title">منحنى وقت التركيز</h2>
         <div style="display:flex;gap:.35rem">
           <button id="focusChartBtn7" class="btn-sm" onclick="renderFocusChart(7)" style="background:var(--green);color:white;border-color:var(--green);font-weight:700">أسبوعي (7 أيام)</button>
           <button id="focusChartBtn30" class="btn-sm" onclick="renderFocusChart(30)">شهري (30 يوم)</button>
@@ -2400,14 +2711,14 @@ function tasksNormalize(list) {
 
     <div class="card" style="margin-bottom:1rem">
       <div class="section-head" style="margin-bottom:1rem">
-        <h2 class="section-title">📅 المهام المنجزة آخر 7 أيام</h2>
+        <h2 class="section-title">المهام المنجزة آخر 7 أيام</h2>
       </div>
       <div id="anWeeklyChart" style="display:flex;align-items:flex-end;justify-content:space-between;height:120px;gap:.4rem;padding:0 .25rem"></div>
     </div>
 
     <div class="card" style="margin-bottom:1rem">
       <div class="section-head" style="margin-bottom:.75rem;flex-wrap:wrap;gap:.5rem">
-        <h2 class="section-title">🟩 خريطة الاستمرارية الحرارية (آخر 12 أسبوع)</h2>
+        <h2 class="section-title">خريطة الاستمرارية الحرارية (آخر 12 أسبوع)</h2>
         <span style="font-size:.75rem;color:var(--ink3)">كل مربع = يوم مذاكرة</span>
       </div>
       <div id="anHeatmapGrid" style="display:grid;grid-template-columns:repeat(14,1fr);gap:4px;padding:.4rem 0"></div>
@@ -2423,7 +2734,7 @@ function tasksNormalize(list) {
 
     <div class="card" style="margin-bottom:1rem">
       <div class="section-head" style="margin-bottom:1rem">
-        <h2 class="section-title">🔥 سلسلة الالتزام</h2>
+        <h2 class="section-title">سلسلة الالتزام</h2>
       </div>
       <div style="display:flex;align-items:center;gap:1rem">
         <div style="flex:1;text-align:center;padding:.75rem;background:var(--amber-light);border-radius:12px">
@@ -2439,14 +2750,14 @@ function tasksNormalize(list) {
 
     <div class="card" style="margin-bottom:1rem">
       <div class="section-head" style="margin-bottom:1rem">
-        <h2 class="section-title">📊 المهام حسب المادة</h2>
+        <h2 class="section-title">المهام حسب المادة</h2>
       </div>
       <div id="anSubjectChart"></div>
     </div>
 
     <div class="card" style="margin-bottom:1rem">
       <div class="section-head" style="margin-bottom:1rem">
-        <h2 class="section-title">✅ معدل الإنجاز</h2>
+        <h2 class="section-title">معدل الإنجاز</h2>
       </div>
       <div style="text-align:center;padding:1rem 0">
         <div style="font-size:3rem;font-weight:900;font-family:Cairo,sans-serif;color:var(--green)" id="anRate">0%</div>
@@ -2459,7 +2770,7 @@ function tasksNormalize(list) {
 
     <div class="card">
       <div class="section-head" style="margin-bottom:1rem">
-        <h2 class="section-title">🏆 الإنجازات</h2>
+        <h2 class="section-title">الإنجازات</h2>
       </div>
       <div id="anBadges" style="display:flex;flex-wrap:wrap;gap:.75rem"></div>
     </div>
@@ -2468,7 +2779,7 @@ function tasksNormalize(list) {
   <!-- ══ TASKS ══ -->
   <div class="page" id="page-tasks">
     <div class="page-header">
-      <h1 class="page-title">✅ المهام</h1>
+      <h1 class="page-title">المهام</h1>
       <p class="page-sub">نظّم مهامك وحدد أولوياتك</p>
     </div>
 
@@ -2504,7 +2815,7 @@ function tasksNormalize(list) {
       <button class="filter-tab active" onclick="filterTasks('all',this)">الكل</button>
       <button class="filter-tab" onclick="filterTasks('pending',this)">متبقية</button>
       <button class="filter-tab" onclick="filterTasks('done',this)">منجزة</button>
-      <button class="filter-tab" onclick="filterTasks('high',this)">🔴 عالية</button>
+      <button class="filter-tab" onclick="filterTasks('high',this)">عالية</button>
     </div>
 
     <div class="tasks-list" id="tasksList"></div>
@@ -2519,9 +2830,9 @@ function tasksNormalize(list) {
 
     <div class="pomo-wrap">
       <div class="pomo-mode-tabs">
-        <button class="pomo-tab active" onclick="setPomoMode('work',this)">🧠 مذاكرة</button>
-        <button class="pomo-tab" onclick="setPomoMode('short',this)">☕ راحة قصيرة</button>
-        <button class="pomo-tab" onclick="setPomoMode('long',this)">🛌 راحة طويلة</button>
+        <button class="pomo-tab active" onclick="setPomoMode('work',this)">مذاكرة</button>
+        <button class="pomo-tab" onclick="setPomoMode('short',this)">راحة قصيرة</button>
+        <button class="pomo-tab" onclick="setPomoMode('long',this)">راحة طويلة</button>
       </div>
 
       <select class="pomo-task-select" id="pomoTaskSelect">
@@ -2554,7 +2865,7 @@ function tasksNormalize(list) {
 
       <div class="pomo-settings card" style="width:100%">
         <div class="section-head" style="margin-bottom:1rem">
-          <h2 class="section-title">⚙️ الإعدادات</h2>
+          <h2 class="section-title">الإعدادات</h2>
         </div>
         <div class="pomo-settings-grid">
           <div class="pomo-setting">
@@ -2612,7 +2923,7 @@ function tasksNormalize(list) {
       <!-- AMBIENT SOUNDS -->
       <div class="card" style="width:100%">
         <div class="section-head" style="margin-bottom:1rem">
-          <h2 class="section-title">🎵 أصوات التركيز</h2>
+          <h2 class="section-title">أصوات التركيز</h2>
           <div style="display:flex;align-items:center;gap:.4rem">
             <span style="font-size:.75rem;color:var(--ink3)">🔈</span>
             <input type="range" id="ambVolume" min="0" max="1" step="0.05" value="0.5"
@@ -2626,27 +2937,27 @@ function tasksNormalize(list) {
         <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem">
           <button class="amb-btn" id="amb-rain" onclick="toggleAmb('rain')" style="display:flex;flex-direction:column;align-items:center;gap:.35rem;padding:.85rem .5rem;background:var(--surface2);border:1.5px solid var(--border);border-radius:14px;cursor:pointer;font-family:Tajawal,sans-serif;transition:all .2s">
             <span style="font-size:1.6rem">🌧️</span>
-            <span style="font-size:.75rem;color:var(--ink2);font-weight:600">مطر</span>
+            <span class="mob-tile-lbl">مطر</span>
           </button>
           <button class="amb-btn" id="amb-cafe" onclick="toggleAmb('cafe')" style="display:flex;flex-direction:column;align-items:center;gap:.35rem;padding:.85rem .5rem;background:var(--surface2);border:1.5px solid var(--border);border-radius:14px;cursor:pointer;font-family:Tajawal,sans-serif;transition:all .2s">
             <span style="font-size:1.6rem">☕</span>
-            <span style="font-size:.75rem;color:var(--ink2);font-weight:600">مقهى</span>
+            <span class="mob-tile-lbl">مقهى</span>
           </button>
           <button class="amb-btn" id="amb-ocean" onclick="toggleAmb('ocean')" style="display:flex;flex-direction:column;align-items:center;gap:.35rem;padding:.85rem .5rem;background:var(--surface2);border:1.5px solid var(--border);border-radius:14px;cursor:pointer;font-family:Tajawal,sans-serif;transition:all .2s">
             <span style="font-size:1.6rem">🌊</span>
-            <span style="font-size:.75rem;color:var(--ink2);font-weight:600">بحر</span>
+            <span class="mob-tile-lbl">بحر</span>
           </button>
           <button class="amb-btn" id="amb-fire" onclick="toggleAmb('fire')" style="display:flex;flex-direction:column;align-items:center;gap:.35rem;padding:.85rem .5rem;background:var(--surface2);border:1.5px solid var(--border);border-radius:14px;cursor:pointer;font-family:Tajawal,sans-serif;transition:all .2s">
             <span style="font-size:1.6rem">🔥</span>
-            <span style="font-size:.75rem;color:var(--ink2);font-weight:600">نار</span>
+            <span class="mob-tile-lbl">نار</span>
           </button>
           <button class="amb-btn" id="amb-forest" onclick="toggleAmb('forest')" style="display:flex;flex-direction:column;align-items:center;gap:.35rem;padding:.85rem .5rem;background:var(--surface2);border:1.5px solid var(--border);border-radius:14px;cursor:pointer;font-family:Tajawal,sans-serif;transition:all .2s">
             <span style="font-size:1.6rem">🌿</span>
-            <span style="font-size:.75rem;color:var(--ink2);font-weight:600">طبيعة</span>
+            <span class="mob-tile-lbl">طبيعة</span>
           </button>
           <button class="amb-btn" id="amb-white" onclick="toggleAmb('white')" style="display:flex;flex-direction:column;align-items:center;gap:.35rem;padding:.85rem .5rem;background:var(--surface2);border:1.5px solid var(--border);border-radius:14px;cursor:pointer;font-family:Tajawal,sans-serif;transition:all .2s">
             <span style="font-size:1.6rem">〰️</span>
-            <span style="font-size:.75rem;color:var(--ink2);font-weight:600">وايت نويز</span>
+            <span class="mob-tile-lbl">وايت نويز</span>
           </button>
         </div>
       </div>
@@ -2654,7 +2965,7 @@ function tasksNormalize(list) {
       <!-- BRAIN DUMP -->
       <div class="card" style="width:100%">
         <div class="section-head" style="margin-bottom:.75rem">
-          <h2 class="section-title">🧠 فرّغ دماغك</h2>
+          <h2 class="section-title">فرّغ دماغك</h2>
           <button onclick="clearBrainDump()" style="font-size:.78rem;padding:.3rem .75rem;background:var(--red-light);color:var(--red);border:none;border-radius:8px;cursor:pointer;font-family:Tajawal,sans-serif;font-weight:700">مسح</button>
         </div>
         <textarea id="brainDump" placeholder="اكتب أي أفكار مشتتة هنا عشان تركز... 💭" oninput="saveBrainDump()"
@@ -2668,14 +2979,14 @@ function tasksNormalize(list) {
   <!-- ══ SCHEDULE ══ -->
   <div class="page" id="page-schedule">
     <div class="page-header">
-      <h1 class="page-title">📅 جدول المواد</h1>
+      <h1 class="page-title">جدول المواد</h1>
       <p class="page-sub">اضغط على أي خلية عشان تكتب فيها</p>
     </div>
 
     <div class="card" style="margin-bottom:1rem">
       <div style="display:flex;gap:.75rem;flex-wrap:wrap;align-items:center">
         <button class="btn-primary" onclick="addScheduleRow()" style="font-size:.85rem;padding:.6rem 1.2rem">+ إضافة وقت</button>
-        <button class="btn-sm" onclick="clearSchedule()" style="color:var(--red)">🗑️ مسح الكل</button>
+        <button class="btn-sm" onclick="clearSchedule()" style="color:var(--red)">مسح الكل</button>
         <span style="font-size:.8rem;color:var(--ink3);margin-right:auto">التعديلات بتتحفظ تلقائياً</span>
       </div>
     </div>
@@ -2705,14 +3016,14 @@ function tasksNormalize(list) {
   <!-- ══ WEEKLY SMART PLAN ══ -->
   <div class="page" id="page-plan">
     <div class="page-header">
-      <h1 class="page-title">🗓️ خطة الأسبوع الذكية</h1>
+      <h1 class="page-title">خطة الأسبوع الذكية</h1>
       <p class="page-sub">سجّل أسبوعك الحقيقي مرة واحدة، والخطة بتتحط في الوقت الفاضي اللي فاضلك فعلاً</p>
     </div>
 
     <!-- ══ WEEK PROFILE — أسبوعك الحقيقي ══ -->
     <div class="card" id="weekBuilder" style="margin-bottom:1rem">
       <div class="section-head" style="margin-bottom:.4rem">
-        <h2 class="section-title">🕒 أسبوعك الحقيقي</h2>
+        <h2 class="section-title">أسبوعك الحقيقي</h2>
         <span id="wbState" style="font-size:.7rem;font-weight:700;color:var(--ink3)"></span>
       </div>
       <p style="font-size:.8rem;color:var(--ink2);line-height:1.9;margin-bottom:.9rem">خمس دقايق مرة واحدة، والخطة بتحسب الوقت اللي بيفضل بعدهم.</p>
@@ -2741,12 +3052,12 @@ function tasksNormalize(list) {
 
       <div class="wb-free" id="wbFree"></div>
 
-      <button class="btn-primary" onclick="wbBuildPlan()" style="width:100%;margin-top:.85rem;font-size:.9rem;padding:.75rem">✓ تمام، ابني الخطة على أسبوعي</button>
+      <button class="btn-primary" onclick="wbBuildPlan()" style="width:100%;margin-top:.85rem;font-size:.9rem;padding:.75rem">تمام، ابني الخطة على أسبوعي</button>
     </div>
 
     <div class="card" style="margin-bottom:1rem">
       <div class="section-head" style="margin-bottom:.75rem">
-        <h2 class="section-title">📝 امتحاناتك القادمة</h2>
+        <h2 class="section-title">امتحاناتك القادمة</h2>
       </div>
       <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:.75rem">
         <input id="planExamName" type="text" class="input-field" placeholder="اسم المادة..." style="flex:2;min-width:140px">
@@ -2766,7 +3077,7 @@ function tasksNormalize(list) {
 
     <div class="card" style="margin-bottom:1rem">
       <div class="section-head" style="margin-bottom:.75rem">
-        <h2 class="section-title">📚 المواد اللي هتذاكرها</h2>
+        <h2 class="section-title">المواد اللي هتذاكرها</h2>
       </div>
       <div id="planSubjectsList"></div>
       <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.6rem">
@@ -2776,7 +3087,7 @@ function tasksNormalize(list) {
       <p style="font-size:.75rem;color:var(--ink3);margin-top:.6rem">حدد مستواك في كل مادة: الضعيف بياخد وقت أكتر، والقوي مراجعة خفيفة. الأولوية بتحسب كمان من قرب الامتحان ومن متوسط درجاتك لو مسجلها في الحاسبة.</p>
     </div>
 
-    <button class="btn-primary" id="planGenBtn" onclick="generateWeeklyPlan()" style="width:100%;font-size:1rem;padding:.9rem;margin-bottom:1rem">✨ اعملي الخطة</button>
+    <button class="btn-primary" id="planGenBtn" onclick="generateWeeklyPlan()" style="width:100%;font-size:1rem;padding:.9rem;margin-bottom:1rem">اعملي الخطة</button>
 
     <div id="planResult"></div>
   </div>
@@ -2785,17 +3096,17 @@ function tasksNormalize(list) {
   <div class="page" id="page-flashcards">
     <div class="page-header" style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:.75rem">
       <div>
-        <h1 class="page-title">🃏 بطاقات المراجعة</h1>
+        <h1 class="page-title">بطاقات المراجعة</h1>
         <p class="page-sub" id="fcDueText">اضغط على البطاقة عشان تشوف الجواب</p>
       </div>
-      <button class="btn-primary" onclick="startFlashcardQuiz()" style="background:var(--amber);font-size:.88rem;padding:.65rem 1.2rem;box-shadow:var(--shadow)">🎯 اختبر نفسك الآن (+10 ⭐)</button>
+      <button class="btn-primary" onclick="startFlashcardQuiz()" style="background:var(--amber);font-size:.88rem;padding:.65rem 1.2rem;box-shadow:var(--shadow)">اختبر نفسك الآن (+10 )</button>
     </div>
 
     <!-- QUIZ MODE BOX -->
     <div id="fcQuizBox" class="card" style="display:none;margin-bottom:1.25rem;border:2px solid var(--amber);background:linear-gradient(135deg,var(--amber-light),var(--surface))">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.75rem">
         <span style="font-family:Cairo,sans-serif;font-weight:800;color:var(--amber);font-size:.95rem" id="fcQuizProgress">سؤال 1 من 5</span>
-        <button class="btn-sm" onclick="closeFlashcardQuiz()" style="color:var(--red);border-color:var(--red)">✕ إنهاء الاختبار</button>
+        <button class="btn-sm" onclick="closeFlashcardQuiz()" style="color:var(--red);border-color:var(--red)">إنهاء الاختبار</button>
       </div>
       <div id="fcQuizQuestion" style="font-family:Cairo,sans-serif;font-weight:800;font-size:1.15rem;color:var(--ink);margin-bottom:1rem;padding:.75rem;background:var(--surface);border-radius:12px;border:1px solid var(--border);text-align:center"></div>
       <div id="fcQuizOptions" style="display:grid;grid-template-columns:1fr;gap:.6rem"></div>
@@ -2803,8 +3114,8 @@ function tasksNormalize(list) {
     </div>
 
     <div class="filter-tabs" style="margin-bottom:1rem">
-      <button class="filter-tab active" onclick="filterFlashcards('due',this)">📌 للمراجعة</button>
-      <button class="filter-tab" onclick="filterFlashcards('all',this)">🗂️ الكل</button>
+      <button class="filter-tab active" onclick="filterFlashcards('due',this)">للمراجعة</button>
+      <button class="filter-tab" onclick="filterFlashcards('all',this)">الكل</button>
     </div>
 
     <div id="flashcardsGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.6rem;margin-bottom:.75rem"></div>
@@ -2817,18 +3128,18 @@ function tasksNormalize(list) {
       </div>
       <div style="margin-top:.75rem;padding-top:.75rem;border-top:1px solid var(--border);display:flex;align-items:center;gap:.6rem;flex-wrap:wrap">
         <input type="file" id="csvImportInput" accept=".csv" style="display:none" onchange="importFlashcardsCSV(event)">
-        <button onclick="document.getElementById('csvImportInput').click()" style="padding:.5rem 1rem;background:var(--surface2);color:var(--ink2);border:1px solid var(--border);border-radius:10px;font-family:Tajawal,sans-serif;font-size:.8rem;font-weight:600;cursor:pointer">📥 استيراد من CSV</button>
+        <button onclick="document.getElementById('csvImportInput').click()" style="padding:.5rem 1rem;background:var(--surface2);color:var(--ink2);border:1px solid var(--border);border-radius:10px;font-family:Tajawal,sans-serif;font-size:.8rem;font-weight:600;cursor:pointer">استيراد من CSV</button>
         <span style="font-size:.72rem;color:var(--ink3)">الصيغة: سؤال,جواب — سطر لكل بطاقة</span>
       </div>
     </div>
     <div class="card" style="border:1.5px solid var(--green);background:linear-gradient(135deg,var(--green-light),var(--surface))">
       <div class="section-head" style="margin-bottom:.6rem">
-        <h2 class="section-title">✦ بطاقات بالذكاء الاصطناعي</h2>
+        <h2 class="section-title">بطاقات بالذكاء الاصطناعي</h2>
       </div>
       <p style="font-size:.78rem;color:var(--ink2);margin-bottom:.6rem">الصق نص من مذاكرتك أو اختار ملزمة من مكتبتك، والمساعد يطلعلك بطاقات تراجعها قبل الحفظ. كل توليد بيخصم طلب من طلباتك اليومية (12 في اليوم).</p>
       <div class="filter-tabs" style="margin-bottom:.6rem">
-        <button class="filter-tab active" id="fcAiTabText" onclick="fcAiSource('text')">📝 نص</button>
-        <button class="filter-tab" id="fcAiTabPdf" onclick="fcAiSource('pdf')">📚 ملزمة من المكتبة</button>
+        <button class="filter-tab active" id="fcAiTabText" onclick="fcAiSource('text')">نص</button>
+        <button class="filter-tab" id="fcAiTabPdf" onclick="fcAiSource('pdf')">ملزمة من المكتبة</button>
       </div>
       <div id="fcAiTextWrap">
         <textarea id="fcAiText" maxlength="4000" placeholder="الصق هنا فقرة أو صفحة من الملزمة أو الملخص..." style="width:100%;min-height:90px;padding:.7rem;border:1px solid var(--border);border-radius:10px;font-family:Tajawal,sans-serif;font-size:.88rem;background:var(--surface);color:var(--ink);outline:none"></textarea>
@@ -2840,7 +3151,7 @@ function tasksNormalize(list) {
         </div>
         <p style="font-size:.72rem;color:var(--ink3);margin-top:.4rem">اكتب صفحة واحدة (4)، أو مدى (1-5)، أو قايمة (2,3,4,5)، أو من صفحة لآخر الملزمة (4-). سيبها فاضية لقراءة أول 8 صفحات. الملازم المصوّرة (سكانر) مفيهاش نص يتقري.</p>
       </div>
-      <button class="btn-primary" id="fcAiGenerateBtn" onclick="generateFlashcardsAI()" style="margin-top:.65rem;font-size:.88rem;padding:.65rem 1.2rem">✨ ولّد البطاقات</button>
+      <button class="btn-primary" id="fcAiGenerateBtn" onclick="generateFlashcardsAI()" style="margin-top:.65rem;font-size:.88rem;padding:.65rem 1.2rem">ولّد البطاقات</button>
       <div id="fcAiStatus" style="font-size:.78rem;color:var(--ink2);margin-top:.5rem"></div>
       <div id="fcAiPreview"></div>
     </div>
@@ -2849,23 +3160,21 @@ function tasksNormalize(list) {
   <!-- ══ PROFILE ══ -->
   <div class="page" id="page-profile">
     <div class="page-header" style="margin-bottom:.75rem">
-      <h1 class="page-title">👤 حسابي</h1>
+      <h1 class="page-title">حسابي</h1>
     </div>
 
 <!-- تثبيت التطبيق -->
-    <button id="installAppBtn" onclick="installApp()" style="display:none;width:100%;align-items:center;justify-content:center;gap:.5rem;padding:.85rem;background:var(--green);color:white;border:none;border-radius:12px;font-family:Tajawal,sans-serif;font-weight:700;font-size:.92rem;cursor:pointer;margin-bottom:.75rem">
-      📲 ثبّت التطبيق على جهازك
-    </button>
+    <button id="installAppBtn" onclick="installApp()" style="display:none;width:100%;align-items:center;justify-content:center;gap:.5rem;padding:.85rem;background:var(--green);color:white;border:none;border-radius:12px;font-family:Tajawal,sans-serif;font-weight:700;font-size:.92rem;cursor:pointer;margin-bottom:.75rem">ثبّت التطبيق على جهازك</button>
 
     <!-- التذكير اليومي -->
     <div class="card" style="margin-bottom:1rem">
       <div class="section-head" style="margin-bottom:.5rem">
-        <h2 class="section-title">🔔 التذكير اليومي</h2>
+        <h2 class="section-title">التذكير اليومي</h2>
       </div>
       <p style="font-size:.85rem;color:var(--ink3);margin:0 0 .75rem">يفكرك بوقت المذاكرة كل يوم، حتى لو قافل الموقع.</p>
       <div style="display:flex;gap:.75rem;align-items:center;flex-wrap:wrap">
         <input type="time" id="reminderTime" value="16:00" onchange="changeReminderTime()" style="padding:.65rem .9rem;border:1px solid var(--border);border-radius:10px;font-family:Tajawal,sans-serif;font-size:.9rem;background:var(--surface2);color:var(--ink);outline:none">
-        <button id="reminderBtn" onclick="toggleReminder()" style="flex:1;min-width:160px;padding:.7rem 1rem;background:var(--green);color:white;border:none;border-radius:10px;font-family:Tajawal,sans-serif;font-weight:700;cursor:pointer">🔔 فعّل التذكير</button>
+        <button id="reminderBtn" onclick="toggleReminder()" style="flex:1;min-width:160px;padding:.7rem 1rem;background:var(--green);color:white;border:none;border-radius:10px;font-family:Tajawal,sans-serif;font-weight:700;cursor:pointer">فعّل التذكير</button>
       </div>
       <div id="reminderStatus" style="font-size:.78rem;color:var(--ink3);margin-top:.6rem;line-height:1.6"></div>
     </div>
@@ -2882,7 +3191,7 @@ function tasksNormalize(list) {
       <input type="file" id="avatarInput" accept="image/*" style="display:none" onchange="uploadAvatar(this)">
       <div style="display:flex;align-items:center;justify-content:center;gap:.5rem">
         <div style="font-family:Cairo,sans-serif;font-weight:800;font-size:1.4rem;color:var(--ink)" id="profileName">—</div>
-        <button onclick="openNameScreen()" title="تعديل الاسم" style="border:1px solid var(--border);background:var(--surface2);color:var(--ink2);border-radius:8px;padding:.25rem .55rem;font-size:.75rem;font-family:Tajawal,sans-serif;font-weight:600;cursor:pointer">✏️ تعديل الاسم</button>
+        <button onclick="openNameScreen()" title="تعديل الاسم" style="border:1px solid var(--border);background:var(--surface2);color:var(--ink2);border-radius:8px;padding:.25rem .55rem;font-size:.75rem;font-family:Tajawal,sans-serif;font-weight:600;cursor:pointer">تعديل الاسم</button>
       </div>
       <div style="font-size:.85rem;color:var(--ink3);margin-top:.3rem" id="profileEmail">—</div>
       <div style="font-size:.85rem;color:var(--amber);font-weight:700;margin-top:.5rem" id="profileStars">⭐ 0</div>
@@ -2891,7 +3200,7 @@ function tasksNormalize(list) {
     <!-- الهدف الأسبوعي -->
     <div class="card" style="margin-bottom:1rem">
       <div class="section-head" style="margin-bottom:1rem">
-        <h2 class="section-title">🎯 الهدف الأسبوعي</h2>
+        <h2 class="section-title">الهدف الأسبوعي</h2>
       </div>
       <div style="display:flex;gap:.75rem;margin-bottom:.75rem">
         <input id="weeklyGoalInput" type="text" placeholder="مثال: أذاكر 3 ساعات يومياً..." style="flex:1;padding:.7rem 1rem;border:1px solid var(--border);border-radius:10px;font-family:Tajawal,sans-serif;font-size:.9rem;background:var(--surface2);color:var(--ink);outline:none">
@@ -2916,7 +3225,7 @@ function tasksNormalize(list) {
     <!-- اللغة ووضع التركيز -->
     <div class="card" style="margin-bottom:1rem">
       <div class="section-head" style="margin-bottom:1rem">
-        <h2 class="section-title">🌐 <span class="t" data-ar="اللغة" data-en="Language">اللغة</span></h2>
+        <h2 class="section-title"><span class="t" data-ar="اللغة" data-en="Language">اللغة</span></h2>
       </div>
       <div style="display:flex;gap:.75rem">
         <button onclick="setLang('ar')" id="lang-ar" style="flex:1;padding:.7rem;background:var(--green);color:white;border:none;border-radius:10px;font-family:Tajawal,sans-serif;font-weight:700;cursor:pointer">العربية</button>
@@ -2926,16 +3235,16 @@ function tasksNormalize(list) {
 
     <div class="card" style="margin-bottom:1rem">
       <div class="section-head">
-        <h2 class="section-title">🎯 <span class="t" data-ar="وضع التركيز الكامل" data-en="Focus Mode">وضع التركيز الكامل</span></h2>
+        <h2 class="section-title"><span class="t" data-ar="وضع التركيز الكامل" data-en="Focus Mode">وضع التركيز الكامل</span></h2>
       </div>
       <p style="font-size:.85rem;color:var(--ink3);margin:.5rem 0 1rem"><span class="t" data-ar="يخفي كل حاجة ويفضل المؤقت بس" data-en="Hides everything except the timer">يخفي كل حاجة ويفضل المؤقت بس</span></p>
-      <button onclick="toggleFocusMode()" style="width:100%;padding:.8rem;background:var(--blue-light);color:var(--blue);border:1px solid var(--blue);border-radius:10px;font-family:Tajawal,sans-serif;font-weight:700;cursor:pointer">🎯 <span class="t" data-ar="تفعيل وضع التركيز" data-en="Enable Focus Mode">تفعيل وضع التركيز</span></button>
+      <button onclick="toggleFocusMode()" style="width:100%;padding:.8rem;background:var(--blue-light);color:var(--blue);border:1px solid var(--blue);border-radius:10px;font-family:Tajawal,sans-serif;font-weight:700;cursor:pointer"><span class="t" data-ar="تفعيل وضع التركيز" data-en="Enable Focus Mode">تفعيل وضع التركيز</span></button>
     </div>
 
     <!-- تخصيص الألوان -->
     <div class="card" style="margin-bottom:1rem">
       <div class="section-head" style="margin-bottom:1rem">
-        <h2 class="section-title">🎨 لون الموقع</h2>
+        <h2 class="section-title">لون الموقع</h2>
       </div>
       <div style="display:flex;gap:.75rem;flex-wrap:wrap">
         <button onclick="setThemeColor('#4a7c59','#e8f0ea')" style="width:36px;height:36px;border-radius:50%;background:#4a7c59;border:3px solid transparent;cursor:pointer" id="color-green"></button>
@@ -2953,7 +3262,7 @@ function tasksNormalize(list) {
     <!-- مقارنة أسبوع بأسبوع -->
     <div class="card" style="margin-bottom:1rem">
       <div class="section-head" style="margin-bottom:1rem">
-        <h2 class="section-title">📊 مقارنة الأسابيع</h2>
+        <h2 class="section-title">مقارنة الأسابيع</h2>
       </div>
       <div id="weeklyComparison"></div>
     </div>
@@ -2975,8 +3284,8 @@ function tasksNormalize(list) {
     </div>
 
     <div class="card">
-      <button onclick="openFeedback()" style="width:100%;padding:.8rem;background:var(--surface2);color:var(--ink);border:1px solid var(--border);border-radius:10px;font-family:Tajawal,sans-serif;font-weight:600;font-size:.95rem;cursor:pointer;margin-bottom:.75rem;text-align:right">💬 إرسال اقتراح أو ملاحظة</button>
-      <button onclick="fbLogout()" style="width:100%;padding:.8rem;background:var(--red-light);color:var(--red);border:1px solid var(--red-light);border-radius:10px;font-family:Tajawal,sans-serif;font-weight:700;font-size:.95rem;cursor:pointer;text-align:right">🚪 تسجيل الخروج</button>
+      <button onclick="openFeedback()" style="width:100%;padding:.8rem;background:var(--surface2);color:var(--ink);border:1px solid var(--border);border-radius:10px;font-family:Tajawal,sans-serif;font-weight:600;font-size:.95rem;cursor:pointer;margin-bottom:.75rem;text-align:right">إرسال اقتراح أو ملاحظة</button>
+      <button onclick="fbLogout()" style="width:100%;padding:.8rem;background:var(--red-light);color:var(--red);border:1px solid var(--red-light);border-radius:10px;font-family:Tajawal,sans-serif;font-weight:700;font-size:.95rem;cursor:pointer;text-align:right">تسجيل الخروج</button>
     </div>
   </div>
 
@@ -2984,15 +3293,15 @@ function tasksNormalize(list) {
   <!-- ══ COMMUNITY & LEADERBOARD ══ -->
   <div class="page" id="page-community">
     <div class="page-header">
-      <h1 class="page-title">🏆 المجتمع ولوحة المتصدرين</h1>
+      <h1 class="page-title">المجتمع ولوحة المتصدرين</h1>
       <p class="page-sub">نافس زمايلك في المذاكرة وشارك بطاقات المراجعة</p>
     </div>
 
     <div class="filter-tabs" style="margin-bottom:1.25rem;flex-wrap:wrap">
-      <button class="filter-tab active" onclick="switchCommTab('leaderboard', this)">🥇 لوحة المتصدرين</button>
-      <button class="filter-tab" onclick="switchCommTab('decks', this)">🃏 مكتبة البطاقات التشاركية</button>
-      <button class="filter-tab" onclick="switchCommTab('notes', this)">📚 ملخصات المجتمع</button>
-      <button class="filter-tab" onclick="switchCommTab('rooms', this)">🟢 غرف التركيز الحية</button>
+      <button class="filter-tab active" onclick="switchCommTab('leaderboard', this)">لوحة المتصدرين</button>
+      <button class="filter-tab" onclick="switchCommTab('decks', this)">مكتبة البطاقات التشاركية</button>
+      <button class="filter-tab" onclick="switchCommTab('notes', this)">ملخصات المجتمع</button>
+      <button class="filter-tab" onclick="switchCommTab('rooms', this)">غرف التركيز الحية</button>
     </div>
 
     <div id="comm-leaderboard">
@@ -3001,7 +3310,7 @@ function tasksNormalize(list) {
           <div style="font-weight:700;font-size:.95rem;color:var(--ink)">شارك تقدمك في لوحة الشرف! 🚀</div>
           <div style="font-size:.78rem;color:var(--ink3)">بيتم ترتيب الطلاب حسب النجوم وجلسات التركيز</div>
         </div>
-        <button class="btn-primary" onclick="syncMyScoreToLeaderboard()" style="font-size:.85rem;padding:.6rem 1.1rem">🔄 تحديث مركزي الآن</button>
+        <button class="btn-primary" onclick="syncMyScoreToLeaderboard()" style="font-size:.85rem;padding:.6rem 1.1rem">تحديث مركزي الآن</button>
       </div>
       <div class="card" id="leaderboardList">
         <div class="empty-state"><div class="empty-icon">🏆</div><div class="empty-text">اضغط "تحديث مركزي" لعرض المتصدرين</div></div>
@@ -3011,11 +3320,11 @@ function tasksNormalize(list) {
     <div id="comm-decks" style="display:none">
       <div class="card" style="margin-bottom:1rem">
         <div class="section-head" style="margin-bottom:.75rem">
-          <h2 class="section-title">📤 انشر بطاقاتك ليستفيد منها غيرك (+15 ⭐)</h2>
+          <h2 class="section-title">انشر بطاقاتك ليستفيد منها غيرك (+15 ⭐)</h2>
         </div>
         <div style="display:flex;gap:.6rem;flex-wrap:wrap">
           <input id="shareDeckTitle" class="input-field" placeholder="عنوان المجموعة (مثال: أحياء - الباب الأول)..." style="flex:2">
-          <button class="btn-primary" onclick="publishMyDeckToCommunity()">نشر للمجتمع 🚀</button>
+          <button class="btn-primary" onclick="publishMyDeckToCommunity()">نشر للمجتمع</button>
         </div>
       </div>
       <div id="communityDecksList" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:1rem"></div>
@@ -3025,7 +3334,7 @@ function tasksNormalize(list) {
     <div id="comm-notes" style="display:none">
       <div class="card" style="margin-bottom:1rem">
         <div class="section-head" style="margin-bottom:.75rem">
-          <h2 class="section-title">📤 انشر ملخص أو قوانين مادة لزمايلك (+10 ⭐)</h2>
+          <h2 class="section-title">انشر ملخص أو قوانين مادة لزمايلك (+10 ⭐)</h2>
         </div>
         <div style="display:flex;gap:.6rem;flex-wrap:wrap;margin-bottom:.6rem">
           <input id="commNoteTitle" class="input-field" placeholder="عنوان الملخص (مثال: قوانين الكهرباء - فيزياء)..." style="flex:2">
@@ -3045,7 +3354,7 @@ function tasksNormalize(list) {
           </select>
         </div>
         <textarea id="commNoteContent" placeholder="اكتب الملخص أو أهم التريكات هنا..." style="width:100%;min-height:90px;padding:.75rem;border:1px solid var(--border);border-radius:10px;font-family:Tajawal,sans-serif;font-size:.9rem;background:var(--surface2);color:var(--ink);outline:none;margin-bottom:.6rem"></textarea>
-        <button class="btn-primary" onclick="publishCommunityNote()">نشر الملخص للمجتمع 🚀</button>
+        <button class="btn-primary" onclick="publishCommunityNote()">نشر الملخص للمجتمع</button>
       </div>
       <div id="communityNotesList" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:1rem"></div>
     </div>
@@ -3058,25 +3367,25 @@ function tasksNormalize(list) {
             <div style="font-family:Cairo,sans-serif;font-weight:900;font-size:1.15rem;color:var(--green)">🎧 غرف المذاكرة الحية والأبطال المتصلين</div>
             <div style="font-size:.82rem;color:var(--ink2);margin-top:.2rem">أنشئ غرفة مذاكرة جماعية لزمايلك أو سجّل المادة اللي بتفرمها دلوقتي!</div>
           </div>
-          <button class="btn-primary" onclick="createStudyRoom()" style="background:var(--amber)">➕ إنشاء غرفة مذاكرة جديدة</button>
+          <button class="btn-primary" onclick="createStudyRoom()" style="background:var(--amber)">إنشاء غرفة مذاكرة جديدة</button>
         </div>
         <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.85rem">
           <input id="studyRoomStatus" class="input-field" placeholder="بتذاكر إيه دلوقتي؟ (مثال: بفرم الباب التاني كيمياء 🔥)..." style="flex:2;background:var(--surface)">
-          <button class="btn-primary" onclick="joinLiveStudyRoom()">سجّل حالتي دلوقتي ✋</button>
+          <button class="btn-primary" onclick="joinLiveStudyRoom()">سجّل حالتي دلوقتي</button>
         </div>
       </div>
 
       <!-- غرف المذاكرة الجماعية -->
       <div class="card" style="margin-bottom:1rem">
         <div class="section-head" style="margin-bottom:.75rem">
-          <h2 class="section-title">🏛️ غرف المذاكرة النشطة (انضم لزملائك)</h2>
+          <h2 class="section-title">غرف المذاكرة النشطة (انضم لزملائك)</h2>
         </div>
         <div id="rooms-list" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:.75rem"></div>
       </div>
 
       <!-- الطلاب المتصلين حالياً -->
       <div class="section-head" style="margin-bottom:.75rem">
-        <h2 class="section-title">🟢 أبطال بيذاكروا في اللحظة دي</h2>
+        <h2 class="section-title">أبطال بيذاكروا في اللحظة دي</h2>
       </div>
       <div id="liveStudyRoomsList" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:.85rem"></div>
     </div>
@@ -3267,10 +3576,10 @@ function updateDate() {
   document.getElementById('sideDay').textContent = days[now.getDay()] + ' ' + months[now.getMonth()];
 
   const h = now.getHours();
-  let greeting = h < 12 ? 'صباح الخير ☀️' : h < 17 ? 'مساء النشاط 💪' : 'مساء الإنجاز 🌙';
+  let greeting = h < 12 ? 'صباح الخير' : h < 17 ? 'مساء النشاط' : 'مساء الإنجاز';
   const userName = localStorage.getItem('userName') || '';
   document.getElementById('dashGreeting').textContent = greeting + (userName ? ' يا ' + userName + '!' : ' — يلا نذاكر!');
-  document.getElementById('dashTitle').textContent = userName ? 'أهلاً 👋 يا ' + userName : 'أهلاً 👋 يلا نذاكر';
+  document.getElementById('dashTitle').textContent = userName ? 'أهلاً يا ' + userName : 'أهلاً، يلا نذاكر';
 }
 
 /* ══════════════════════════════════════════════════════════════════════
@@ -3389,6 +3698,18 @@ function renderLessons(){
   document.getElementById('lessonsVideos').addEventListener('click',e=>{const b=e.target.closest('[data-vid]');if(b){lessonsPlay(b.dataset.vid,b.dataset.vt);document.getElementById('lessonsTeacherPlayer').scrollIntoView({behavior:'smooth',block:'nearest'});}});
  }
 }
+function mzPageTransition(prev, next) {
+  if(!next) return;
+  if(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var order = Array.prototype.slice.call(document.querySelectorAll('.page'));
+  var dir = (prev && order.indexOf(prev) > order.indexOf(next)) ? -1 : 1;
+  next.style.setProperty('--mz-dir', String(dir));
+  next.classList.remove('mz-enter');
+  void next.offsetWidth;
+  next.classList.add('mz-enter');
+  next.addEventListener('animationend', function () { next.classList.remove('mz-enter'); }, { once: true });
+}
+
 function goPage(name, btn) {
   /* الخروج من صفحة التركيز بيوقف كل الصوت (بيئة + أصوات التركيز)
      وبيرجّع الأزرار زي ما كانت. الرجوع مش بيرجّع أي صوت لوحده. */
@@ -3401,6 +3722,7 @@ function goPage(name, btn) {
   document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
   document.getElementById('page-' + name).classList.add('active');
   if(btn) btn.classList.add('active');
+  mzPageTransition(prevPage, document.getElementById('page-' + name));
   if(name === 'dashboard') { renderDashboard(); renderDashExam(); }
   if(name === 'tasks') renderTasks();
   if(name === 'profile') { renderProfile(); renderWeeklyComparison(); }
@@ -3587,7 +3909,7 @@ function renderTasks() {
         </div>
       </div>
       <span class="task-priority priority-${escapeHTML(t.priority)}">${pLabels[t.priority]}</span>
-      <button class="task-del" onclick="deleteTask(${Number(t.id)})">✕</button>
+      <button class="task-del" onclick="deleteTask(${Number(t.id)})"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button>
     </div>
   `).join('');
 }
@@ -3625,13 +3947,13 @@ function renderDashboard() {
   const prog = document.getElementById('subjectProgress');
 
   if(!tasks.length) {
-    prog.innerHTML = `<div style="padding:1rem;text-align:center;color:var(--ink3)"><div style="font-size:2rem;margin-bottom:.5rem">📚</div><div style="font-size:.85rem">أضف مهام لرؤية التقدم</div></div>`;
+    prog.innerHTML = `<div class="empty-state"><div class="empty-icon">📚</div><div class="empty-text">أضف مهام لرؤية التقدم</div></div>`;
     renderQuests();
     return;
   }
 
   if(!allSubjects.length) {
-    prog.innerHTML = `<div style="padding:1rem;text-align:center;color:var(--ink3)"><div style="font-size:2rem;margin-bottom:.5rem">📚</div><div style="font-size:.85rem">ضيف مادة لمهامك عشان تشوف تقدمك في كل مادة</div></div>`;
+    prog.innerHTML = `<div class="empty-state"><div class="empty-icon">📚</div><div class="empty-text">ضيف مادة لمهامك عشان تشوف تقدمك في كل مادة</div></div>`;
     renderQuests();
     return;
   }
@@ -4066,7 +4388,7 @@ function renderSchedule() {
             onblur="this.style.boxShadow='none'">
         </td>`;
       }).join('')}
-      <td><button onclick="deleteScheduleRow(${i})" style="border:none;background:none;cursor:pointer;color:var(--ink3);font-size:.9rem;padding:.2rem .4rem;border-radius:6px;transition:all .2s" onmouseover="this.style.color='var(--red)'" onmouseout="this.style.color='var(--ink3)'">✕</button></td>
+      <td><button onclick="deleteScheduleRow(${i})" style="border:none;background:none;cursor:pointer;color:var(--ink3);font-size:.9rem;padding:.2rem .4rem;border-radius:6px;transition:all .2s" onmouseover="this.style.color='var(--red)'" onmouseout="this.style.color='var(--ink3)'"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button></td>
     </tr>`;
   }).join('');
 
@@ -4160,6 +4482,7 @@ async function loadUserData() {
       localStorage.setItem('exams', JSON.stringify(exams));
       localStorage.setItem('rewards', JSON.stringify(rewards));
       updateStarsDisplay();
+      try{ if(window._syncAccountStars) window._syncAccountStars(); }catch(e){}
       renderFlashcards();
       renderTasks();
       renderDashboard();
@@ -4293,7 +4616,7 @@ function renderExams() {
       </div>
       <div style="display:flex;align-items:center;gap:.75rem">
         <div style="font-weight:800;font-size:.9rem;color:${color}">${label}</div>
-        <button onclick="deleteExam(${Number(e.id)})" style="border:none;background:none;cursor:pointer;color:var(--ink3);font-size:.85rem">✕</button>
+        <button onclick="deleteExam(${Number(e.id)})" style="border:none;background:none;cursor:pointer;color:var(--ink3);font-size:.85rem"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button>
       </div>
     </div>`;
   }).join('');
@@ -4695,7 +5018,7 @@ function renderRewards() {
         <div style="font-size:.82rem;color:var(--amber);font-weight:700;margin-top:.2rem">⭐ ${escapeHTML(r.cost)}</div>
       </div>
       <button onclick="buyReward(${Number(r.id)})" ${canAfford?'':'disabled'} style="padding:.6rem 1.1rem;background:${canAfford?'var(--green)':'var(--surface2)'};color:${canAfford?'white':'var(--ink3)'};border:none;border-radius:10px;font-family:Tajawal,sans-serif;font-weight:700;font-size:.85rem;cursor:${canAfford?'pointer':'not-allowed'};white-space:nowrap">استبدال</button>
-      <button onclick="deleteReward(${Number(r.id)})" style="border:none;background:none;cursor:pointer;color:var(--ink3);font-size:.9rem;padding:.3rem">✕</button>
+      <button onclick="deleteReward(${Number(r.id)})" style="border:none;background:none;cursor:pointer;color:var(--ink3);font-size:.9rem;padding:.3rem"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button>
     </div>`;
   }).join('');
 }
@@ -4710,10 +5033,10 @@ function renderQuests() {
   let questState = readStoredJSON(todayKey, {});
 
   const quests = [
-    { id:'q1', label:'أضف 3 مهام', icon:'📝', stars:10, check: () => tasks.length >= 3 },
-    { id:'q2', label:'أنجز مهمة واحدة', icon:'✅', stars:15, check: () => tasks.some(t=>t.done) },
-    { id:'q3', label:'ابدأ جلسة تركيز', icon:'⏱', stars:20, check: () => pomodoroSessions > 0 },
-    { id:'q4', label:'أضف امتحان للمؤقت', icon:'⏰', stars:15, check: () => exams.length > 0 },
+    { id:'q1', label:'أضف 3 مهام', icon:'note', stars:10, check: () => tasks.length >= 3 },
+    { id:'q2', label:'أنجز مهمة واحدة', icon:'tasks', stars:15, check: () => tasks.some(t=>t.done) },
+    { id:'q3', label:'ابدأ جلسة تركيز', icon:'timer', stars:20, check: () => pomodoroSessions > 0 },
+    { id:'q4', label:'أضف امتحان للمؤقت', icon:'bell', stars:15, check: () => exams.length > 0 },
   ];
 
   let earned = 0;
@@ -4726,15 +5049,17 @@ function renderQuests() {
       localStorage.setItem(todayKey, JSON.stringify(questState));
     }
     if(done) earned += q.stars;
-    return `<div style="display:flex;align-items:center;gap:.75rem;padding:.65rem 0;border-bottom:1px solid var(--border)">
-      <div style="font-size:1.3rem">${q.icon}</div>
-      <div style="flex:1;font-size:.88rem;color:var(--ink);font-weight:500${done?';text-decoration:line-through;opacity:.6':''}">${q.label}</div>
-      <div style="font-size:.8rem;color:var(--amber);font-weight:700">⭐ ${q.stars}</div>
-      <div style="width:20px;height:20px;border-radius:50%;background:${done?'var(--green)':'var(--surface2)'};border:2px solid ${done?'var(--green)':'var(--border)'};display:flex;align-items:center;justify-content:center;font-size:.7rem;color:white">${done?'✓':''}</div>
+    return `<div class="quest-row${done?' done':''}">
+      <div class="quest-ic"><svg class="ic"><use href="#i-${q.icon}"/></svg></div>
+      <div class="quest-lbl">${q.label}</div>
+      <div class="quest-stars"><svg class="ic"><use href="#i-star"/></svg>${q.stars}</div>
+      <div class="quest-tick"><svg class="ic"><use href="#i-check"/></svg></div>
     </div>`;
   }).join('');
 
-  if(starsEl) starsEl.textContent = '⭐ ' + earned + '/' + total;
+  const starsNum = document.getElementById('questStarsNum');
+  if(starsNum) starsNum.textContent = earned + '/' + total;
+  else if(starsEl) starsEl.textContent = earned + '/' + total;
 }
 
 /* ══════════════════════════════════════════════════════════════════════
@@ -4746,7 +5071,7 @@ function renderDashExam() {
   if(!el) return;
 
   if(!exams || !exams.length) {
-    el.innerHTML = '<div style="text-align:center;padding:1rem;color:var(--ink3);font-size:.88rem">مفيش امتحانات — أضف من قسم حسابي ⏰</div>';
+    el.innerHTML = '<div class="exam-empty">مفيش امتحانات — أضف من قسم حسابي</div>';
     return;
   }
 
@@ -4756,7 +5081,7 @@ function renderDashExam() {
     .sort((a,b) => a.diff - b.diff);
 
   if(!upcoming.length) {
-    el.innerHTML = '<div style="text-align:center;padding:1rem;color:var(--ink3);font-size:.88rem">كل الامتحانات انتهت 🎉</div>';
+    el.innerHTML = '<div class="exam-empty">كل الامتحانات انتهت</div>';
     return;
   }
 
@@ -4765,14 +5090,14 @@ function renderDashExam() {
   const label = next.diff === 0 ? 'اليوم! 🔥' : `باقي ${next.diff} يوم`;
 
   el.innerHTML = `
-    <div style="display:flex;align-items:center;justify-content:space-between;padding:.75rem 1rem;background:var(--surface2);border-radius:12px">
+    <div class="exam-row">
       <div>
-        <div style="font-weight:700;font-size:1rem;color:var(--ink)">${escapeHTML(next.name)}</div>
-        <div style="font-size:.78rem;color:var(--ink3);margin-top:.2rem">${escapeHTML(next.date)}</div>
+        <div class="exam-name">${escapeHTML(next.name)}</div>
+        <div class="exam-date">${escapeHTML(next.date)}</div>
       </div>
-      <div style="font-family:Cairo,sans-serif;font-weight:900;font-size:1.1rem;color:${color}">${label}</div>
+      <div class="exam-left" style="color:${color}">${label}</div>
     </div>
-    ${upcoming.length > 1 ? `<div style="font-size:.78rem;color:var(--ink3);text-align:center;margin-top:.5rem">و ${upcoming.length-1} امتحان تاني قادم</div>` : ''}`;
+    ${upcoming.length > 1 ? `<div class="exam-more">و ${upcoming.length-1} امتحان تاني قادم</div>` : ''}`;
 }
 
 /* ══════════════════════════════════════════════════════════════════════
@@ -4958,7 +5283,7 @@ function renderFlashcards() {
         <span style="position:absolute;top:.3rem;right:.4rem;font-size:.6rem;color:${levelColor};font-weight:700">${levelLabels[fc.level]||''}</span>
         <div style="font-size:.65rem;color:var(--ink3);margin-bottom:.4rem;font-weight:700">السؤال</div>
         <div style="font-size:.85rem;font-weight:600;color:var(--ink);line-height:1.5;word-break:break-word;max-width:100%">${escapeHTML(fc.q)}</div>
-        <button onclick="event.stopPropagation();deleteFlashcard(${realIndex})" style="position:absolute;top:.3rem;left:.3rem;border:none;background:none;cursor:pointer;color:var(--ink3);font-size:.75rem;line-height:1;padding:.2rem">✕</button>
+        <button onclick="event.stopPropagation();deleteFlashcard(${realIndex})" style="position:absolute;top:.3rem;left:.3rem;border:none;background:none;cursor:pointer;color:var(--ink3);font-size:.75rem;line-height:1;padding:.2rem"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button>
       </div>`;
     }
 
@@ -4968,9 +5293,9 @@ function renderFlashcards() {
         <div style="font-size:.85rem;font-weight:600;color:var(--green);line-height:1.5;word-break:break-word">${escapeHTML(fc.a)}</div>
       </div>
       <div style="display:flex;gap:.3rem;justify-content:center">
-        <button onclick="event.stopPropagation();rateCard(${realIndex},'hard')" style="flex:1;padding:.3rem;background:var(--red-light);color:var(--red);border:none;border-radius:8px;font-size:.65rem;font-weight:700;cursor:pointer;font-family:Tajawal,sans-serif">🔴 صعبة</button>
-        <button onclick="event.stopPropagation();rateCard(${realIndex},'medium')" style="flex:1;padding:.3rem;background:var(--amber-light);color:var(--amber);border:none;border-radius:8px;font-size:.65rem;font-weight:700;cursor:pointer;font-family:Tajawal,sans-serif">🟡 متوسطة</button>
-        <button onclick="event.stopPropagation();rateCard(${realIndex},'easy')" style="flex:1;padding:.3rem;background:var(--green-light);color:var(--green);border:none;border-radius:8px;font-size:.65rem;font-weight:700;cursor:pointer;font-family:Tajawal,sans-serif">🟢 سهلة</button>
+        <button onclick="event.stopPropagation();rateCard(${realIndex},'hard')" style="flex:1;padding:.3rem;background:var(--red-light);color:var(--red);border:none;border-radius:8px;font-size:.65rem;font-weight:700;cursor:pointer;font-family:Tajawal,sans-serif">صعبة</button>
+        <button onclick="event.stopPropagation();rateCard(${realIndex},'medium')" style="flex:1;padding:.3rem;background:var(--amber-light);color:var(--amber);border:none;border-radius:8px;font-size:.65rem;font-weight:700;cursor:pointer;font-family:Tajawal,sans-serif">متوسطة</button>
+        <button onclick="event.stopPropagation();rateCard(${realIndex},'easy')" style="flex:1;padding:.3rem;background:var(--green-light);color:var(--green);border:none;border-radius:8px;font-size:.65rem;font-weight:700;cursor:pointer;font-family:Tajawal,sans-serif">سهلة</button>
       </div>
     </div>`;
   }).join('');
@@ -5136,7 +5461,7 @@ function renderProjects() {
         <div style="font-size:.78rem;color:var(--ink3);margin-top:.2rem">${p.created ? new Date(p.created).toLocaleDateString('ar-EG') : ''}</div>
       </div>
       <div style="font-size:.82rem;font-weight:700;color:${statusColor[p.status]}">${statusLabel[p.status]}</div>
-      <button onclick="deleteProject(${Number(p.id)})" style="border:none;background:none;cursor:pointer;color:var(--ink3);font-size:.9rem;padding:.3rem">✕</button>
+      <button onclick="deleteProject(${Number(p.id)})" style="border:none;background:none;cursor:pointer;color:var(--ink3);font-size:.9rem;padding:.3rem"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button>
     </div>
   `).join('');
 }
@@ -5169,7 +5494,7 @@ function renderWeeklyReport() {
   el.innerHTML = `
     <div class="card" style="margin-bottom:1rem">
       <div class="section-head" style="margin-bottom:1rem">
-        <h2 class="section-title">📊 ملخص الأسبوع</h2>
+        <h2 class="section-title">ملخص الأسبوع</h2>
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:.75rem">
         <div style="background:var(--green-light);border-radius:12px;padding:1rem;text-align:center">
@@ -5193,7 +5518,7 @@ function renderWeeklyReport() {
     ${goal ? `<div class="card" style="margin-bottom:1rem"><div style="font-size:.85rem;color:var(--ink2);margin-bottom:.5rem">🎯 هدفك هذا الأسبوع:</div><div style="font-size:.95rem;font-weight:600;color:var(--green)">${escapeHTML(goal)}</div></div>` : ''}
     <div class="card">
       <div class="section-head" style="margin-bottom:1rem">
-        <h2 class="section-title">✅ المهام المنجزة هذا الأسبوع</h2>
+        <h2 class="section-title">المهام المنجزة هذا الأسبوع</h2>
       </div>
       ${doneTasks.length ? doneTasks.map(t => `
         <div style="display:flex;align-items:center;gap:.75rem;padding:.5rem 0;border-bottom:1px solid var(--border)">
@@ -5314,41 +5639,26 @@ function showFab() {
 </script>
 
 <!-- FOCUS EXIT -->
-<button class="focus-exit" onclick="exitFocusMode()">✕ خروج من وضع التركيز</button>
+<button class="focus-exit" onclick="exitFocusMode()">خروج من وضع التركيز</button>
 
 <!-- MOBILE HEADER -->
 <div class="mob-header" id="mobHeader">
-  <div class="mob-header-logo">🗂️ مُنَظَّمْ</div>
+  <div class="mob-header-logo"><span class="logo-dot"></span> مُنَظَّمْ</div>
   <div class="mob-header-actions">
-    <span id="mobStars" style="font-size:.8rem;color:var(--amber);font-weight:700">⭐ 0</span>
-    <button class="mob-header-btn" onclick="toggleDark()" id="mobDarkBtn">🌙</button>
-    <button class="mob-header-btn" onclick="openFeedback()">💬</button>
+    <span id="mobStars" class="stars-chip">⭐ 0</span>
+    <button class="mob-header-btn" onclick="toggleDark()" id="mobDarkBtn" aria-label="تبديل الوضع"><svg class="ic"><use href="#i-moon"/></svg></button>
+    <button class="mob-header-btn" onclick="openFeedback()" aria-label="اقتراح"><svg class="ic"><use href="#i-message"/></svg></button>
   </div>
 </div>
 
 <!-- BOTTOM NAV -->
 <nav class="bottom-nav" id="bottomNav">
   <div class="bottom-nav-inner">
-    <button class="bn-item active" id="bn-dashboard" onclick="mobGoNav('dashboard',this)">
-      <span class="bn-icon">🏠</span>
-      <span class="bn-label">الرئيسية</span>
-    </button>
-    <button class="bn-item" id="bn-tasks" onclick="mobGoNav('tasks',this)">
-      <span class="bn-icon">✅</span>
-      <span class="bn-label">المهام</span>
-    </button>
-    <button class="bn-item" id="bn-pomodoro" onclick="mobGoNav('pomodoro',this)">
-      <span class="bn-icon">⏱️</span>
-      <span class="bn-label">التركيز</span>
-    </button>
-    <button class="bn-item" id="bn-flashcards" onclick="mobGoNav('flashcards',this)">
-      <span class="bn-icon">🃏</span>
-      <span class="bn-label">بطاقات</span>
-    </button>
-    <button id="bn-more" class="bn-more-btn" onclick="openMobDrawer()">
-      <span class="bn-icon">⋯</span>
-      <span class="bn-label">المزيد</span>
-    </button>
+    <button class="bn-item active" id="bn-dashboard" onclick="mobGoNav('dashboard',this)"><span class="bn-icon" aria-hidden="true"><svg class="ic"><use href="#i-home"/></svg></span> <span class="bn-label">الرئيسية</span></button>
+    <button class="bn-item" id="bn-tasks" onclick="mobGoNav('tasks',this)"><span class="bn-icon" aria-hidden="true"><svg class="ic"><use href="#i-tasks"/></svg></span> <span class="bn-label">المهام</span></button>
+    <button class="bn-item" id="bn-pomodoro" onclick="mobGoNav('pomodoro',this)"><span class="bn-icon" aria-hidden="true"><svg class="ic"><use href="#i-timer"/></svg></span> <span class="bn-label">التركيز</span></button>
+    <button class="bn-item" id="bn-flashcards" onclick="mobGoNav('flashcards',this)"><span class="bn-icon" aria-hidden="true"><svg class="ic"><use href="#i-cards"/></svg></span> <span class="bn-label">بطاقات</span></button>
+    <button id="bn-more" class="bn-more-btn" onclick="openMobDrawer()"><span class="bn-icon">⋯</span> <span class="bn-label">المزيد</span></button>
   </div>
 </nav>
 
@@ -5357,67 +5667,22 @@ function showFab() {
 <div id="mobDrawer" style="display:none;position:fixed;bottom:0;left:0;right:0;background:var(--surface);border-radius:20px 20px 0 0;z-index:399;padding:1.25rem 1rem calc(1.25rem + env(safe-area-inset-bottom));box-shadow:0 -8px 40px rgba(0,0,0,.15)">
   <div style="width:40px;height:4px;background:var(--border);border-radius:2px;margin:0 auto 1.25rem"></div>
   <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:0.6rem">
-    <button onclick="mobGoNav('schedule',null);closeMobDrawer()" style="display:flex;flex-direction:column;align-items:center;gap:.4rem;padding:.9rem .5rem;background:var(--surface2);border:1px solid var(--border);border-radius:14px;cursor:pointer;font-family:Tajawal,sans-serif">
-      <span style="font-size:1.6rem">📅</span>
-      <span style="font-size:.75rem;color:var(--ink2);font-weight:600">الجدول</span>
-    </button>
-    <button onclick="mobGoNav('plan',null);closeMobDrawer()" style="display:flex;flex-direction:column;align-items:center;gap:.4rem;padding:.9rem .5rem;background:var(--surface2);border:1px solid var(--border);border-radius:14px;cursor:pointer;font-family:Tajawal,sans-serif">
-      <span style="font-size:1.6rem">🗓️</span>
-      <span style="font-size:.75rem;color:var(--ink2);font-weight:600">خطة الأسبوع</span>
-    </button>
-    <button onclick="mobGoNav('analytics',null);closeMobDrawer()" style="display:flex;flex-direction:column;align-items:center;gap:.4rem;padding:.9rem .5rem;background:var(--surface2);border:1px solid var(--border);border-radius:14px;cursor:pointer;font-family:Tajawal,sans-serif">
-      <span style="font-size:1.6rem">📈</span>
-      <span style="font-size:.75rem;color:var(--ink2);font-weight:600">الإحصائيات</span>
-    </button>
-    <button onclick="mobGoNav('notes',null);closeMobDrawer()" style="display:flex;flex-direction:column;align-items:center;gap:.4rem;padding:.9rem .5rem;background:var(--surface2);border:1px solid var(--border);border-radius:14px;cursor:pointer;font-family:Tajawal,sans-serif">
-      <span style="font-size:1.6rem">📝</span>
-      <span style="font-size:.75rem;color:var(--ink2);font-weight:600">الملاحظات</span>
-    </button>
-<button onclick="mobGoNav('ai',null);closeMobDrawer()" style="display:flex;flex-direction:column;align-items:center;gap:.4rem;padding:.9rem .5rem;background:var(--surface2);border:1px solid var(--border);border-radius:14px;cursor:pointer;font-family:Tajawal,sans-serif"><span style="font-size:1.5rem;color:var(--green)">✦</span><span style="font-size:.75rem;color:var(--ink);font-weight:700">مساعد مُنَظَّمْ</span></button>
-    <button onclick="mobGoNav('pdfs',null);closeMobDrawer()" style="display:flex;flex-direction:column;align-items:center;gap:.4rem;padding:.9rem .5rem;background:var(--surface2);border:1px solid var(--border);border-radius:14px;cursor:pointer;font-family:Tajawal,sans-serif">
-      <span style="font-size:1.6rem">📚</span>
-      <span style="font-size:.75rem;color:var(--ink2);font-weight:600">مكتبة PDF</span>
-    </button>
-    <button onclick="mobGoNav('grades',null);closeMobDrawer()" style="display:flex;flex-direction:column;align-items:center;gap:.4rem;padding:.9rem .5rem;background:var(--surface2);border:1px solid var(--border);border-radius:14px;cursor:pointer;font-family:Tajawal,sans-serif">
-      <span style="font-size:1.6rem">🧮</span>
-      <span style="font-size:.75rem;color:var(--ink2);font-weight:600">الدرجات</span>
-    </button>
-    <button onclick="mobGoNav('projects',null);closeMobDrawer()" style="display:flex;flex-direction:column;align-items:center;gap:.4rem;padding:.9rem .5rem;background:var(--surface2);border:1px solid var(--border);border-radius:14px;cursor:pointer;font-family:Tajawal,sans-serif">
-      <span style="font-size:1.6rem">📁</span>
-      <span style="font-size:.75rem;color:var(--ink2);font-weight:600">المشاريع</span>
-    </button>
-    <button onclick="mobGoNav('store',null);closeMobDrawer()" style="display:flex;flex-direction:column;align-items:center;gap:.4rem;padding:.9rem .5rem;background:var(--surface2);border:1px solid var(--border);border-radius:14px;cursor:pointer;font-family:Tajawal,sans-serif">
-      <span style="font-size:1.6rem">🛍️</span>
-      <span style="font-size:.75rem;color:var(--ink2);font-weight:600">المتجر</span>
-    </button>
-    <button onclick="mobGoNav('lessons',null);closeMobDrawer()" style="display:flex;flex-direction:column;align-items:center;gap:.4rem;padding:.9rem .5rem;background:var(--surface2);border:1px solid var(--border);border-radius:14px;cursor:pointer;font-family:Tajawal,sans-serif">
-      <span style="font-size:1.6rem">🎓</span>
-      <span style="font-size:.75rem;color:var(--ink2);font-weight:600">دروس يوتيوب</span>
-    </button>
-    <button onclick="mobGoNav('community',null);closeMobDrawer()" style="display:flex;flex-direction:column;align-items:center;gap:.4rem;padding:.9rem .5rem;background:var(--surface2);border:1px solid var(--border);border-radius:14px;cursor:pointer;font-family:Tajawal,sans-serif">
-      <span style="font-size:1.6rem">🏆</span>
-      <span style="font-size:.75rem;color:var(--ink2);font-weight:600">المتصدرين</span>
-    </button>
-    <button onclick="mobGoNav('report',null);closeMobDrawer()" style="display:flex;flex-direction:column;align-items:center;gap:.4rem;padding:.9rem .5rem;background:var(--surface2);border:1px solid var(--border);border-radius:14px;cursor:pointer;font-family:Tajawal,sans-serif">
-      <span style="font-size:1.6rem">📋</span>
-      <span style="font-size:.75rem;color:var(--ink2);font-weight:600">التقرير</span>
-    </button>
-    <button onclick="mobGoNav('profile',null);closeMobDrawer()" style="display:flex;flex-direction:column;align-items:center;gap:.4rem;padding:.9rem .5rem;background:var(--surface2);border:1px solid var(--border);border-radius:14px;cursor:pointer;font-family:Tajawal,sans-serif">
-      <span style="font-size:1.6rem">👤</span>
-      <span style="font-size:.75rem;color:var(--ink2);font-weight:600">حسابي</span>
-    </button>
-    <button onclick="location.href='kont-wakef.html'" style="display:flex;flex-direction:column;align-items:center;gap:.4rem;padding:.9rem .5rem;background:var(--surface2);border:1px solid var(--border);border-radius:14px;cursor:pointer;font-family:Tajawal,sans-serif">
-      <span style="font-size:1.6rem">📍</span>
-      <span style="font-size:.75rem;color:var(--ink2);font-weight:600">واقف فين؟</span>
-    </button>
-    <button onclick="location.href='imtihan-marhalten.html'" style="display:flex;flex-direction:column;align-items:center;gap:.4rem;padding:.9rem .5rem;background:var(--surface2);border:1px solid var(--border);border-radius:14px;cursor:pointer;font-family:Tajawal,sans-serif">
-      <span style="font-size:1.6rem">🎯</span>
-      <span style="font-size:.75rem;color:var(--ink2);font-weight:600">مرحلتين</span>
-    </button>
-    <button onclick="fbLogout();closeMobDrawer()" style="display:flex;flex-direction:column;align-items:center;gap:.4rem;padding:.9rem .5rem;background:var(--red-light);border:1px solid var(--red-light);border-radius:14px;cursor:pointer;font-family:Tajawal,sans-serif">
-      <span style="font-size:1.6rem">🚪</span>
-      <span style="font-size:.75rem;color:var(--red);font-weight:600">خروج</span>
-    </button>
+    <button onclick="mobGoNav('schedule',null);closeMobDrawer()" class="mob-tile"><span aria-hidden="true"><svg class="ic"><use href="#i-calendar"/></svg></span> <span class="mob-tile-lbl">الجدول</span></button>
+    <button onclick="mobGoNav('plan',null);closeMobDrawer()" class="mob-tile"><span aria-hidden="true"><svg class="ic"><use href="#i-plan"/></svg></span> <span class="mob-tile-lbl">خطة الأسبوع</span></button>
+    <button onclick="mobGoNav('analytics',null);closeMobDrawer()" class="mob-tile"><span aria-hidden="true"><svg class="ic"><use href="#i-chart"/></svg></span> <span class="mob-tile-lbl">الإحصائيات</span></button>
+    <button onclick="mobGoNav('notes',null);closeMobDrawer()" class="mob-tile"><span aria-hidden="true"><svg class="ic"><use href="#i-note"/></svg></span> <span class="mob-tile-lbl">الملاحظات</span></button>
+<button onclick="mobGoNav('ai',null);closeMobDrawer()" class="mob-tile"><span aria-hidden="true"><svg class="ic"><use href="#i-sparkle"/></svg></span><span class="mob-tile-lbl">مساعد مُنَظَّمْ</span></button>
+    <button onclick="mobGoNav('pdfs',null);closeMobDrawer()" class="mob-tile"><span aria-hidden="true"><svg class="ic"><use href="#i-book"/></svg></span> <span class="mob-tile-lbl">مكتبة PDF</span></button>
+    <button onclick="mobGoNav('grades',null);closeMobDrawer()" class="mob-tile"><span aria-hidden="true"><svg class="ic"><use href="#i-calc"/></svg></span> <span class="mob-tile-lbl">الدرجات</span></button>
+    <button onclick="mobGoNav('projects',null);closeMobDrawer()" class="mob-tile"><span aria-hidden="true"><svg class="ic"><use href="#i-folder"/></svg></span> <span class="mob-tile-lbl">المشاريع</span></button>
+    <button onclick="mobGoNav('store',null);closeMobDrawer()" class="mob-tile"><span aria-hidden="true"><svg class="ic"><use href="#i-bag"/></svg></span> <span class="mob-tile-lbl">المتجر</span></button>
+    <button onclick="mobGoNav('lessons',null);closeMobDrawer()" class="mob-tile"><span aria-hidden="true"><svg class="ic"><use href="#i-grad"/></svg></span> <span class="mob-tile-lbl">دروس يوتيوب</span></button>
+    <button onclick="mobGoNav('community',null);closeMobDrawer()" class="mob-tile"><span aria-hidden="true"><svg class="ic"><use href="#i-trophy"/></svg></span> <span class="mob-tile-lbl">المتصدرين</span></button>
+    <button onclick="mobGoNav('report',null);closeMobDrawer()" class="mob-tile"><span aria-hidden="true"><svg class="ic"><use href="#i-clipboard"/></svg></span> <span class="mob-tile-lbl">التقرير</span></button>
+    <button onclick="mobGoNav('profile',null);closeMobDrawer()" class="mob-tile"><span aria-hidden="true"><svg class="ic"><use href="#i-user"/></svg></span> <span class="mob-tile-lbl">حسابي</span></button>
+    <button onclick="location.href='kont-wakef.html'" class="mob-tile"><span aria-hidden="true"><svg class="ic"><use href="#i-pin"/></svg></span> <span class="mob-tile-lbl">واقف فين؟</span></button>
+    <button onclick="location.href='imtihan-marhalten.html'" class="mob-tile"><span aria-hidden="true"><svg class="ic"><use href="#i-target"/></svg></span> <span class="mob-tile-lbl">مرحلتين</span></button>
+    <button onclick="fbLogout();closeMobDrawer()" style="display:flex;flex-direction:column;align-items:center;gap:.4rem;padding:.9rem .5rem;background:var(--red-light);border:1px solid var(--red-light);border-radius:14px;cursor:pointer;font-family:Tajawal,sans-serif"><span aria-hidden="true"><svg class="ic"><use href="#i-logout"/></svg></span> <span style="font-size:.75rem;color:var(--red);font-weight:600">خروج</span></button>
   </div>
 </div>
 
@@ -5434,7 +5699,7 @@ function showFab() {
         <div id="activeRoomMeta" style="font-size:.78rem;opacity:.9;margin-top:3px">👥 1 متواجد الآن • هدف الجلسة: 25 دقيقة</div>
       </div>
       <div style="display:flex;gap:.5rem;align-items:center">
-        <button onclick="leaveActiveStudyRoom(false)" style="background:rgba(255,255,255,0.2);color:white;border:1px solid rgba(255,255,255,0.35);border-radius:10px;padding:.45rem .85rem;font-family:Tajawal,sans-serif;font-weight:700;font-size:.82rem;cursor:pointer">🚪 خروج</button>
+        <button onclick="leaveActiveStudyRoom(false)" style="background:rgba(255,255,255,0.2);color:white;border:1px solid rgba(255,255,255,0.35);border-radius:10px;padding:.45rem .85rem;font-family:Tajawal,sans-serif;font-weight:700;font-size:.82rem;cursor:pointer">خروج</button>
       </div>
     </div>
 
@@ -5451,7 +5716,7 @@ function showFab() {
           </div>
         </div>
         <div style="display:flex;flex-direction:column;gap:.45rem;min-width:170px">
-          <button id="roomFinishBtn" onclick="finishRoomStudySession()" class="btn-primary" style="background:var(--amber);padding:.7rem 1rem;font-size:.88rem;width:100%">✅ خلصت مذاكرة</button>
+          <button id="roomFinishBtn" onclick="finishRoomStudySession()" class="btn-primary" style="background:var(--amber);padding:.7rem 1rem;font-size:.88rem;width:100%">خلصت مذاكرة</button>
           <div style="height:6px;background:var(--surface);border-radius:99px;overflow:hidden;border:1px solid var(--border)">
             <div id="roomProgressBar" style="height:100%;width:0%;background:var(--green);transition:width .5s"></div>
           </div>
@@ -5471,10 +5736,10 @@ function showFab() {
       <div style="background:var(--surface2);border:1px solid var(--border);border-radius:14px;padding:.85rem">
         <div style="font-size:.82rem;font-weight:700;color:var(--ink2);margin-bottom:.5rem">⚡ تفاعل سريع مع زمايلك في الغرفة:</div>
         <div style="display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:.75rem">
-          <button onclick="sendRoomMessage('🔥 يلا يا أبطال نركز!')" class="btn-sm">🔥 يلا نركز!</button>
-          <button onclick="sendRoomMessage('💪 عاش جداً، كملوا!')" class="btn-sm">💪 عاش يا أبطال</button>
-          <button onclick="sendRoomMessage('✅ خلصت جزء مهم!')" class="btn-sm">✅ خلصت جزء</button>
-          <button onclick="sendRoomMessage('☕ هاخد راحة 5 دقايق وراجع')" class="btn-sm">☕ راحة 5 د</button>
+          <button onclick="sendRoomMessage('🔥 يلا يا أبطال نركز!')" class="btn-sm">يلا نركز!</button>
+          <button onclick="sendRoomMessage('💪 عاش جداً، كملوا!')" class="btn-sm">عاش يا أبطال</button>
+          <button onclick="sendRoomMessage('✅ خلصت جزء مهم!')" class="btn-sm">خلصت جزء</button>
+          <button onclick="sendRoomMessage('☕ هاخد راحة 5 دقايق وراجع')" class="btn-sm">راحة 5 د</button>
         </div>
         <div id="activeRoomChat" style="max-height:150px;overflow-y:auto;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:.65rem;display:flex;flex-direction:column;gap:.45rem;margin-bottom:.6rem">
           <div style="font-size:.78rem;color:var(--ink3);text-align:center">مفيش رسائل لسه — شجّع زمايلك! ✨</div>
@@ -5493,10 +5758,10 @@ function showFab() {
   <div style="background:var(--surface);border-radius:20px;padding:2rem;max-width:380px;width:90%;box-shadow:var(--shadow-md)">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem">
       <div style="font-family:Cairo,sans-serif;font-weight:800;font-size:1.1rem;color:var(--ink)">💬 اقتراح أو ملاحظة</div>
-      <button onclick="closeFeedback()" style="border:none;background:none;font-size:1.2rem;cursor:pointer;color:var(--ink3)">✕</button>
+      <button onclick="closeFeedback()" style="border:none;background:none;font-size:1.2rem;cursor:pointer;color:var(--ink3)"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button>
     </div>
     <textarea id="feedbackText" placeholder="اكتب ملاحظتك أو اقتراحك هنا..." style="width:100%;height:140px;padding:.75rem;border:1px solid var(--border);border-radius:10px;font-family:Tajawal,sans-serif;font-size:.92rem;background:var(--surface2);color:var(--ink);outline:none;resize:none;display:block;margin-bottom:1rem"></textarea>
-    <button onclick="sendFeedback()" style="width:100%;padding:.8rem;background:var(--green);color:white;border:none;border-radius:10px;font-family:Tajawal,sans-serif;font-weight:700;font-size:.95rem;cursor:pointer">إرسال ✉️</button>
+    <button onclick="sendFeedback()" style="width:100%;padding:.8rem;background:var(--green);color:white;border:none;border-radius:10px;font-family:Tajawal,sans-serif;font-weight:700;font-size:.95rem;cursor:pointer">إرسال</button>
     <div id="feedbackMsg" style="margin-top:.75rem;font-size:.85rem;text-align:center;display:none"></div>
   </div>
 </div>
@@ -6199,7 +6464,7 @@ async function loadCommunityDecks() {
           </div>
 
           <div style="display:flex;align-items:center;justify-content:space-between;background:var(--surface2);padding:.4rem .65rem;border-radius:10px">
-            <span style="font-size:.75rem;color:var(--ink2);font-weight:600">تقييمك:</span>
+            <span class="mob-tile-lbl">تقييمك:</span>
             <div style="display:flex;gap:2px">
               ${[1,2,3,4,5].map(st => `
                 <button onclick="rateCommunityDeck(${jsArg(doc.id)}, ${st})" title="${st} نجوم" style="border:none;background:none;cursor:pointer;font-size:1rem;line-height:1;filter:${st <= myRating ? 'none' : 'grayscale(100%) opacity(0.45)'};transition:transform .15s" onmouseover="this.style.transform='scale(1.2)'" onmouseout="this.style.transform='scale(1)'">⭐</button>
@@ -6208,7 +6473,7 @@ async function loadCommunityDecks() {
           </div>
 
           <div style="display:flex;gap:.4rem">
-            <button class="btn-sm" onclick="importCommunityDeck(${jsArg(doc.id)})" style="flex:1;font-weight:700;background:var(--green-light);color:var(--green);border-color:var(--green)">📥 استيراد (${count})</button>
+            <button class="btn-sm" onclick="importCommunityDeck(${jsArg(doc.id)})" style="flex:1;font-weight:700;background:var(--green-light);color:var(--green);border-color:var(--green)">استيراد (${count})</button>
             <button class="btn-sm" onclick="toggleDeckComments(${jsArg(doc.id)})" style="font-weight:700">💬 (${comments.length})</button>
           </div>
 
@@ -6440,9 +6705,7 @@ function renderQuickNotes() {
 
   if(tabsEl) {
     tabsEl.innerHTML = subjects.map(s => `
-      <button class="filter-tab ${currentNoteSubjFilter === s ? 'active' : ''}" onclick="filterQuickNotes(${jsArg(s)})" style="padding:.3rem .75rem;font-size:.78rem">
-        ${escapeHTML(s === 'all' ? 'الكل (' + quickNotes.length + ')' : s)}
-      </button>
+      <button class="filter-tab ${currentNoteSubjFilter === s ? 'active' : ''}" onclick="filterQuickNotes(${jsArg(s)})" style="padding:.3rem .75rem;font-size:.78rem">${escapeHTML(s === 'all' ? 'الكل (' + quickNotes.length + ')' : s)}</button>
     `).join('');
   }
 
@@ -6482,7 +6745,7 @@ function renderQuickNotes() {
           <div style="display:flex;gap:.25rem;align-items:center">
             <button onclick="togglePinNote(${Number(n.id)})" title="تثبيت" style="border:none;background:none;cursor:pointer;font-size:.95rem;opacity:${n.pinned ? '1' : '0.4'}">📌</button>
             <button onclick="copyQuickNote(${Number(n.id)})" title="نسخ" style="border:none;background:none;cursor:pointer;font-size:.9rem">📋</button>
-            <button onclick="deleteQuickNote(${Number(n.id)})" title="حذف" style="border:none;background:none;cursor:pointer;font-size:.9rem;color:var(--red)">✕</button>
+            <button onclick="deleteQuickNote(${Number(n.id)})" title="حذف" style="border:none;background:none;cursor:pointer;font-size:.9rem;color:var(--red)"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button>
           </div>
         </div>
         <div style="font-family:Cairo,sans-serif;font-weight:800;font-size:1.02rem;color:var(--ink);margin-bottom:.35rem">${escapeHTML(n.title)}</div>
@@ -6491,7 +6754,7 @@ function renderQuickNotes() {
       <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--border);padding-top:.5rem;margin-top:.2rem;flex-wrap:wrap;gap:.35rem">
         <span style="font-size:.7rem;color:var(--ink3)">${escapeHTML(n.createdAt || '')}</span>
         <div style="display:flex;gap:.35rem">
-          <button onclick="shareQuickNoteToCommunity(${Number(n.id)})" style="border:1px solid var(--green);background:var(--green-light);color:var(--green);border-radius:8px;padding:.25rem .55rem;font-size:.72rem;font-family:Tajawal,sans-serif;font-weight:700;cursor:pointer">📤 مشاركة للمجتمع</button>
+          <button onclick="shareQuickNoteToCommunity(${Number(n.id)})" style="border:1px solid var(--green);background:var(--green-light);color:var(--green);border-radius:8px;padding:.25rem .55rem;font-size:.72rem;font-family:Tajawal,sans-serif;font-weight:700;cursor:pointer">مشاركة للمجتمع</button>
         </div>
       </div>
     </div>
@@ -6606,7 +6869,7 @@ function renderGrades() {
           </div>
           <div style="display:flex;align-items:center;gap:.75rem">
             <span style="font-family:Cairo,sans-serif;font-weight:800;font-size:.95rem;color:${col}">${escapeHTML(g.score)} / ${escapeHTML(g.max)} (${p}%)</span>
-            <button onclick="deleteGradeItem(${Number(g.id)})" style="border:none;background:none;cursor:pointer;color:var(--ink3);font-size:.9rem">✕</button>
+            <button onclick="deleteGradeItem(${Number(g.id)})" style="border:none;background:none;cursor:pointer;color:var(--ink3);font-size:.9rem"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button>
           </div>
         </div>
         <div style="height:7px;background:var(--surface2);border-radius:99px;overflow:hidden">
@@ -6687,7 +6950,7 @@ function renderCurrentFcQuizQuestion() {
     saveUserData();
     progEl.textContent = '🎉 انتهى الاختبار!';
     qEl.innerHTML = `نتيجتك: <span style="color:var(--green);font-size:1.4rem">${sc} / ${total} (${pct}%)</span><br><span style="font-size:.85rem;color:var(--ink3)">${pct >= 80 ? 'مستوى خورافي يا بطل! 🔥👑 (+10 ⭐)' : 'عاش جداً! راجع البطاقات الصعبة وجرب تاني 💪'}</span>`;
-    optEl.innerHTML = `<button class="btn-primary" onclick="startFlashcardQuiz()" style="width:100%">🔄 إعادة الاختبار</button>`;
+    optEl.innerHTML = `<button class="btn-primary" onclick="startFlashcardQuiz()" style="width:100%">إعادة الاختبار</button>`;
     return;
   }
 
@@ -6833,7 +7096,7 @@ async function loadCommunityNotes() {
           <div style="font-size:.85rem;color:var(--ink2);line-height:1.65;white-space:pre-wrap;max-height:160px;overflow-y:auto;background:var(--surface2);padding:.6rem;border-radius:8px">${escapeHTML(n.content)}</div>
         </div>
         <div style="display:flex;gap:.4rem">
-          <button class="btn-sm" onclick="saveCommNoteToMyNotes(${jsArg(n.id)})" style="flex:1;font-weight:700;background:var(--green-light);color:var(--green);border-color:var(--green)">📥 حفظ لملاحظاتي</button>
+          <button class="btn-sm" onclick="saveCommNoteToMyNotes(${jsArg(n.id)})" style="flex:1;font-weight:700;background:var(--green-light);color:var(--green);border-color:var(--green)">حفظ لملاحظاتي</button>
           <button class="btn-sm" onclick="likeCommNote(${jsArg(n.id)})" style="font-weight:700">❤️ ${escapeHTML(n.likes || 0)}</button>
         </div>
       </div>
@@ -6937,7 +7200,7 @@ async function loadLiveStudyRooms() {
         </div>
         <div style="display:flex;justify-content:space-between;align-items:center;margin-top:.2rem">
           <span style="font-size:.73rem;color:var(--ink3)">🍅 ${escapeHTML(s.pomoSessions || 0)} جلسة • 🔥 ${escapeHTML(s.streak || 0)} يوم</span>
-          <button class="btn-sm" onclick="cheerStudent(${jsArg(s.id)})" style="font-weight:700;padding:.25rem .65rem">👏 عاش (${escapeHTML(s.cheers || 0)})</button>
+          <button class="btn-sm" onclick="cheerStudent(${jsArg(s.id)})" style="font-weight:700;padding:.25rem .65rem">عاش (${escapeHTML(s.cheers || 0)})</button>
         </div>
       </div>
     `).join('');
@@ -7053,9 +7316,7 @@ function loadRooms() {
           <div style="font-size:.8rem;color:var(--green);font-weight:700;margin-top:.35rem">🎯 ${escapeHTML(room.goal || 'مذاكرة جماعية مركزة')}</div>
           <div style="font-size:.74rem;color:var(--ink3);margin-top:.3rem">المؤسس: ${escapeHTML(room.hostName || 'طالب')}${escapeHTML(namesPreview ? ' • المتواجدون: ' + namesPreview : '')}</div>
         </div>
-        <button onclick="openStudyRoomModal(${jsArg(room.id)})" class="btn-primary" style="width:100%;padding:.6rem;font-size:.86rem;background:${isInside ? 'var(--amber)' : 'var(--green)'}">
-          ${isInside ? '🔓 العودة للغرفة المفتوحة' : '🚪 دخول الغرفة التفاعلية'}
-        </button>
+        <button onclick="openStudyRoomModal(${jsArg(room.id)})" class="btn-primary" style="width:100%;padding:.6rem;font-size:.86rem;background:${isInside ? 'var(--amber)' : 'var(--green)'}">${isInside ? ' العودة للغرفة المفتوحة' : ' دخول الغرفة التفاعلية'}</button>
       </div>`;
     }).join('');
   }, err => {
@@ -7432,7 +7693,7 @@ function renderPDFList(pdfsToRender) {
         </div>
       </div>
       <div style="display:flex;gap:6px;align-items:center">
-        <button onclick="openPDFInsideApp(${jsArg(pdf.id)})" style="background:var(--green);color:white;border:none;padding:7px 14px;border-radius:8px;font-size:.82rem;font-weight:700;cursor:pointer;font-family:Tajawal,sans-serif">📖 فتح ومذاكرة</button>
+        <button onclick="openPDFInsideApp(${jsArg(pdf.id)})" style="background:var(--green);color:white;border:none;padding:7px 14px;border-radius:8px;font-size:.82rem;font-weight:700;cursor:pointer;font-family:Tajawal,sans-serif">فتح ومذاكرة</button>
         <button onclick="deleteUserPDF(${jsArg(pdf.id)})" style="background:var(--red-light);color:var(--red);border:none;padding:7px 10px;border-radius:8px;font-size:.82rem;cursor:pointer">🗑️</button>
       </div>
     </div>
@@ -7747,11 +8008,19 @@ async function api(path,body,method){
  if(!response.ok){const messages={session_too_early:'لسه مكمّلتش 25 دقيقة على توقيت السيرفر.',room_too_early:'الغرفة محتاجة 10 دقايق.',daily_post_limit:'الحد اليومي 5 منشورات.',slow_down:'استنى دقيقة قبل المحاولة.',set_profile_first:'احفظ اسم المجتمع الأول.',sign_in_required:'سجّل دخول الأول.',origin_not_allowed:'عنوان الموقع مش مسموح في إعدادات السيرفر.',invalid_text:'راجع طول النص. العنوان 3 حروف على الأقل.',message_limit:'وصلت لحد الرسائل. جرّب بعد ساعة.',service_unavailable:'الخدمة مش متاحة دلوقتي. جرّب بعد شوية.',ai_daily_limit:'وصلت لحد 12 طلب النهارده. بيتجدد 00:00 UTC.',ai_capacity:'الحصة المشتركة لطلبات النهارده خلصت. جرّب بكرة.',ai_unavailable:'المساعد مش متاح مؤقتاً. جرّب لاحقاً.',ai_quota_or_unavailable:'حصة AI خلصت أو الخدمة مش متاحة مؤقتاً. مفيش رسوم أو ترقية تلقائية.',invalid_chat:'اختصر المحادثة أو ابدأ محادثة جديدة.'};throw Error(messages[data.error]||'تعذر تنفيذ الطلب: '+data.error);}
  return data;
 }
+function myAccountStars(){try{return Math.max(0,Math.floor(Number(typeof userStars!=='undefined'?userStars:localStorage.getItem('userStars')||0)||0));}catch(e){return 0;}}
+async function syncAccountStars(){
+ try{const u=current();if(!u||u.isAnonymous)return;
+  await api('/stars',{stars:myAccountStars()});
+ }catch(e){}
+}
+window._syncAccountStars=syncAccountStars;
 async function refresh(){
+ await syncAccountStars();
  const [me,posts,board]=await Promise.all([api('/me'),api('/posts'),api('/leaderboard')]);cache={me,items:posts.items,board:board.items};draw();
 }
 let currentTab='leaderboard';
-const CLASSIC_TEMPLATE="  <div class=\"page\" id=\"page-community\">\n    <div class=\"page-header\">\n      <h1 class=\"page-title\">🏆 المجتمع ولوحة المتصدرين</h1>\n      <p class=\"page-sub\">نافس زمايلك في المذاكرة وشارك بطاقات المراجعة</p>\n    </div>\n\n    <div class=\"filter-tabs\" style=\"margin-bottom:1.25rem;flex-wrap:wrap\">\n      <button class=\"filter-tab active\" onclick=\"switchCommTab('leaderboard', this)\">🥇 لوحة المتصدرين</button>\n      <button class=\"filter-tab\" onclick=\"switchCommTab('decks', this)\">🃏 مكتبة البطاقات التشاركية</button>\n      <button class=\"filter-tab\" onclick=\"switchCommTab('notes', this)\">📚 ملخصات المجتمع</button>\n      <button class=\"filter-tab\" onclick=\"switchCommTab('rooms', this)\">🟢 غرف التركيز الحية</button>\n    <button class=\"filter-tab\">🔥 تحدي صديق</button>\n        </div>\n\n    <div id=\"comm-leaderboard\">\n      <div class=\"card\" style=\"margin-bottom:1rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.75rem\">\n        <div>\n          <div style=\"font-weight:700;font-size:.95rem;color:var(--ink)\">شارك تقدمك في لوحة الشرف! 🚀</div>\n          <div style=\"font-size:.78rem;color:var(--ink3)\">الترتيب بنقاط المنافسة وجلسات السيرفر، منفصلة عن نجومك الشخصية</div>\n        </div>\n        <button class=\"btn-primary\" onclick=\"syncMyScoreToLeaderboard()\" style=\"font-size:.85rem;padding:.6rem 1.1rem\">🔄 تحديث لوحة الشرف</button>\n      </div>\n      <div id=\"serverControls\"></div><div class=\"card\" id=\"leaderboardList\">\n        <div class=\"empty-state\"><div class=\"empty-icon\">🏆</div><div class=\"empty-text\">اضغط \"تحديث مركزي\" لعرض المتصدرين</div></div>\n      </div>\n    </div>\n\n    <div id=\"comm-decks\" style=\"display:none\">\n      <div class=\"card\" style=\"margin-bottom:1rem\">\n        <div class=\"section-head\" style=\"margin-bottom:.75rem\">\n          <h2 class=\"section-title\">📤 انشر بطاقاتك ليستفيد منها غيرك </h2>\n        </div>\n        <div style=\"display:flex;gap:.6rem;flex-wrap:wrap\">\n          <input id=\"shareDeckTitle\" class=\"input-field\" placeholder=\"عنوان المجموعة (مثال: أحياء - الباب الأول)...\" style=\"flex:2\">\n          <button class=\"btn-primary\" onclick=\"publishMyDeckToCommunity()\">نشر للمجتمع 🚀</button>\n        </div>\n      </div>\n      <div id=\"communityDecksList\" style=\"display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:1rem\"></div>\n    </div>\n\n    <!-- SHARED COMMUNITY NOTES -->\n    <div id=\"comm-notes\" style=\"display:none\">\n      <div class=\"card\" style=\"margin-bottom:1rem\">\n        <div class=\"section-head\" style=\"margin-bottom:.75rem\">\n          <h2 class=\"section-title\">📤 انشر ملخص أو قوانين مادة لزمايلك </h2>\n        </div>\n        <div style=\"display:flex;gap:.6rem;flex-wrap:wrap;margin-bottom:.6rem\">\n          <input id=\"commNoteTitle\" class=\"input-field\" placeholder=\"عنوان الملخص (مثال: قوانين الكهرباء - فيزياء)...\" style=\"flex:2\">\n          <select id=\"commNoteSubj\" class=\"select-field\" style=\"flex:1\">\n            <option value=\"عام\">📚 عام</option>\n            <option value=\"عربي\">عربي</option>\n            <option value=\"إنجليزي\">إنجليزي</option>\n            <option value=\"فرنساوي\">فرنساوي</option>\n            <option value=\"رياضيات\">رياضيات</option>\n            <option value=\"فيزياء\">فيزياء</option>\n            <option value=\"كيمياء\">كيمياء</option>\n            <option value=\"أحياء\">أحياء</option>\n            <option value=\"علوم متكاملة\">علوم متكاملة</option>\n            <option value=\"تاريخ\">تاريخ</option>\n            <option value=\"جغرافيا\">جغرافيا</option>\n            <option value=\"فلسفة ومنطق\">فلسفة ومنطق</option>\n          </select>\n        </div>\n        <textarea id=\"commNoteContent\" placeholder=\"اكتب الملخص أو أهم التريكات هنا...\" style=\"width:100%;min-height:90px;padding:.75rem;border:1px solid var(--border);border-radius:10px;font-family:Tajawal,sans-serif;font-size:.9rem;background:var(--surface2);color:var(--ink);outline:none;margin-bottom:.6rem\"></textarea>\n        <button class=\"btn-primary\" onclick=\"publishCommunityNote()\">نشر الملخص للمجتمع 🚀</button>\n      </div>\n      <div id=\"communityNotesList\" style=\"display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:1rem\"></div>\n    </div>\n\n    <!-- LIVE STUDY ROOMS -->\n    <div id=\"comm-rooms\" style=\"display:none\">\n      <div class=\"card\" style=\"margin-bottom:1rem;background:linear-gradient(135deg,var(--green-light),var(--surface));border-color:var(--green)\">\n        <div style=\"display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.75rem\">\n          <div>\n            <div style=\"font-family:Cairo,sans-serif;font-weight:900;font-size:1.15rem;color:var(--green)\">🎧 غرف المذاكرة الحية والأبطال المتصلين</div>\n            <div style=\"font-size:.82rem;color:var(--ink2);margin-top:.2rem\">أنشئ غرفة مذاكرة جماعية لزمايلك أو سجّل المادة اللي بتفرمها دلوقتي!</div>\n          </div>\n          <button class=\"btn-primary\" data-action=\"room\" style=\"background:var(--amber)\">➕ إنشاء غرفة مذاكرة جديدة</button>\n        </div>\n        <div style=\"display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.85rem\"><input id=\"serverRoom\" class=\"input-field\" maxlength=\"100\" placeholder=\"اسم الغرفة\" aria-label=\"اسم الغرفة\"><input id=\"serverGoal\" class=\"input-field\" maxlength=\"200\" placeholder=\"هدف الغرفة\" aria-label=\"هدف الغرفة\"></div><div style=\"display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.85rem\">\n          <input id=\"studyRoomStatus\" class=\"input-field\" placeholder=\"بتذاكر إيه دلوقتي؟ (مثال: بفرم الباب التاني كيمياء 🔥)...\" style=\"flex:2;background:var(--surface)\">\n          <button class=\"btn-primary\" onclick=\"joinLiveStudyRoom()\">سجّل حالتي دلوقتي ✋</button>\n        </div>\n      </div>\n\n      <!-- غرف المذاكرة الجماعية -->\n      <div class=\"card\" style=\"margin-bottom:1rem\">\n        <div class=\"section-head\" style=\"margin-bottom:.75rem\">\n          <h2 class=\"section-title\">🏛️ غرف المذاكرة النشطة (انضم لزملائك)</h2>\n        </div>\n        <div id=\"rooms-list\" style=\"display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:.75rem\"></div>\n      </div>\n\n      <!-- الطلاب المتصلين حالياً -->\n      <div class=\"section-head\" style=\"margin-bottom:.75rem\">\n        <h2 class=\"section-title\">🟢 أبطال بيذاكروا في اللحظة دي</h2>\n      </div>\n      <div id=\"liveStudyRoomsList\" style=\"display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:.85rem\"></div>\n    </div>\n<div id=\"comm-streak\" style=\"display:none\">\n      <div class=\"card\" style=\"margin-bottom:1rem;background:linear-gradient(135deg,var(--amber-light),var(--surface));border-color:var(--amber)\">\n        <div style=\"display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.75rem\">\n          <div>\n            <div style=\"font-family:Cairo,sans-serif;font-weight:900;font-size:1.15rem;color:var(--amber)\">🔥 سلسلة التحدي المشترك</div>\n            <div style=\"font-size:.82rem;color:var(--ink2);margin-top:.2rem\">اتحدى صاحبك: كل يوم تذاكروا الاتنين 25 دقيقة تركيز على الأقل، السلسلة بتكبر. حد فيكم فوّت يوم؟ السلسلة بتقع! خصوصيتك محفوظة: صاحبك يشوف بس ذاكرت ولا لأ، من غير مواد ولا مهام ولا تفاصيل.</div>\n          </div>\n        </div>\n      </div>\n\n      <div id=\"streakSetup\" style=\"display:none\">\n        <div style=\"display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1rem\">\n          <div class=\"card\">\n            <div style=\"font-family:Cairo,sans-serif;font-weight:900;font-size:1rem;color:var(--ink);margin-bottom:.35rem\">🚀 ابدأ تحدي جديد</div>\n            <div style=\"font-size:.8rem;color:var(--ink3);margin-bottom:.75rem;line-height:1.7\">هيطلعلك كود دعوة، ابعته لصاحبك يدخل بيه من عنده. الكود صالح 48 ساعة وبيشتغل مرة واحدة بس</div>\n            <button class=\"btn-primary\" onclick=\"createFriendInvite()\" style=\"width:100%;background:var(--amber)\">⚡ اعمل كود دعوة</button>\n          </div>\n          <div class=\"card\">\n            <div style=\"font-family:Cairo,sans-serif;font-weight:900;font-size:1rem;color:var(--ink);margin-bottom:.35rem\">🤝 عندك كود من صاحبك؟</div>\n            <div style=\"font-size:.8rem;color:var(--ink3);margin-bottom:.75rem;line-height:1.7\">اكتبه هنا، وبدخولك أنت وافقت على التحدي وعلى إنه يشوف أيام مذاكرتك (نعم/لا فقط)</div>\n            <div style=\"display:flex;gap:.5rem\">\n              <input id=\"streakJoinCode\" class=\"input-field\" placeholder=\"مثال: K7M2QP\" maxlength=\"6\" style=\"flex:1;text-align:center;letter-spacing:.35em;font-weight:800;text-transform:uppercase\">\n              <button class=\"btn-primary\" onclick=\"acceptFriendInvite()\">اقبل التحدي</button>\n            </div>\n          </div>\n        </div>\n      </div>\n\n      <div id=\"streakPending\" style=\"display:none\">\n        <div class=\"card\" style=\"text-align:center;border:1.5px dashed var(--amber)\">\n          <div style=\"font-size:.85rem;color:var(--ink3);font-weight:700\">⏳ مستني صاحبك يدخل بالكود ده</div>\n          <div id=\"streakPendingCode\" style=\"font-family:monospace;font-weight:900;font-size:2.6rem;color:var(--amber);letter-spacing:.4em;margin:.75rem 0\"></div>\n          <div style=\"font-size:.78rem;color:var(--ink3);margin-bottom:.85rem\">ابعته له في أي مكان — أول ما يدخله هيبدأ التحدي ويظهر هنا</div>\n          <div style=\"display:flex;gap:.5rem;justify-content:center;flex-wrap:wrap\">\n            <button class=\"btn-primary\" onclick=\"copyStreakCode()\" style=\"background:var(--amber)\">📋 نسخ الكود</button>\n            <button class=\"btn-sm\" onclick=\"leaveFriendStreak(true)\" style=\"border-color:var(--red);color:var(--red)\">إلغاء الدعوة</button>\n          </div>\n        </div>\n      </div>\n\n      <div id=\"streakActive\" style=\"display:none\">\n        <div class=\"card\" style=\"margin-bottom:1rem;text-align:center;border:1.5px solid var(--amber)\">\n          <div style=\"font-size:.8rem;color:var(--ink3);font-weight:700\">🔥 السلسلة المشتركة</div>\n          <div id=\"streakBigNum\" style=\"font-family:Cairo,sans-serif;font-weight:900;font-size:3.6rem;color:var(--amber);line-height:1.2\">0</div>\n          <div style=\"font-size:.85rem;color:var(--ink2);font-weight:700\">يوم مذاكرة متتالي مع بعض</div>\n          <div id=\"streakTodayLine\" style=\"font-size:.78rem;color:var(--ink3);margin-top:.4rem\"></div>\n          <div id=\"streakWeekDots\" style=\"display:flex;justify-content:center;gap:.4rem;margin-top:.85rem;flex-wrap:wrap\"></div>\n        </div>\n\n        <div id=\"streakMembers\" style=\"display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:.75rem;margin-bottom:1rem\"></div>\n\n        <div class=\"card\">\n          <div style=\"display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.6rem\">\n            <div>\n              <div style=\"font-size:.82rem;font-weight:800;color:var(--ink)\">التحدي شغال ✅</div>\n              <div id=\"streakSyncLine\" style=\"font-size:.72rem;color:var(--ink3);margin-top:.2rem\">صاحبك يشوف بس إنك ذاكرت ولا لأ — من غير أي تفاصيل تانية</div>\n            </div>\n            <div style=\"display:flex;gap:.5rem;flex-wrap:wrap\">\n              <button class=\"btn-sm\" onclick=\"refreshFriendStreak()\">🔄 تحديث</button>\n              <button class=\"btn-sm\" onclick=\"leaveFriendStreak()\" style=\"border-color:var(--red);color:var(--red)\">🚪 إنهاء التحدي</button>\n            </div>\n          </div>\n        </div>\n      </div>\n    </div>\n  </div>\n";
+const CLASSIC_TEMPLATE="  <div class=\"page\" id=\"page-community\">\n    <div class=\"page-header\">\n      <h1 class=\"page-title\">🏆 المجتمع ولوحة المتصدرين</h1>\n      <p class=\"page-sub\">نافس زمايلك في المذاكرة وشارك بطاقات المراجعة</p>\n    </div>\n\n    <div class=\"filter-tabs\" style=\"margin-bottom:1.25rem;flex-wrap:wrap\">\n      <button class=\"filter-tab active\" onclick=\"switchCommTab('leaderboard', this)\">لوحة المتصدرين</button>\n      <button class=\"filter-tab\" onclick=\"switchCommTab('decks', this)\">مكتبة البطاقات التشاركية</button>\n      <button class=\"filter-tab\" onclick=\"switchCommTab('notes', this)\">ملخصات المجتمع</button>\n      <button class=\"filter-tab\" onclick=\"switchCommTab('rooms', this)\">غرف التركيز الحية</button>\n    <button class=\"filter-tab\">تحدي صديق</button>\n        </div>\n\n    <div id=\"comm-leaderboard\">\n      <div class=\"card\" style=\"margin-bottom:1rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.75rem\">\n        <div>\n          <div style=\"font-weight:700;font-size:.95rem;color:var(--ink)\">شارك تقدمك في لوحة الشرف! 🚀</div>\n          <div style=\"font-size:.78rem;color:var(--ink3)\">الترتيب بعدد نجوم حسابك (رصيدك الحالي) — مش بجلسات التركيز</div>\n        </div>\n        <button class=\"btn-primary\" data-action=\"refresh\" style=\"font-size:.85rem;padding:.6rem 1.1rem\">تحديث لوحة الشرف</button>\n      </div>\n      <div id=\"serverControls\"></div><div class=\"card\" id=\"leaderboardList\">\n        <div class=\"empty-state\"><div class=\"empty-icon\">🏆</div><div class=\"empty-text\">اضغط \"تحديث مركزي\" لعرض المتصدرين</div></div>\n      </div>\n    </div>\n\n    <div id=\"comm-decks\" style=\"display:none\">\n      <div class=\"card\" style=\"margin-bottom:1rem\">\n        <div class=\"section-head\" style=\"margin-bottom:.75rem\">\n          <h2 class=\"section-title\">📤 انشر بطاقاتك ليستفيد منها غيرك </h2>\n        </div>\n        <div style=\"display:flex;gap:.6rem;flex-wrap:wrap\">\n          <input id=\"shareDeckTitle\" class=\"input-field\" placeholder=\"عنوان المجموعة (مثال: أحياء - الباب الأول)...\" style=\"flex:2\">\n          <button class=\"btn-primary\" onclick=\"publishMyDeckToCommunity()\">نشر للمجتمع</button>\n        </div>\n      </div>\n      <div id=\"communityDecksList\" style=\"display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:1rem\"></div>\n    </div>\n\n    <!-- SHARED COMMUNITY NOTES -->\n    <div id=\"comm-notes\" style=\"display:none\">\n      <div class=\"card\" style=\"margin-bottom:1rem\">\n        <div class=\"section-head\" style=\"margin-bottom:.75rem\">\n          <h2 class=\"section-title\">📤 انشر ملخص أو قوانين مادة لزمايلك </h2>\n        </div>\n        <div style=\"display:flex;gap:.6rem;flex-wrap:wrap;margin-bottom:.6rem\">\n          <input id=\"commNoteTitle\" class=\"input-field\" placeholder=\"عنوان الملخص (مثال: قوانين الكهرباء - فيزياء)...\" style=\"flex:2\">\n          <select id=\"commNoteSubj\" class=\"select-field\" style=\"flex:1\">\n            <option value=\"عام\">📚 عام</option>\n            <option value=\"عربي\">عربي</option>\n            <option value=\"إنجليزي\">إنجليزي</option>\n            <option value=\"فرنساوي\">فرنساوي</option>\n            <option value=\"رياضيات\">رياضيات</option>\n            <option value=\"فيزياء\">فيزياء</option>\n            <option value=\"كيمياء\">كيمياء</option>\n            <option value=\"أحياء\">أحياء</option>\n            <option value=\"علوم متكاملة\">علوم متكاملة</option>\n            <option value=\"تاريخ\">تاريخ</option>\n            <option value=\"جغرافيا\">جغرافيا</option>\n            <option value=\"فلسفة ومنطق\">فلسفة ومنطق</option>\n          </select>\n        </div>\n        <textarea id=\"commNoteContent\" placeholder=\"اكتب الملخص أو أهم التريكات هنا...\" style=\"width:100%;min-height:90px;padding:.75rem;border:1px solid var(--border);border-radius:10px;font-family:Tajawal,sans-serif;font-size:.9rem;background:var(--surface2);color:var(--ink);outline:none;margin-bottom:.6rem\"></textarea>\n        <button class=\"btn-primary\" onclick=\"publishCommunityNote()\">نشر الملخص للمجتمع</button>\n      </div>\n      <div id=\"communityNotesList\" style=\"display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:1rem\"></div>\n    </div>\n\n    <!-- LIVE STUDY ROOMS -->\n    <div id=\"comm-rooms\" style=\"display:none\">\n      <div class=\"card\" style=\"margin-bottom:1rem;background:linear-gradient(135deg,var(--green-light),var(--surface));border-color:var(--green)\">\n        <div style=\"display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.75rem\">\n          <div>\n            <div style=\"font-family:Cairo,sans-serif;font-weight:900;font-size:1.15rem;color:var(--green)\">🎧 غرف المذاكرة الحية والأبطال المتصلين</div>\n            <div style=\"font-size:.82rem;color:var(--ink2);margin-top:.2rem\">أنشئ غرفة مذاكرة جماعية لزمايلك أو سجّل المادة اللي بتفرمها دلوقتي!</div>\n          </div>\n          <button class=\"btn-primary\" data-action=\"room\" style=\"background:var(--amber)\">إنشاء غرفة مذاكرة جديدة</button>\n        </div>\n        <div style=\"display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.85rem\"><input id=\"serverRoom\" class=\"input-field\" maxlength=\"100\" placeholder=\"اسم الغرفة\" aria-label=\"اسم الغرفة\"><input id=\"serverGoal\" class=\"input-field\" maxlength=\"200\" placeholder=\"هدف الغرفة\" aria-label=\"هدف الغرفة\"></div><div style=\"display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.85rem\">\n          <input id=\"studyRoomStatus\" class=\"input-field\" placeholder=\"بتذاكر إيه دلوقتي؟ (مثال: بفرم الباب التاني كيمياء 🔥)...\" style=\"flex:2;background:var(--surface)\">\n          <button class=\"btn-primary\" onclick=\"joinLiveStudyRoom()\">سجّل حالتي دلوقتي</button>\n        </div>\n      </div>\n\n      <!-- غرف المذاكرة الجماعية -->\n      <div class=\"card\" style=\"margin-bottom:1rem\">\n        <div class=\"section-head\" style=\"margin-bottom:.75rem\">\n          <h2 class=\"section-title\">🏛️ غرف المذاكرة النشطة (انضم لزملائك)</h2>\n        </div>\n        <div id=\"rooms-list\" style=\"display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:.75rem\"></div>\n      </div>\n\n      <!-- الطلاب المتصلين حالياً -->\n      <div class=\"section-head\" style=\"margin-bottom:.75rem\">\n        <h2 class=\"section-title\">🟢 أبطال بيذاكروا في اللحظة دي</h2>\n      </div>\n      <div id=\"liveStudyRoomsList\" style=\"display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:.85rem\"></div>\n    </div>\n<div id=\"comm-streak\" style=\"display:none\">\n      <div class=\"card\" style=\"margin-bottom:1rem;background:linear-gradient(135deg,var(--amber-light),var(--surface));border-color:var(--amber)\">\n        <div style=\"display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.75rem\">\n          <div>\n            <div style=\"font-family:Cairo,sans-serif;font-weight:900;font-size:1.15rem;color:var(--amber)\">🔥 سلسلة التحدي المشترك</div>\n            <div style=\"font-size:.82rem;color:var(--ink2);margin-top:.2rem\">اتحدى صاحبك: كل يوم تذاكروا الاتنين 25 دقيقة تركيز على الأقل، السلسلة بتكبر. حد فيكم فوّت يوم؟ السلسلة بتقع! خصوصيتك محفوظة: صاحبك يشوف بس ذاكرت ولا لأ، من غير مواد ولا مهام ولا تفاصيل.</div>\n          </div>\n        </div>\n      </div>\n\n      <div id=\"streakSetup\" style=\"display:none\">\n        <div style=\"display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1rem\">\n          <div class=\"card\">\n            <div style=\"font-family:Cairo,sans-serif;font-weight:900;font-size:1rem;color:var(--ink);margin-bottom:.35rem\">🚀 ابدأ تحدي جديد</div>\n            <div style=\"font-size:.8rem;color:var(--ink3);margin-bottom:.75rem;line-height:1.7\">هيطلعلك كود دعوة، ابعته لصاحبك يدخل بيه من عنده. الكود صالح 48 ساعة وبيشتغل مرة واحدة بس</div>\n            <button class=\"btn-primary\" onclick=\"createFriendInvite()\" style=\"width:100%;background:var(--amber)\">اعمل كود دعوة</button>\n          </div>\n          <div class=\"card\">\n            <div style=\"font-family:Cairo,sans-serif;font-weight:900;font-size:1rem;color:var(--ink);margin-bottom:.35rem\">🤝 عندك كود من صاحبك؟</div>\n            <div style=\"font-size:.8rem;color:var(--ink3);margin-bottom:.75rem;line-height:1.7\">اكتبه هنا، وبدخولك أنت وافقت على التحدي وعلى إنه يشوف أيام مذاكرتك (نعم/لا فقط)</div>\n            <div style=\"display:flex;gap:.5rem\">\n              <input id=\"streakJoinCode\" class=\"input-field\" placeholder=\"مثال: K7M2QP\" maxlength=\"6\" style=\"flex:1;text-align:center;letter-spacing:.35em;font-weight:800;text-transform:uppercase\">\n              <button class=\"btn-primary\" onclick=\"acceptFriendInvite()\">اقبل التحدي</button>\n            </div>\n          </div>\n        </div>\n      </div>\n\n      <div id=\"streakPending\" style=\"display:none\">\n        <div class=\"card\" style=\"text-align:center;border:1.5px dashed var(--amber)\">\n          <div style=\"font-size:.85rem;color:var(--ink3);font-weight:700\">⏳ مستني صاحبك يدخل بالكود ده</div>\n          <div id=\"streakPendingCode\" style=\"font-family:monospace;font-weight:900;font-size:2.6rem;color:var(--amber);letter-spacing:.4em;margin:.75rem 0\"></div>\n          <div style=\"font-size:.78rem;color:var(--ink3);margin-bottom:.85rem\">ابعته له في أي مكان — أول ما يدخله هيبدأ التحدي ويظهر هنا</div>\n          <div style=\"display:flex;gap:.5rem;justify-content:center;flex-wrap:wrap\">\n            <button class=\"btn-primary\" onclick=\"copyStreakCode()\" style=\"background:var(--amber)\">نسخ الكود</button>\n            <button class=\"btn-sm\" onclick=\"leaveFriendStreak(true)\" style=\"border-color:var(--red);color:var(--red)\">إلغاء الدعوة</button>\n          </div>\n        </div>\n      </div>\n\n      <div id=\"streakActive\" style=\"display:none\">\n        <div class=\"card\" style=\"margin-bottom:1rem;text-align:center;border:1.5px solid var(--amber)\">\n          <div style=\"font-size:.8rem;color:var(--ink3);font-weight:700\">🔥 السلسلة المشتركة</div>\n          <div id=\"streakBigNum\" style=\"font-family:Cairo,sans-serif;font-weight:900;font-size:3.6rem;color:var(--amber);line-height:1.2\">0</div>\n          <div style=\"font-size:.85rem;color:var(--ink2);font-weight:700\">يوم مذاكرة متتالي مع بعض</div>\n          <div id=\"streakTodayLine\" style=\"font-size:.78rem;color:var(--ink3);margin-top:.4rem\"></div>\n          <div id=\"streakWeekDots\" style=\"display:flex;justify-content:center;gap:.4rem;margin-top:.85rem;flex-wrap:wrap\"></div>\n        </div>\n\n        <div id=\"streakMembers\" style=\"display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:.75rem;margin-bottom:1rem\"></div>\n\n        <div class=\"card\">\n          <div style=\"display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.6rem\">\n            <div>\n              <div style=\"font-size:.82rem;font-weight:800;color:var(--ink)\">التحدي شغال ✅</div>\n              <div id=\"streakSyncLine\" style=\"font-size:.72rem;color:var(--ink3);margin-top:.2rem\">صاحبك يشوف بس إنك ذاكرت ولا لأ — من غير أي تفاصيل تانية</div>\n            </div>\n            <div style=\"display:flex;gap:.5rem;flex-wrap:wrap\">\n              <button class=\"btn-sm\" onclick=\"refreshFriendStreak()\">تحديث</button>\n              <button class=\"btn-sm\" onclick=\"leaveFriendStreak()\" style=\"border-color:var(--red);color:var(--red)\">إنهاء التحدي</button>\n            </div>\n          </div>\n        </div>\n      </div>\n    </div>\n  </div>\n";
 function postCards(items,u){return items.map(post=>{
  const mine=post.authorUid===u.uid,member=post.participants?.[u.uid];
  return `<article class="card" style="padding:1rem;margin:1rem 0;overflow-wrap:anywhere"><h3>${esc(post.title||post.name)}</h3><p>بواسطة ${esc(post.authorName)}</p>${post.type==='note'?`<p style="white-space:pre-wrap">${esc(post.content)}</p><button class="btn-sm" data-action="like" data-id="${esc(post.id)}">إعجاب (${esc(post.likes)})</button>`:post.type==='deck'?`<p>${post.cards.length} بطاقة</p><details><summary>عرض البطاقات</summary>${post.cards.map(c=>`<p><b>${esc(c.q)}</b><br>${esc(c.a)}</p>`).join('')}</details><label>التقييم <select id="rate-${esc(post.id)}" aria-label="تقييم البطاقات"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label><button class="btn-sm" data-action="rate" data-id="${esc(post.id)}">حفظ التقييم</button>`:`<p>الهدف: ${esc(post.goal)}</p><p>الأعضاء (${Object.keys(post.participants||{}).length}): ${Object.values(post.participants||{}).map(m=>esc(m.name)+(m.status==='done'?' ✅':'')).join('، ')}</p>${member?`<button class="btn-sm" data-action="roomFinish" data-id="${esc(post.id)}">خلصت مذاكرة (بدون نقاط إضافية)</button> <button class="btn-sm" data-action="leave" data-id="${esc(post.id)}">خروج من الغرفة</button>`:`<button class="btn-primary" data-action="join" data-id="${esc(post.id)}">دخول الغرفة</button>`}<div>${(post.messages||[]).map(m=>`<p><b>${esc(m.author)}:</b> ${esc(m.text)}</p>`).join('')}</div>${member?`<input id="msg-${esc(post.id)}" class="input-field" maxlength="500" placeholder="رسالة للغرفة" aria-label="رسالة الغرفة"><button class="btn-sm" data-action="message" data-id="${esc(post.id)}">إرسال للغرفة</button>`:''}`}
@@ -7773,10 +8042,10 @@ function draw(){
  const me=cache.me,p=me?.profile;
  el('serverControls').innerHTML=`<div class="card" style="margin-bottom:1rem"><details><summary style="cursor:pointer;font-weight:700;color:var(--green)">⚙️ اسمك والظهور في لوحة الشرف</summary><div style="margin-top:.8rem"><input class="input-field" id="serverName" maxlength="60" aria-label="اسم المجتمع" value="${esc(p?.name||localStorage.getItem('userName')||'')}"><label style="display:block;margin:.75rem 0"><input id="serverListed" type="checkbox" ${p?.listed?'checked':''}> أظهر اسمي ونقاطي وحالة المذاكرة في الترتيب</label><button class="btn-primary" data-action="profile">حفظ اسم المجتمع</button><p style="font-size:.78rem;color:var(--ink3)">اسمك يظهر مع أي منشور أو تعليق تنشره حتى لو الترتيب مقفول.</p></div></details></div><div class="card" style="margin-bottom:1rem;display:flex;align-items:center;justify-content:space-between;gap:.75rem;flex-wrap:wrap"><div><div style="font-weight:700;color:var(--green)">🍅 جلسة المنافسة · ${esc(me?.stars||0)} ⭐</div><div style="font-size:.78rem;color:var(--ink3);margin-top:.3rem">+10 بعد 25 دقيقة، حتى 80 يومياً UTC. بدون نقاط للنشر أو الضغط.</div></div><div>${me?.active?'<button class="btn-primary" data-action="finish">إنهاء الجلسة وطلب النقاط</button> <button class="btn-sm" data-action="cancel">إلغاء</button>':'<button class="btn-primary" data-action="start">ابدأ جلسة 25 دقيقة</button>'}</div><div style="font-size:.75rem;color:var(--ink3);width:100%">جلسة منفصلة عن المؤقت الشخصي، تنتهي بدون نقاط بعد ساعتين. الزمن ليس إثباتاً للمذاكرة. النجوم القديمة لم تتغير.</div></div>`;
  const medals=['🥇','🥈','🥉'];
- el('leaderboardList').innerHTML=cache.board.length?cache.board.map((d,i)=>`<div style="display:flex;align-items:center;gap:.85rem;padding:.75rem;border-bottom:1px solid var(--border);background:${i<3?'var(--amber-light)':'transparent'};border-radius:${i<3?'10px':'0'};margin-bottom:${i<3?'.4rem':'0'}"><div style="font-family:Cairo,sans-serif;font-weight:900;font-size:1.15rem;width:32px;text-align:center;flex:none">${medals[i]||'#'+(i+1)}</div><div style="flex:1;min-width:0;overflow-wrap:anywhere"><div style="font-weight:700;font-size:.95rem;color:var(--ink)">${esc(d.name||'طالب')}</div><div style="font-size:.75rem;color:var(--ink3)">🍅 ${esc(d.pomoSessions||0)} جلسة منافسة مكتملة</div></div><div style="font-family:Cairo,sans-serif;font-weight:900;font-size:1.05rem;color:var(--amber);white-space:nowrap">⭐ ${esc(d.stars||0)}</div></div>`).join(''):'<div class="empty-state"><div class="empty-icon">🏆</div><div class="empty-text">مفيش متصدرين لسه، اختار إظهار اسمك وابدأ المنافسة!</div></div>';
+ el('leaderboardList').innerHTML=cache.board.length?cache.board.map((d,i)=>`<div style="display:flex;align-items:center;gap:.85rem;padding:.75rem;border-bottom:1px solid var(--border);background:${i<3?'var(--amber-light)':'transparent'};border-radius:${i<3?'10px':'0'};margin-bottom:${i<3?'.4rem':'0'}"><div style="font-family:Cairo,sans-serif;font-weight:900;font-size:1.15rem;width:32px;text-align:center;flex:none">${medals[i]||'#'+(i+1)}</div><div style="flex:1;min-width:0;overflow-wrap:anywhere"><div style="font-weight:700;font-size:.95rem;color:var(--ink)">${esc(d.name||'طالب')}</div><div style="font-size:.75rem;color:var(--ink3)">🍅 ${esc(d.pomoSessions||0)} جلسة تركيز</div></div><div style="font-family:Cairo,sans-serif;font-weight:900;font-size:1.05rem;color:var(--amber);white-space:nowrap">⭐ ${esc(d.stars||0)}</div></div>`).join(''):'<div class="empty-state"><div class="empty-icon">🏆</div><div class="empty-text">مفيش متصدرين لسه، اختار إظهار اسمك وابدأ المنافسة!</div></div>';
  const groups=[['deck','communityDecksList'],['note','communityNotesList'],['study_room','rooms-list']];
  for(const [type,id] of groups)el(id).innerHTML=postCards(cache.items.filter(p=>p.type===type),u)||'<div class="empty-state"><div class="empty-text">مفيش مشاركات لسه.</div></div>';
- const live=cache.board.filter(p=>p.currentStudyStatus);el('liveStudyRoomsList').innerHTML=live.map(p=>`<div class="card"><b>${esc(p.name)}</b><p>${esc(p.currentStudyStatus)}</p><button class="btn-sm" data-action="cheer" data-id="${esc(p.id)}">👏 شجّعه (${esc(p.cheers||0)})</button></div>`).join('')||'<p style="color:var(--ink3)">مفيش حالات مذاكرة ظاهرة دلوقتي.</p>';
+ const live=cache.board.filter(p=>p.currentStudyStatus);el('liveStudyRoomsList').innerHTML=live.map(p=>`<div class="card"><b>${esc(p.name)}</b><p>${esc(p.currentStudyStatus)}</p><button class="btn-sm" data-action="cheer" data-id="${esc(p.id)}">شجّعه (${esc(p.cheers||0)})</button></div>`).join('')||'<p style="color:var(--ink3)">مفيش حالات مذاكرة ظاهرة دلوقتي.</p>';
  const foot=document.createElement('p');foot.style='font-size:.75rem;color:var(--ink3);line-height:1.7;margin-top:1rem';foot.textContent='أحدث 6 مشاركات من المجتمع الجديد. التحديث يدوي، والمحتوى القديم لم يُنقل. حد النشر 5 في 24 ساعة، ولا توجد مراجعة محتوى آلية.';root.append(foot);
  root.onclick=event=>{const btn=event.target.closest('[data-action]');if(btn)act(btn.dataset.action,btn.dataset.id);};switchTab(currentTab);
 }
@@ -7785,6 +8054,7 @@ async function act(action,id){
  if(busy)return;busy=true;
  try{
  switch(action){
+ case 'refresh':await refresh();showToast('تم تحديث الترتيب بنجومك');break;
  case 'presence':await api('/presence',{text:el('studyRoomStatus').value});break;
  case 'cheer':await api('/cheer',{uid:id});break;
  case 'profile':await api('/profile',{name:el('serverName').value,listed:el('serverListed').checked});break;
@@ -8421,7 +8691,7 @@ function fcAiRenderPreview() {
       <input type="checkbox" ${c.keep ? 'checked' : ''} onchange="fcAiPending[${idx}].keep=this.checked" style="margin-top:.2rem">
       <span style="font-size:.8rem;color:var(--ink);line-height:1.6"><b>${escapeHTML(c.q)}</b><br><span style="color:var(--green)">${escapeHTML(c.a)}</span></span>
     </label>`).join('')}
-    <button class="btn-primary" onclick="fcAiSaveCards()" style="font-size:.85rem;padding:.6rem 1.2rem">💾 احفظ المختار في بطاقاتي</button>
+    <button class="btn-primary" onclick="fcAiSaveCards()" style="font-size:.85rem;padding:.6rem 1.2rem">احفظ المختار في بطاقاتي</button>
   </div>`;
 }
 
@@ -8584,7 +8854,7 @@ function renderPlanPage() {
       </div>
       <div style="display:flex;align-items:center;gap:.6rem">
         <div style="font-weight:800;font-size:.82rem;color:${color}">${label}</div>
-        <button onclick="deleteExam(${Number(e.id)});renderPlanPage()" style="border:none;background:none;cursor:pointer;color:var(--ink3);font-size:.85rem">✕</button>
+        <button onclick="deleteExam(${Number(e.id)});renderPlanPage()" style="border:none;background:none;cursor:pointer;color:var(--ink3);font-size:.85rem"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button>
       </div>
     </div>`;
   }).join('') : '<div style="text-align:center;padding:.75rem;color:var(--ink3);font-size:.85rem">مفيش امتحانات، أضف أول امتحان فوق عشان الخطة ترتّب أولوياتك</div>';
@@ -9118,7 +9388,7 @@ function renderPlanResult(plan, subs, unscheduled) {
   res.innerHTML = `
     <div class="card" style="border:1.5px solid var(--green)">
       <div class="section-head" style="margin-bottom:.75rem">
-        <h2 class="section-title">🗓️ خطتك لسبعة أيام</h2>
+        <h2 class="section-title">خطتك لسبعة أيام</h2>
         ${plan.source ? `<span style="font-size:.72rem;font-weight:700;padding:.25rem .6rem;border-radius:8px;${plan.source === 'ai' ? 'color:var(--green);background:var(--green-light)' : 'color:var(--ink3);background:var(--surface2)'}">${plan.source === 'ai' ? '✨ بالذكاء الاصطناعي' : '⚙️ النظام الأساسي'}</span>` : ''}
       </div>
       ${chips ? `<div style="display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:.75rem">${chips}</div>` : ''}
@@ -9130,9 +9400,9 @@ function renderPlanResult(plan, subs, unscheduled) {
       ${unsched > 0 ? `<div style="font-size:.75rem;color:var(--amber);margin:.6rem 0 0">⚠️ ${unsched} جلسة متلحقتش عشان ساعاتك قليلة أو الامتحانات قريبة، زوّد ساعاتك واعمل الخطة تاني.</div>` : ''}
       ${hasHistory ? `<div style="font-size:.75rem;color:var(--ink3);margin-top:.6rem">📊 في الأيام اللي فاتت: ${planArCount(doneCount, 'خلصت')}${doneCount && missedCount ? ' و' : ''}${planArCount(missedCount, 'فاتت')}. اللي فات بيتنقل لباقي الأسبوع تلقائياً.</div>` : ''}
       <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.85rem">
-        <button class="btn-primary" onclick="planAddTodayTasks()" style="font-size:.85rem;padding:.6rem 1.1rem">📋 أضف جلسات النهارده لمهامي</button>
-        <button class="btn-sm" onclick="generateWeeklyPlan()" style="font-size:.85rem;padding:.6rem 1.1rem">${hasHistory ? '🔄 حدّث باقي الأسبوع' : '🔄 اعمل الخطة تاني'}</button>
-        <button class="btn-sm" onclick="planClear()" style="color:var(--red);border-color:var(--red)">🗑️ مسح الخطة</button>
+        <button class="btn-primary" onclick="planAddTodayTasks()" style="font-size:.85rem;padding:.6rem 1.1rem">أضف جلسات النهارده لمهامي</button>
+        <button class="btn-sm" onclick="generateWeeklyPlan()" style="font-size:.85rem;padding:.6rem 1.1rem">${hasHistory ? ' حدّث باقي الأسبوع' : ' اعمل الخطة تاني'}</button>
+        <button class="btn-sm" onclick="planClear()" style="color:var(--red);border-color:var(--red)">مسح الخطة</button>
       </div>
       ${hasHistory ? '<p style="font-size:.72rem;color:var(--ink3);margin-top:.5rem">التحديث بيعيد تخطيط الأيام الجاية بس، على أساس اللي خلص واللي فات، والوقت اللي فضل النهارده.</p>' : ''}
       <p style="font-size:.72rem;color:var(--ink3);margin-top:.6rem">${plan.source === 'ai' ? 'الخطة دي اتبنت على امتحاناتك وساعاتك الفاضية ومستواك في كل مادة. كل جلسة 50 دقيقة تركيز.' : 'كل جلسة 50 دقيقة تركيز. التوزيع بيراعي قرب الامتحان ومستواك في المادة ومتوسط درجاتك، والمادة ما تتكررش أكتر من جلستين في نفس اليوم إلا لو مفيش غيرها.'}</p>
@@ -10054,7 +10324,7 @@ function wbRender() {
         </select>
         <input class="wb-time" type="time" lang="en-GB" value="${l.from}" data-wb="lesson-from" data-i="${i}" onchange="wbReadForm()" aria-label="بداية الدرس">
         <input class="wb-time" type="time" lang="en-GB" value="${l.to}" data-wb="lesson-to" data-i="${i}" onchange="wbReadForm()" aria-label="نهاية الدرس">
-        <button type="button" class="wb-chip" onclick="wbRemoveLesson(${i})" aria-label="امسح الدرس">✕</button>
+        <button type="button" class="wb-chip" onclick="wbRemoveLesson(${i})" aria-label="امسح الدرس"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button>
       </div>`).join('')
       : '<p style="font-size:.78rem;color:var(--ink3);margin:.2rem 0 .4rem;line-height:1.8">مفيش دروس مسجّلة. لو عندك سنتر أو درس خصوصي، ضيفه هنا عشان الخطة تحسبه ومتحطش جلسة في وقته.</p>';
   }
