@@ -2237,6 +2237,9 @@ function doLogin() {
  document.getElementById('registerBtn').style.display = tab==='register' ? 'block': 'none';
  document.getElementById('anonPanel').style.display = tab==='anon' ? 'block': 'none';
  document.getElementById('emailFields').style.display = tab==='anon' ? 'none': 'block';
+ /* «نسيت كلمة السر؟» ليها معنى في تبويب الدخول بس */
+ var fw = document.getElementById('forgotWrap');
+ if(fw) fw.style.display = tab==='login' ? 'block': 'none';
  ['tab-login','tab-register','tab-anon'].forEach(id =>{
  const btn = document.getElementById(id);
  btn.style.background = id === 'tab-'+tab ? 'var(--surface)': 'transparent';
@@ -2258,6 +2261,43 @@ function doLogin() {
   #page-dashboard .dash-head { gap: .4rem; margin-bottom: 1.3rem; }
   #page-dashboard .stats-row { margin-top: .65rem; }
 }
+</style>
+<style id="mz-fixes-20261225">
+/* ══ إصلاحات ٢٥/١٢ — سايدبار مجمّع، أيقونة الوضع، هيرو فاضي، شاشة الدخول ══ */
+
+/* السايدبار: مجموعات بعناوين صغيرة، وسكرول واحد بس (هو نفسه) */
+.nav-group{display:flex;flex-direction:column;gap:.02rem;margin-top:.42rem}
+.nav-group:first-of-type{margin-top:.1rem}
+.nav-group-label{font-size:.6rem;font-weight:800;color:var(--ink3);padding:.05rem .6rem .12rem;letter-spacing:0;opacity:.85}
+.sidebar{padding:1rem .8rem .75rem}
+.sidebar-logo{margin-bottom:.55rem;padding-bottom:.55rem}
+.sidebar .nav-item{padding:.36rem .6rem;font-size:.82rem;line-height:1.35;white-space:normal;text-align:right}
+.sidebar .nav-icon{width:17px;height:17px}
+.sidebar-bottom{padding-top:.5rem;position:sticky;bottom:-1px;background:var(--surface);z-index:2}
+.date-badge{padding:.4rem .5rem}
+.date-day{font-size:.95rem}
+.sidebar .nav-group-end{margin-top:.4rem;padding-top:.5rem;border-top:1px solid var(--border)}
+.sidebar{overscroll-behavior:contain}
+.sidebar::-webkit-scrollbar{width:6px}
+.sidebar::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--ink3) 28%,transparent);border-radius:99px}
+
+/* أيقونة الوضع: بتترسم فعلًا على الكمبيوتر والموبايل */
+.icon-btn > .ic{width:18px;height:18px;stroke-width:1.9}
+.mob-header-btn > .ic{width:20px;height:20px;stroke-width:1.9}
+
+/* المهمة الجاية وهي فاضية: متوسّطة، ومن غير العلامة الفاضية */
+.hero-chip:empty{display:none}
+.hero-empty{text-align:center;padding:1.55rem 1.35rem}
+.hero-empty .hero-head{justify-content:center}
+.hero-empty .hero-actions{justify-content:center}
+
+/* مساعد مُنَظَّمْ على نفس إزاحة باقي الصفحات */
+.ai-shell{max-width:none;margin:0}
+.ai-heading h2{font-size:var(--fs-title);line-height:1.45}
+
+/* درج «المزيد» على الموبايل */
+.mob-tile .mob-tile-lbl{text-align:center;white-space:normal;line-height:1.35}
+.mob-tile.mob-tile-wide{grid-column:1/-1;flex-direction:row;justify-content:center;gap:.55rem;padding:.85rem}
 </style>
 </head>
 <body>
@@ -2297,6 +2337,7 @@ var I18N_MAP = {
 "دروس يوتيوب": "YouTube Lessons",
 "خروج": "Log out",
 "إضافة": "Add",
+"+ ضيف": "+ Add",
 "تاريخ": "History",
 "جغرافيا": "Geography",
 "فلسفة ومنطق": "Philosophy & Logic",
@@ -2422,7 +2463,14 @@ var I18N_MAP = {
 "مهام متبقية": "Tasks left",
 "تم إنجازها": "Completed",
 "مهام اليوم": "Today's tasks",
-"لا توجد مهام بعد — أضف مهامك من قسم المهام": "No tasks yet, add your tasks from the Tasks section",
+"مفيش مهام لسه — ضيف مهامك من صفحة المهام": "No tasks yet, add your tasks from the Tasks page",
+"ضيف": "Add",
+"دي الساعات اللي الخطة بتمشي عليها — عدّلها براحتك. أول مرة بنجيبها من أسبوعك اللي فوق، وحط 0 لليوم المشغول خالص.": "These are the hours the plan works with — edit them as you like. The first time they come from your week above; put 0 for a fully busy day.",
+"مفيش امتحانات لسه — ضيف امتحانك الأول عشان تعرف الباقي كام يوم": "No exams yet — add your first exam to see the countdown.",
+"اختار ملف PDF من جهازك": "Choose a PDF file from your device",
+"مفيش امتحانات لسه — ضيف امتحانك الأول": "No exams yet, add your first exam",
+"ضيف امتحانك الأول": "Add your first exam",
+"من جدولك:": "From your week:",
 "تقدم المواد": "Subject progress",
 "تحديات اليوم": "Today's challenges",
 "أقرب امتحان": "Next exam",
@@ -2577,7 +2625,7 @@ var I18N_MAP = {
 "مسح": "Clear",
 "اكتب أي أفكار مشتتة هنا عشان تركز...": "Write any distracting thoughts here so you can focus...",
 "اضغط على أي خلية عشان تكتب فيها": "Tap any cell to write in it",
-"+ إضافة وقت": "+ Add time",
+"+ ضيف وقت": "+ Add time",
 "مسح الكل": "Clear all",
 "التعديلات بتتحفظ تلقائياً": "Changes save automatically",
 "الوقت": "Time",
@@ -3138,18 +3186,18 @@ var I18N_MAP = {
 "لوحة المالك": "Owner panel",
 "اللغة": "Language",
 "الموقع كله بيتحول إنجليزي، وترجع عربي في أي وقت.": "The whole site switches to English, and you can switch back to Arabic any time.",
-"لا توجد مهام هنا": "No tasks here",
-"لا مهام اليوم": "No tasks today",
-"أضف مهام لرؤية التقدم": "Add tasks to see progress",
+"مفيش مهام هنا": "No tasks here",
+"مفيش مهام النهارده": "No tasks today",
+"ضيف مهام عشان تشوف تقدمك": "Add tasks to see progress",
 "ضيف مادة لمهامك عشان تشوف تقدمك في كل مادة": "Add a subject to your tasks to see progress in each one",
 "تغيير حالة المهمة": "Change task status",
 "مفيش امتحانات مضافة": "No exams added",
 "مفيش مكافآت بعد — أضف أول مكافأة ليك": "No rewards yet, add your first reward",
 "مفيش امتحانات — أضف من قسم حسابي": "No exams, add one from My Account",
 "كل الامتحانات انتهت": "All exams are over",
-"الجدول فاضي — اضغط \"+ إضافة وقت\" عشان تبدأ": "The schedule is empty, tap \"+ Add time\" to start",
+"الجدول فاضي — اضغط \"+ ضيف وقت\" عشان تبدأ": "The schedule is empty, tap \"+ Add time\" to start",
 "مفيش مشاريع — أضف مشروعك الأول": "No projects, add your first project",
-"أضف مهام لرؤية الإحصائيات": "Add tasks to see analytics",
+"ضيف مهام عشان تشوف إحصائياتك": "Add tasks to see analytics",
 "أكمل تحديات عشان تكسب شارات": "Complete challenges to earn badges",
 "ملخص الأسبوع": "Week summary",
 "المهام المنجزة هذا الأسبوع": "Tasks completed this week",
@@ -3177,9 +3225,9 @@ var I18N_MAP = {
 "جاري البحث عن أبطال بيذاكروا دلوقتي...": "Looking for students studying right now...",
 "كن أول واحد يفتح غرفة التركيز دلوقتي ويشجّع زمايله!": "Be the first to open a focus room now and cheer on your classmates!",
 "تعذر تحميل الغرف الحية.": "Couldn't load the live rooms.",
-"لا توجد غرف جماعية نشطة حالياً — اضغط \"إنشاء غرفة مذاكرة جديدة\" وابدأ مع زمايلك!": "No active group rooms right now, tap \"Create a new study room\" and start with your classmates!",
+"مفيش غرف مذاكرة شغالة دلوقتي — اضغط \"إنشاء غرفة مذاكرة جديدة\" وابدأ مع زمايلك!": "No active group rooms right now, tap \"Create a new study room\" and start with your classmates!",
 "الغرفة فاضية حالياً": "The room is empty right now",
-"لا توجد ملازم أو كتب في هذا القسم حالياً": "No notes or books in this section right now",
+"مفيش ملازم أو كتب في القسم ده لسه": "No notes or books in this section right now",
 "مفيش ملازم في المكتبة، ارفع واحدة من صفحة PDF الأول": "No notes in the library, upload one from the PDF page first",
 "المساعد محتاج حساب": "The assistant needs an account",
 "اعمل حساب": "Create an account",
@@ -3316,6 +3364,7 @@ var I18N_RULES = [
  [/^أظهر الباقي \((\d+)\)$/, 'Show the rest ($1)'],
  [/^و (\d+) امتحان تاني قادم$/, 'and $1 more exam'],
  [/^متاح للخطة: (.+) في الأسبوع$/, function(m){ return 'Free for the plan: ' + T(m[1]) + ' a week'; }],
+ [/^من جدولك: (.+) في الأسبوع$/, function(m){ return 'From your week: ' + T(m[1]) + ' a week'; }],
  [/^(الأحد|الإثنين|الثلاثاء|الأربعاء|الخميس|الجمعة|السبت)\s+(.+)$/, function(m){ return T(m[1]) + ' ' + T(m[2]); }],
  [/^المجموع: (.+) ساعة في الأسبوع \((.+) جلسة (.+) د\)\.$/, function(m){ return 'Total: ' + m[1] + ' hours a week (' + m[2] + ' sessions of ' + m[3] + ' min).'; }],
  [/^امتحان بعد (\d+) يوم$/, 'Exam in $1 days'],
@@ -3652,6 +3701,7 @@ else i18nBoot();
  <div style="background:var(--surface);border:1px solid var(--border);border-radius:24px;padding:2.5rem 2rem;max-width:380px;width:90%;box-shadow:var(--shadow-md)">
  <div style="text-align:center;margin-bottom:1.5rem">
  <div style="font-family:Cairo,sans-serif;font-weight:900;font-size:2rem;color:var(--green);display:flex;align-items:center;justify-content:center;gap:.5rem"><span style="width:11px;height:11px;border-radius:50%;background:var(--green);display:inline-block"></span>مُنَظَّمْ</div>
+ <div style="font-size:.82rem;color:var(--ink3);margin-top:.55rem;line-height:1.75">كل مهامك وجدولك ووقت تركيزك في مكان واحد</div>
  </div>
  <div style="display:flex;background:var(--surface2);border-radius:12px;padding:3px;gap:3px;margin-bottom:1.5rem">
  <button id="tab-login" onclick="switchTab('login')" style="flex:1;padding:.5rem;border-radius:9px;border:none;font-family:Tajawal,sans-serif;font-size:.82rem;cursor:pointer;background:var(--surface);color:var(--green);font-weight:700">دخول</button>
@@ -3665,7 +3715,7 @@ else i18nBoot();
  <div id="loginBtn">
  <button onclick="doLogin()" style="width:100%;padding:.85rem;background:var(--green);color:white;border:none;border-radius:10px;font-family:Tajawal,sans-serif;font-weight:700;font-size:.95rem;cursor:pointer">دخول</button>
  </div>
- <div style="text-align:center;margin-top:.7rem">
+ <div id="forgotWrap" style="text-align:center;margin-top:.7rem">
       <button type="button" onclick="doPasswordReset()" style="border:none;background:none;color:var(--green);font-family:Tajawal,sans-serif;font-size:.82rem;font-weight:700;cursor:pointer;padding:.35rem .5rem">نسيت كلمة السر؟</button>
     </div>
     <div id="registerBtn" style="display:none">
@@ -3704,35 +3754,47 @@ else i18nBoot();
  </div>
  </div>
 
-<button class="nav-item active" onclick="goPage('dashboard',this)"><span class="nav-icon" aria-hidden="true"><svg class="ic"><use href="#i-home"/></svg></span>لوحة التحكم</button>
- <button class="nav-item nav-main" onclick="goPage('tasks',this)"><span class="nav-icon" aria-hidden="true"><svg class="ic"><use href="#i-tasks"/></svg></span>المهام</button>
- <button class="nav-item nav-main" onclick="goPage('pomodoro',this)"><span class="nav-icon" aria-hidden="true"><svg class="ic"><use href="#i-timer"/></svg></span>وقت التركيز</button>
- <button class="nav-item nav-extra" onclick="goPage('schedule',this)"><span class="nav-icon" aria-hidden="true"><svg class="ic"><use href="#i-calendar"/></svg></span>جدول المواد</button>
- <button class="nav-item nav-main" onclick="goPage('plan',this)"><span class="nav-icon" aria-hidden="true"><svg class="ic"><use href="#i-plan"/></svg></span>خطة الأسبوع</button>
- <button class="nav-item nav-main" onclick="goPage('flashcards',this)"><span class="nav-icon" aria-hidden="true"><svg class="ic"><use href="#i-cards"/></svg></span>بطاقات المراجعة</button>
- <button class="nav-item nav-extra" onclick="goPage('notes',this)"><span class="nav-icon" aria-hidden="true"><svg class="ic"><use href="#i-note"/></svg></span>ملاحظات المواد</button>
- <a class="nav-item nav-extra" href="kont-wakef.html" style="text-decoration:none">
+<div class="nav-group">
+ <div class="nav-group-label">يومي</div>
+ <button class="nav-item active" data-page="dashboard" onclick="goPage('dashboard',this)"><span class="nav-icon" aria-hidden="true"><svg class="ic"><use href="#i-home"/></svg></span>لوحة التحكم</button>
+ <button class="nav-item" data-page="tasks" onclick="goPage('tasks',this)"><span class="nav-icon" aria-hidden="true"><svg class="ic"><use href="#i-tasks"/></svg></span>المهام</button>
+ <button class="nav-item" data-page="pomodoro" onclick="goPage('pomodoro',this)"><span class="nav-icon" aria-hidden="true"><svg class="ic"><use href="#i-timer"/></svg></span>وقت التركيز</button>
+</div>
+
+<div class="nav-group">
+ <div class="nav-group-label">مذاكرة</div>
+ <button class="nav-item" data-page="plan" onclick="goPage('plan',this)"><span class="nav-icon" aria-hidden="true"><svg class="ic"><use href="#i-plan"/></svg></span>خطة الأسبوع</button>
+ <button class="nav-item" data-page="schedule" onclick="goPage('schedule',this)"><span class="nav-icon" aria-hidden="true"><svg class="ic"><use href="#i-calendar"/></svg></span>جدول المواد</button>
+ <button class="nav-item" data-page="flashcards" onclick="goPage('flashcards',this)"><span class="nav-icon" aria-hidden="true"><svg class="ic"><use href="#i-cards"/></svg></span>بطاقات المراجعة</button>
+ <button class="nav-item" data-page="notes" onclick="goPage('notes',this)"><span class="nav-icon" aria-hidden="true"><svg class="ic"><use href="#i-note"/></svg></span>ملاحظات المواد</button>
+ <button class="nav-item" data-page="pdfs" onclick="goPage('pdfs',this)"><span class="nav-icon" aria-hidden="true"><svg class="ic"><use href="#i-book"/></svg></span>مكتبة الكتب (PDF)</button>
+ <button class="nav-item" data-page="grades" onclick="goPage('grades',this)"><span class="nav-icon" aria-hidden="true"><svg class="ic"><use href="#i-calc"/></svg></span>حاسبة الدرجات</button>
+ <button class="nav-item" data-page="analytics" onclick="goPage('analytics',this)"><span class="nav-icon" aria-hidden="true"><svg class="ic"><use href="#i-chart"/></svg></span><span class="t" data-ar="الإحصائيات" data-en="Analytics">الإحصائيات</span></button>
+ <button class="nav-item" data-page="report" onclick="goPage('report',this)"><span class="nav-icon" aria-hidden="true"><svg class="ic"><use href="#i-clipboard"/></svg></span><span class="t" data-ar="التقرير الأسبوعي" data-en="Weekly Report">التقرير الأسبوعي</span></button>
+</div>
+
+<div class="nav-group">
+ <div class="nav-group-label">أدوات</div>
+ <button class="nav-item" data-page="ai" onclick="goPage('ai',this)"><span class="nav-icon" aria-hidden="true"><svg class="ic"><use href="#i-sparkle"/></svg></span>مساعد مُنَظَّمْ</button>
+ <button class="nav-item" data-page="projects" onclick="goPage('projects',this)"><span class="nav-icon" aria-hidden="true"><svg class="ic"><use href="#i-folder"/></svg></span><span class="t" data-ar="المشاريع" data-en="Projects">المشاريع</span></button>
+ <button class="nav-item" data-page="store" onclick="goPage('store',this)"><span class="nav-icon" aria-hidden="true"><svg class="ic"><use href="#i-bag"/></svg></span>متجر النجوم</button>
+ <button class="nav-item" data-page="lessons" onclick="goPage('lessons',this)"><span class="nav-icon" aria-hidden="true"><svg class="ic"><use href="#i-grad"/></svg></span>دروس يوتيوب</button>
+ <a class="nav-item" href="kont-wakef.html" style="text-decoration:none">
  <span class="nav-icon" aria-hidden="true"><svg class="ic"><use href="#i-pin"/></svg></span>كنت واقف فين؟
  </a>
- <a class="nav-item nav-extra" href="imtihan-marhalten.html" style="text-decoration:none">
+ <a class="nav-item" href="imtihan-marhalten.html" style="text-decoration:none">
  <span class="nav-icon" aria-hidden="true"><svg class="ic"><use href="#i-target"/></svg></span>امتحان على مرحلتين
  </a>
- <button class="nav-item nav-main" onclick="goPage('pdfs',this)"><span class="nav-icon" aria-hidden="true"><svg class="ic"><use href="#i-book"/></svg></span>مكتبة الكتب (PDF)</button>
- <button class="nav-item nav-extra" onclick="goPage('ai',this)"><span class="nav-icon" aria-hidden="true"><svg class="ic"><use href="#i-sparkle"/></svg></span>مساعد مُنَظَّمْ</button>
- <button class="nav-item nav-extra" onclick="goPage('grades',this)"><span class="nav-icon" aria-hidden="true"><svg class="ic"><use href="#i-calc"/></svg></span>حاسبة الدرجات</button>
- <button class="nav-item nav-extra" onclick="goPage('analytics',this)"><span class="nav-icon" aria-hidden="true"><svg class="ic"><use href="#i-chart"/></svg></span><span class="t" data-ar="الإحصائيات" data-en="Analytics">الإحصائيات</span></button>
- <button class="nav-item nav-extra" onclick="goPage('projects',this)"><span class="nav-icon" aria-hidden="true"><svg class="ic"><use href="#i-folder"/></svg></span><span class="t" data-ar="المشاريع" data-en="Projects">المشاريع</span></button>
- <button class="nav-item nav-extra" onclick="goPage('store',this)"><span class="nav-icon" aria-hidden="true"><svg class="ic"><use href="#i-bag"/></svg></span>متجر النجوم</button>
- <button class="nav-item nav-extra" onclick="goPage('lessons',this)"><span class="nav-icon" aria-hidden="true"><svg class="ic"><use href="#i-grad"/></svg></span>دروس يوتيوب</button>
- <button class="nav-item nav-extra" onclick="goPage('community',this)"><span class="nav-icon" aria-hidden="true"><svg class="ic"><use href="#i-trophy"/></svg></span>المجتمع والمتصدرين</button>
- <button class="nav-item nav-extra" onclick="goPage('report',this)"><span class="nav-icon" aria-hidden="true"><svg class="ic"><use href="#i-clipboard"/></svg></span><span class="t" data-ar="التقرير الأسبوعي" data-en="Weekly Report">التقرير الأسبوعي</span></button>
+</div>
 
- <button class="nav-item nav-main" onclick="goPage('profile',this)"><span class="nav-icon" aria-hidden="true"><svg class="ic"><use href="#i-user"/></svg></span>حسابي والإعدادات</button>
- <button class="nav-more-toggle" id="navMoreToggle" onclick="toggleNavMore()" aria-expanded="false">
-  <span class="nav-icon" aria-hidden="true"><svg class="ic"><use href="#i-grid"/></svg></span>
-  <span id="navMoreLabel">المزيد</span>
-  <svg class="ic nav-chev" aria-hidden="true"><use href="#i-chev"/></svg>
-</button>
+<div class="nav-group">
+ <div class="nav-group-label">مجتمع</div>
+ <button class="nav-item" data-page="community" onclick="goPage('community',this)"><span class="nav-icon" aria-hidden="true"><svg class="ic"><use href="#i-trophy"/></svg></span>المجتمع والمتصدرين</button>
+</div>
+
+<div class="nav-group nav-group-end">
+ <button class="nav-item" data-page="profile" onclick="goPage('profile',this)"><span class="nav-icon" aria-hidden="true"><svg class="ic"><use href="#i-user"/></svg></span>حسابي والإعدادات</button>
+</div>
 <div class="sidebar-bottom">
  <div class="date-badge">
  <div class="date-day" id="sideDate">--</div>
@@ -3779,13 +3841,13 @@ else i18nBoot();
     <h2 class="section-title"><svg class="ic"><use href="#i-sparkle"/></svg> ابدأ من هنا</h2>
   </div>
   <div class="fr-steps">
-    <button class="fr-step" onclick="goPage('schedule', document.querySelectorAll('.nav-item')[3])">
+    <button class="fr-step" onclick="goPage('schedule', navEl('schedule'))">
       <span class="fr-n">1</span><span class="fr-t">ظبّط جدول موادك</span>
     </button>
-    <button class="fr-step" onclick="goPage('plan', document.querySelectorAll('.nav-item')[4])">
+    <button class="fr-step" onclick="goPage('plan', navEl('plan'))">
       <span class="fr-n">2</span><span class="fr-t">اكتب أسبوعك الحقيقي</span>
     </button>
-    <button class="fr-step" onclick="goPage('plan', document.querySelectorAll('.nav-item')[4])">
+    <button class="fr-step" onclick="goPage('plan', navEl('plan'))">
       <span class="fr-n">3</span><span class="fr-t">طلّع خطة الأسبوع</span>
     </button>
   </div>
@@ -3800,7 +3862,7 @@ else i18nBoot();
   <div class="hero-meta" id="heroMeta">—</div>
   <div class="hero-actions">
     <button class="btn-primary hero-btn" id="heroBtn" onclick="heroAdvance()">ابدأ</button>
-    <button class="btn-sm hero-alt" onclick="goPage('tasks', document.querySelectorAll('.nav-item')[1])">كل المهام</button>
+    <button class="btn-sm hero-alt" onclick="goPage('tasks', navEl('tasks'))">كل المهام</button>
   </div>
 </div>
 
@@ -3839,12 +3901,12 @@ else i18nBoot();
  <div class="card">
  <div class="section-head">
  <h2 class="section-title"><svg class="ic"><use href="#i-clipboard"/></svg> مهام اليوم</h2>
- <button class="btn-sm" onclick="goPage('tasks', document.querySelectorAll('.nav-item')[1])"><svg class="ic"><use href="#i-plus"/></svg> إضافة</button>
+ <button class="btn-sm" onclick="goPage('tasks', navEl('tasks'))"><svg class="ic"><use href="#i-plus"/></svg> ضيف</button>
  </div>
  <div id="dashTasksList">
  <div class="empty-state">
  <div class="empty-icon"><svg class="ic"><use href="#i-inbox"/></svg></div>
- <div class="empty-text">لا توجد مهام بعد — أضف مهامك من قسم المهام</div>
+ <div class="empty-text">مفيش مهام لسه — ضيف مهامك من صفحة المهام</div>
  </div>
  </div>
  </div>
@@ -3874,22 +3936,6 @@ else i18nBoot();
  <div id="dashExamDisplay"></div>
  </div>
 
- <!-- خلفيات الموقع -->
- <div class="card" style="margin-top:var(--gap)">
- <div class="section-head">
- <h2 class="section-title"><svg class="ic"><use href="#i-grid"/></svg> خلفية الموقع</h2>
- </div>
- <div class="bg-grid">
- <button onclick="setBgTheme('default')" class="bg-theme-btn" style="background:linear-gradient(135deg,#f0ede8,#e8f0ea);color:#1e1c1a"><svg class="ic"><use href="#i-sun"/></svg> افتراضي</button>
- <button onclick="setBgTheme('night')" class="bg-theme-btn" style="background:linear-gradient(135deg,#1a1a2e,#16213e);color:#e0e0ff"><svg class="ic"><use href="#i-moon"/></svg> ليلي</button>
- <button onclick="setBgTheme('ocean')" class="bg-theme-btn" style="background:linear-gradient(135deg,#0077b6,#023e8a);color:#fff"><svg class="ic"><use href="#i-wave"/></svg> بحري</button>
- <button onclick="setBgTheme('forest')" class="bg-theme-btn" style="background:linear-gradient(135deg,#1b4332,#40916c);color:#d8f3dc"><svg class="ic"><use href="#i-leaf"/></svg> غابة</button>
- <button onclick="setBgTheme('sunset')" class="bg-theme-btn" style="background:linear-gradient(135deg,#ff6b6b,#feca57);color:#1a1a1a"><svg class="ic"><use href="#i-sun"/></svg> غروب</button>
- <button onclick="setBgTheme('purple')" class="bg-theme-btn" style="background:linear-gradient(135deg,#4a0e8f,#7b2d8b);color:#f0e0ff"><svg class="ic"><use href="#i-heart"/></svg> بنفسجي</button>
- <button onclick="setBgTheme('rose')" class="bg-theme-btn" style="background:linear-gradient(135deg,#ff9a9e,#fecfef);color:#5a1a2a"><svg class="ic"><use href="#i-heart"/></svg> وردي</button>
- <button onclick="setBgTheme('dark')" class="bg-theme-btn" style="background:linear-gradient(135deg,#2d2d2d,#1a1a1a);color:#e0e0e0"><svg class="ic"><use href="#i-moon"/></svg> داكن</button>
- </div>
- </div>
  </div>
 
  <!-- ══ QUICK NOTES ══ -->
@@ -4253,7 +4299,7 @@ html[data-theme="dark"] .ai-bubble.user { color: #10251a !important; }
  <input id="gradeSubjName" class="input-field" placeholder="اسم المادة أو الامتحان (مثال: فيزياء - شهر ١)..." style="flex:2;min-width:170px">
  <input id="gradeScore" type="number" step="0.5" min="0" class="input-field" placeholder="درجتك (مثال: 45)" style="flex:1;min-width:110px">
  <input id="gradeMax" type="number" step="0.5" min="1" class="input-field" placeholder="النهائية (مثال: 50)" style="flex:1;min-width:110px">
- <button class="btn-primary" onclick="addGradeItem()">+ إضافة</button>
+ <button class="btn-primary" onclick="addGradeItem()">+ ضيف</button>
  </div>
  </div>
 
@@ -4274,7 +4320,7 @@ html[data-theme="dark"] .ai-bubble.user { color: #10251a !important; }
  <option value="done">مكتمل</option>
  <option value="paused">متوقف</option>
  </select>
- <button onclick="addProject()" class="btn-primary">+ <span class="t" data-ar="إضافة" data-en="Add">إضافة</span></button>
+ <button onclick="addProject()" class="btn-primary">+ <span class="t" data-ar="ضيف" data-en="Add">ضيف</span></button>
  </div>
  </div>
  <div id="projectsList"></div>
@@ -4300,7 +4346,7 @@ html[data-theme="dark"] .ai-bubble.user { color: #10251a !important; }
  <div style="display:flex;gap:.5rem;flex-wrap:wrap">
  <input id="rewardName" placeholder="مثال: نزلة فسحة..." style="flex:2;min-width:140px;padding:.7rem 1rem;border:1px solid var(--border);border-radius:10px;font-family:Tajawal,sans-serif;font-size:.9rem;background:var(--surface2);color:var(--ink);outline:none">
  <input id="rewardCost" type="number" min="1" placeholder="تكلفة " style="flex:1;min-width:90px;padding:.7rem 1rem;border:1px solid var(--border);border-radius:10px;font-family:Tajawal,sans-serif;font-size:.9rem;background:var(--surface2);color:var(--ink);outline:none">
- <button onclick="addReward()" class="btn-primary">+ إضافة</button>
+ <button onclick="addReward()" class="btn-primary">+ ضيف</button>
  </div>
  </div>
 
@@ -4538,7 +4584,7 @@ html[data-theme="dark"] .ai-bubble.user { color: #10251a !important; }
  <option value="low">منخفضة</option>
  </select>
  <input type="date" class="select-field" id="taskDate" />
- <button class="btn-primary" onclick="addTask()">إضافة</button>
+ <button class="btn-primary" onclick="addTask()">ضيف</button>
  </div>
  </div>
 
@@ -4716,7 +4762,7 @@ html[data-theme="dark"] .ai-bubble.user { color: #10251a !important; }
 
  <div class="card" style="margin-bottom:1rem">
  <div style="display:flex;gap:.75rem;flex-wrap:wrap;align-items:center">
- <button class="btn-primary" onclick="addScheduleRow()" style="font-size:.85rem;padding:.6rem 1.2rem">+ إضافة وقت</button>
+ <button class="btn-primary" onclick="addScheduleRow()" style="font-size:.85rem;padding:.6rem 1.2rem">+ ضيف وقت</button>
  <button class="btn-sm" onclick="clearSchedule()" style="color:var(--red)">مسح الكل</button>
  <span style="font-size:.8rem;color:var(--ink3);margin-right:auto">التعديلات بتتحفظ تلقائياً</span>
  </div>
@@ -4793,7 +4839,7 @@ html[data-theme="dark"] .ai-bubble.user { color: #10251a !important; }
  <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:.75rem">
  <input id="planExamName" type="text" class="input-field" placeholder="اسم المادة..." style="flex:2;min-width:140px">
  <input id="planExamDate" type="date" class="input-field" style="flex:1;min-width:150px">
- <button class="btn-primary" onclick="planAddExam()" style="font-size:.85rem;padding:.6rem 1.1rem">+ إضافة</button>
+ <button class="btn-primary" onclick="planAddExam()" style="font-size:.85rem;padding:.6rem 1.1rem">+ ضيف</button>
  </div>
  <div id="planExamsList"></div>
  </div>
@@ -4803,7 +4849,7 @@ html[data-theme="dark"] .ai-bubble.user { color: #10251a !important; }
  <h2 class="section-title"><svg class="ic"><use href="#i-bell"/></svg> ساعاتك الفاضية كل يوم</h2>
  </div>
  <div id="planHoursGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:.5rem"></div>
- <p style="font-size:.75rem;color:var(--ink3);margin-top:.6rem">محسوبة من أسبوعك فوق — عدّل أسبوعك لو مش مظبوطة. حط 0 لليوم المشغول خالص.<span id="planHoursTotal" style="font-weight:700;color:var(--ink2)"></span></p>
+ <p style="font-size:.75rem;color:var(--ink3);margin-top:.6rem">دي الساعات اللي الخطة بتمشي عليها — عدّلها براحتك. أول مرة بنجيبها من أسبوعك اللي فوق، وحط 0 لليوم المشغول خالص.<span id="planHoursTotal" style="font-weight:700;color:var(--ink2)"></span></p>
  </div>
 
  <div class="card" style="margin-bottom:1rem">
@@ -4855,7 +4901,7 @@ html[data-theme="dark"] .ai-bubble.user { color: #10251a !important; }
  <div style="display:flex;gap:.75rem;flex-wrap:wrap">
  <input id="fcQuestion" placeholder="السؤال..." style="flex:1;padding:.65rem 1rem;border:1px solid var(--border);border-radius:10px;font-family:Tajawal,sans-serif;font-size:.9rem;background:var(--surface2);color:var(--ink);outline:none;min-width:120px">
  <input id="fcAnswer" placeholder="الجواب..." style="flex:1;padding:.65rem 1rem;border:1px solid var(--border);border-radius:10px;font-family:Tajawal,sans-serif;font-size:.9rem;background:var(--surface2);color:var(--ink);outline:none;min-width:120px">
- <button onclick="addFlashcard()" class="btn-primary" style="font-size:.85rem;padding:.6rem 1.2rem">+ إضافة</button>
+ <button onclick="addFlashcard()" class="btn-primary" style="font-size:.85rem;padding:.6rem 1.2rem">+ ضيف</button>
  </div>
  <div style="margin-top:.75rem;padding-top:.75rem;border-top:1px solid var(--border);display:flex;align-items:center;gap:.6rem;flex-wrap:wrap">
  <input type="file" id="csvImportInput" accept=".csv" style="display:none" onchange="importFlashcardsCSV(event)">
@@ -4941,14 +4987,14 @@ html[data-theme="dark"] .ai-bubble.user { color: #10251a !important; }
  </div>
 
  <!-- مؤقت الامتحانات -->
- <div class="card" style="margin-bottom:1rem">
+ <div class="card" id="examsCard" style="margin-bottom:1rem">
  <div class="section-head" style="margin-bottom:1rem">
  <h2 class="section-title"><svg class="ic"><use href="#i-bell"/></svg> مؤقت الامتحانات</h2>
  </div>
  <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:.75rem">
  <input id="examName" type="text" placeholder="اسم المادة..." style="flex:1;min-width:120px;padding:.65rem.9rem;border:1px solid var(--border);border-radius:10px;font-family:Tajawal,sans-serif;font-size:.88rem;background:var(--surface2);color:var(--ink);outline:none">
  <input id="examDate" type="date" style="flex:1;min-width:140px;padding:.65rem.9rem;border:1px solid var(--border);border-radius:10px;font-family:Tajawal,sans-serif;font-size:.88rem;background:var(--surface2);color:var(--ink);outline:none">
- <button onclick="addExam()" style="padding:.65rem 1.1rem;background:var(--green);color:white;border:none;border-radius:10px;font-family:Tajawal,sans-serif;font-weight:700;cursor:pointer">+ إضافة</button>
+ <button onclick="addExam()" style="padding:.65rem 1.1rem;background:var(--green);color:white;border:none;border-radius:10px;font-family:Tajawal,sans-serif;font-weight:700;cursor:pointer">+ ضيف</button>
  </div>
  <div id="examsList"></div>
  </div>
@@ -4993,6 +5039,22 @@ html[data-theme="dark"] .ai-bubble.user { color: #10251a !important; }
  </div>
  </div>
 
+ <!-- خلفيات الموقع -->
+ <div class="card" style="margin-bottom:1rem">
+ <div class="section-head">
+ <h2 class="section-title"><svg class="ic"><use href="#i-grid"/></svg> خلفية الموقع</h2>
+ </div>
+ <div class="bg-grid">
+ <button onclick="setBgTheme('default')" class="bg-theme-btn" style="background:linear-gradient(135deg,#f0ede8,#e8f0ea);color:#1e1c1a"><svg class="ic"><use href="#i-sun"/></svg> افتراضي</button>
+ <button onclick="setBgTheme('night')" class="bg-theme-btn" style="background:linear-gradient(135deg,#1a1a2e,#16213e);color:#e0e0ff"><svg class="ic"><use href="#i-moon"/></svg> ليلي</button>
+ <button onclick="setBgTheme('ocean')" class="bg-theme-btn" style="background:linear-gradient(135deg,#0077b6,#023e8a);color:#fff"><svg class="ic"><use href="#i-wave"/></svg> بحري</button>
+ <button onclick="setBgTheme('forest')" class="bg-theme-btn" style="background:linear-gradient(135deg,#1b4332,#40916c);color:#d8f3dc"><svg class="ic"><use href="#i-leaf"/></svg> غابة</button>
+ <button onclick="setBgTheme('sunset')" class="bg-theme-btn" style="background:linear-gradient(135deg,#ff6b6b,#feca57);color:#1a1a1a"><svg class="ic"><use href="#i-sun"/></svg> غروب</button>
+ <button onclick="setBgTheme('purple')" class="bg-theme-btn" style="background:linear-gradient(135deg,#4a0e8f,#7b2d8b);color:#f0e0ff"><svg class="ic"><use href="#i-heart"/></svg> بنفسجي</button>
+ <button onclick="setBgTheme('rose')" class="bg-theme-btn" style="background:linear-gradient(135deg,#ff9a9e,#fecfef);color:#5a1a2a"><svg class="ic"><use href="#i-heart"/></svg> وردي</button>
+ <button onclick="setBgTheme('dark')" class="bg-theme-btn" style="background:linear-gradient(135deg,#2d2d2d,#1a1a1a);color:#e0e0e0"><svg class="ic"><use href="#i-moon"/></svg> داكن</button>
+ </div>
+ </div>
  <!-- مقارنة أسبوع بأسبوع -->
  <div class="card" style="margin-bottom:1rem">
  <div class="section-head" style="margin-bottom:1rem">
@@ -5317,10 +5379,10 @@ function updateDate() {
  const userName = localStorage.getItem('userName') || '';
  if(en) {
   const g = T(greeting);
-  document.getElementById('dashGreeting').textContent = g + (userName ? ', ' + userName + '!': ", let's study!");
+  document.getElementById('dashGreeting').textContent = g + ' — ready to start?';
   document.getElementById('dashTitle').textContent = userName ? ('Hey ' + userName) : "Hey, let's study";
  } else {
-  document.getElementById('dashGreeting').textContent = greeting + (userName ? ' يا ' + userName + '!': ' — يلا نذاكر!');
+  document.getElementById('dashGreeting').textContent = greeting + ' — جاهز تبدأ؟';
   document.getElementById('dashTitle').textContent = userName ? 'أهلاً يا ' + userName: 'أهلاً، يلا نذاكر';
  }
 }
@@ -5466,6 +5528,11 @@ function mzPageTransition(prev, next) {
  next.addEventListener('animationend', onAnimEnd);
  next.addEventListener('animationcancel', onAnimEnd);
  timer = setTimeout(clearEnter, 400);
+}
+
+/* بيرجّع عنصر الناف بتاع صفحة معيّنة بدل ما نعتمد على ترتيب العناصر */
+function navEl(page) {
+ return document.querySelector('.nav-item[data-page="' + page + '"]');
 }
 
 function goPage(name, btn) {
@@ -5675,7 +5742,7 @@ function renderTasks() {
  const filtered = getFilteredTasks();
 
  if(!filtered.length) {
- list.innerHTML = `<div class="empty-state"><div class="empty-icon"><svg class="ic"><use href="#i-inbox"/></svg></div><div class="empty-text">لا توجد مهام هنا</div></div>`;
+ list.innerHTML = `<div class="empty-state"><div class="empty-icon"><svg class="ic"><use href="#i-inbox"/></svg></div><div class="empty-text">مفيش مهام هنا</div></div>`;
  return;
  }
 
@@ -5734,7 +5801,7 @@ function renderHero() {
     metaEl.textContent = 'ضيف مهمة جديدة وابدأ أول جلسة';
     chipEl.textContent = '';
     btn.textContent = 'ضيف مهمة';
-    btn.onclick = function () { goPage('tasks', document.querySelectorAll('.nav-item')[1]); };
+    btn.onclick = function () { goPage('tasks', navEl('tasks')); };
     return;
   }
   box.classList.remove('hero-empty');
@@ -5749,7 +5816,7 @@ function renderHero() {
 
 function heroAdvance() {
   var t = mzNextTask();
-  if(!t) { goPage('tasks', document.querySelectorAll('.nav-item')[1]); return; }
+  if(!t) { goPage('tasks', navEl('tasks')); return; }
   toggleTask(t.id);
   renderDashboard();
   try { renderTasks(); } catch(e) {}
@@ -5770,7 +5837,7 @@ function renderDashboard() {
  const dList = document.getElementById('dashTasksList');
 
  if(!todayTasks.length) {
- dList.innerHTML = `<div class="empty-state"><div class="empty-icon"><svg class="ic"><use href="#i-inbox"/></svg></div><div class="empty-text">لا مهام اليوم</div></div>`;
+ dList.innerHTML = `<div class="empty-state"><div class="empty-icon"><svg class="ic"><use href="#i-inbox"/></svg></div><div class="empty-text">مفيش مهام النهارده</div></div>`;
  } else {
  dList.innerHTML = todayTasks.map(t =>`
  <div class="task-item ${t.done?'done':''}">
@@ -5790,7 +5857,7 @@ function renderDashboard() {
  const prog = document.getElementById('subjectProgress');
 
  if(!tasks.length) {
- prog.innerHTML = `<div class="empty-state"><div class="empty-icon"><svg class="ic"><use href="#i-book"/></svg></div><div class="empty-text">أضف مهام لرؤية التقدم</div></div>`;
+ prog.innerHTML = `<div class="empty-state"><div class="empty-icon"><svg class="ic"><use href="#i-book"/></svg></div><div class="empty-text">ضيف مهام عشان تشوف تقدمك</div></div>`;
  renderQuests();
  return;
  }
@@ -6215,7 +6282,7 @@ function clearSchedule() {
 function renderSchedule() {
  const body = document.getElementById('scheduleBody');
  if(!scheduleData.length) {
- body.innerHTML = `<tr><td colspan="9"><div class="empty-state"><div class="empty-icon"><svg class="ic"><use href="#i-calendar"/></svg></div><div class="empty-text">الجدول فاضي — اضغط "+ إضافة وقت" عشان تبدأ</div></div></td></tr>`;
+ body.innerHTML = `<tr><td colspan="9"><div class="empty-state"><div class="empty-icon"><svg class="ic"><use href="#i-calendar"/></svg></div><div class="empty-text">الجدول فاضي — اضغط "+ ضيف وقت" عشان تبدأ</div></div></td></tr>`;
  return;
  }
  body.innerHTML = scheduleData.map((row, i) =>{
@@ -6489,12 +6556,26 @@ function setThemeColor(primary, light) {
  showToast(' اللون اتغير!');
 }
 
+/* أيقونة الوضع: القمر في النهاري والشمس في الليلي — بتترسم على الكمبيوتر والموبايل */
+function renderThemeIcon() {
+ const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+ const icon = dark ? 'sun': 'moon';
+ const label = dark ? 'الوضع النهاري': 'الوضع الليلي';
+ ['darkBtn','mobDarkBtn'].forEach(function (id) {
+ const el = document.getElementById(id);
+ if(!el) return;
+ el.innerHTML = '<svg class="ic" aria-hidden="true"><use href="#i-' + icon + '"/></svg>';
+ el.setAttribute('title', label);
+ el.setAttribute('aria-label', label);
+ el.setAttribute('aria-pressed', dark ? 'true': 'false');
+ });
+}
+
 function toggleDark() {
  const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'default': 'dark';
  setBgTheme(next);
  localStorage.setItem('theme', next === 'dark' ? 'dark': 'light');
- const nextIcon = next === 'dark' ? 'sun': 'moon';
- ['darkBtn','mobDarkBtn','mobDarkIcon'].forEach(id =>{ const el=document.getElementById(id); if(el) el.innerHTML='<svg class="ic"><use href="#i-'+nextIcon+'"/></svg> '; });
+ renderThemeIcon();
  return;
 
  const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
@@ -6511,13 +6592,7 @@ function toggleDark() {
 function initTheme() {
  const saved = localStorage.getItem('theme') || 'light';
  document.documentElement.setAttribute('data-theme', saved);
- setTimeout(() =>{
- const icon = saved === 'dark' ? '': '';
- const btn = document.getElementById('darkBtn');
- const mobIcon = document.getElementById('mobDarkIcon');
- if(btn) btn.textContent = icon;
- if(mobIcon) mobIcon.textContent = icon;
- }, 100);
+ setTimeout(renderThemeIcon, 60);
 }
 
 function initThemeColor() {
@@ -6926,7 +7001,8 @@ function renderDashExam() {
  if(!el) return;
 
  if(!exams ||!exams.length) {
- el.innerHTML = '<div class="exam-empty">مفيش امتحانات — أضف من قسم حسابي</div>';
+ el.innerHTML = '<div class="exam-empty"><div style="margin-bottom:.55rem">مفيش امتحانات لسه — ضيف امتحانك الأول عشان تعرف الباقي كام يوم</div>'
+ + '<button type="button" class="btn-sm" onclick="goPage(\'profile\', navEl(\'profile\'));setTimeout(function(){var c=document.getElementById(\'examsCard\');if(c&&c.scrollIntoView)c.scrollIntoView({behavior:\'smooth\',block:\'center\'});},260)">ضيف امتحانك الأول</button></div>';
  return;
  }
 
@@ -7238,7 +7314,7 @@ function renderAnalytics() {
  const subjects = [...new Set(tasks.map(t=>t.subject).filter(Boolean))];
  const colors = ['#3a6080','#c94a80','#4a7c59','#c47c2b','#7c4a9c','#b94040','#1a7a8a'];
  if(!subjects.length) {
- chart.innerHTML = '<div class="empty-state" style="padding:1rem"><div class="empty-text">أضف مهام لرؤية الإحصائيات</div></div>';
+ chart.innerHTML = '<div class="empty-state" style="padding:1rem"><div class="empty-text">ضيف مهام عشان تشوف إحصائياتك</div></div>';
  } else {
  chart.innerHTML = subjects.map((s,i) =>{
  const t = tasks.filter(x=>x.subject===s).length;
@@ -7472,8 +7548,7 @@ function mobGoNav(page, btn) {
 function updateMobSidebar() {
  const starsEl = document.getElementById('mobStars');
  if(starsEl) starsEl.textContent = ' ' + userStars;
- const darkBtn = document.getElementById('mobDarkBtn');
- if(darkBtn) darkBtn.textContent = document.documentElement.getAttribute('data-theme') === 'dark' ? '': '';
+ renderThemeIcon();
 }
 
 function showFab() {
@@ -7525,8 +7600,8 @@ function showFab() {
  <button onclick="mobGoNav('report',null);closeMobDrawer()" class="mob-tile"><span aria-hidden="true"><svg class="ic"><use href="#i-clipboard"/></svg></span><span class="mob-tile-lbl">التقرير</span></button>
  <button onclick="mobGoNav('profile',null);closeMobDrawer()" class="mob-tile"><span aria-hidden="true"><svg class="ic"><use href="#i-user"/></svg></span><span class="mob-tile-lbl">حسابي</span></button>
  <button onclick="location.href='kont-wakef.html'" class="mob-tile"><span aria-hidden="true"><svg class="ic"><use href="#i-pin"/></svg></span><span class="mob-tile-lbl">واقف فين؟</span></button>
- <button onclick="location.href='imtihan-marhalten.html'" class="mob-tile"><span aria-hidden="true"><svg class="ic"><use href="#i-target"/></svg></span><span class="mob-tile-lbl">مرحلتين</span></button>
- <button onclick="fbLogout();closeMobDrawer()" style="display:flex;flex-direction:column;align-items:center;gap:.4rem;padding:.9rem.5rem;background:var(--red-light);border:1px solid var(--red-light);border-radius:14px;cursor:pointer;font-family:Tajawal,sans-serif"><span aria-hidden="true"><svg class="ic"><use href="#i-logout"/></svg></span><span style="font-size:.75rem;color:var(--red);font-weight:600">خروج</span></button>
+ <button onclick="location.href='imtihan-marhalten.html'" class="mob-tile"><span aria-hidden="true"><svg class="ic"><use href="#i-target"/></svg></span><span class="mob-tile-lbl">امتحان على مرحلتين</span></button>
+ <button onclick="fbLogout();closeMobDrawer()" class="mob-tile mob-tile-wide" style="background:var(--red-light);border-color:var(--red-light)"><span aria-hidden="true"><svg class="ic"><use href="#i-logout"/></svg></span><span class="mob-tile-lbl" style="color:var(--red);font-weight:700">خروج من الحساب</span></button>
  </div>
 </div>
 
@@ -9138,7 +9213,7 @@ function loadRooms() {
  });
 
  if(!rooms.length) {
- roomsList.innerHTML = `<div style="grid-column:1/-1;color:var(--ink3);font-size:.85rem;text-align:center;padding:1.25rem">لا توجد غرف جماعية نشطة حالياً — اضغط "إنشاء غرفة مذاكرة جديدة" وابدأ مع زمايلك!</div>`;
+ roomsList.innerHTML = `<div style="grid-column:1/-1;color:var(--ink3);font-size:.85rem;text-align:center;padding:1.25rem">مفيش غرف مذاكرة شغالة دلوقتي — اضغط "إنشاء غرفة مذاكرة جديدة" وابدأ مع زمايلك!</div>`;
  return;
  }
 
@@ -9532,7 +9607,7 @@ function renderPDFList(pdfsToRender) {
  if(!pdfList) return;
 
  if(!pdfsToRender || pdfsToRender.length === 0) {
- pdfList.innerHTML = `<div class="empty-state" style="padding:1.5rem"><div class="empty-icon"><svg class="ic"><use href="#i-book"/></svg></div><div class="empty-text">لا توجد ملازم أو كتب في هذا القسم حالياً</div></div>`;
+ pdfList.innerHTML = `<div class="empty-state" style="padding:1.5rem"><div class="empty-icon"><svg class="ic"><use href="#i-book"/></svg></div><div class="empty-text">مفيش ملازم أو كتب في القسم ده لسه</div></div>`;
  return;
  }
 
@@ -10784,7 +10859,14 @@ function renderPlanPage() {
  </div>`;
  }).join(''): '<div style="text-align:center;padding:.75rem;color:var(--ink3);font-size:.85rem">مفيش امتحانات، أضف أول امتحان فوق عشان الخطة ترتّب أولوياتك</div>';
 
- const hours = planReadJSON('planHours', [3,3,3,3,3,3,3]);
+ /* أول مرة بس: نبدأ من نفس ساعات الأسبوع اللي فوق (نفس حساب #wbState)،
+ وبعد كده القيم اللي بيكتبها الطالب هي اللي تمشي — من غير ما نكتب فوقها. */
+ let hours = planReadJSON('planHours', null);
+ if(!Array.isArray(hours) || hours.length !== 7) {
+ hours = (typeof weekProfileHours === 'function') ? weekProfileHours(weekProfileLoad()): [3,3,3,3,3,3,3];
+ writeStoredJSON('planHours', hours);
+ try { localStorage.setItem('planHoursSig', weekProfileSignature(weekProfileLoad())); } catch(e) {}
+ }
  hoursEl.innerHTML = PLAN_DAY_NAMES.map((n, wd) =>`
  <label style="display:flex;flex-direction:column;gap:.3rem;background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:.55rem.5rem;text-align:center">
  <span style="font-size:.72rem;font-weight:700;color:var(--ink2)">${n}</span>
@@ -12282,7 +12364,10 @@ function wbFreeChips(p) {
  return `<span class="wb-free-item${use ? '': ' zero'}">${n} ${use ? wpDur(use): 'مشغول'}</span>`;
  }).join('');
  const badge = document.getElementById('wbState');
- if(badge) badge.textContent = ' متاح للخطة: ' + wpDur(total) + ' في الأسبوع';
+ if(badge) {
+ badge.textContent = ' من جدولك: ' + wpDur(total) + ' في الأسبوع';
+ badge.setAttribute('title', 'محسوبة من ساعات مدرستك ودروسك وسقف المذاكرة اللي فوق');
+}
 }
 
 function wbReadForm() {
