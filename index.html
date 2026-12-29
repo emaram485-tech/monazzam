@@ -2050,6 +2050,15 @@ function tasksNormalize(list) {
  if(!isFinite(ms)) ms = Date.now();
  out.date = localDateKey(new Date(ms));
  }
+ /* وقت التسليم اختياري 'HH:MM'. أي شكل غلط بيتشال بدل ما يظهر بايظ في الواجهة. */
+ if(out.dueTime !== undefined && out.dueTime !== null && out.dueTime !== '') {
+ const m = /^(\d{1,2}):(\d{2})$/.exec(String(out.dueTime).trim());
+ const h = m ? Number(m[1]) : -1, mi = m ? Number(m[2]) : -1;
+ if(h >= 0 && h <= 23 && mi >= 0 && mi <= 59) out.dueTime = String(h).padStart(2, '0') + ':' + String(mi).padStart(2, '0');
+ else delete out.dueTime;
+ } else if(out.dueTime !== undefined) {
+ delete out.dueTime;
+ }
  if(out.done === undefined) out.done = out.status === 'done';
  if(!out.status) out.status = out.done ? 'done': 'todo';
  return out;
@@ -2299,6 +2308,131 @@ function doLogin() {
 .mob-tile .mob-tile-lbl{text-align:center;white-space:normal;line-height:1.35}
 .mob-tile.mob-tile-wide{grid-column:1/-1;flex-direction:row;justify-content:center;gap:.55rem;padding:.85rem}
 </style>
+
+<style id="mz-due-css">
+/* ══ مواعيد تسليم المهام: تاريخ + وقت في سطر واحد، والمتأخر لونه أحمر بس ══ */
+.task-card-meta{align-items:center;flex-wrap:wrap;gap:.3rem .6rem}
+.task-due-txt{border:0;background:none;padding:0;margin:0;font:inherit;color:var(--ink3);cursor:pointer;text-align:start;border-radius:6px}
+.task-due-txt:hover{color:var(--ink);text-decoration:underline}
+.task-due-txt:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+.task-due-txt.is-late{color:var(--red);font-weight:700}
+.task-due-edit{display:flex;gap:.4rem;flex-wrap:wrap;align-items:center;margin-top:.55rem;padding:.5rem;background:var(--surface2);border:1px dashed var(--border);border-radius:10px}
+.task-due-edit input{font:inherit;font-size:.8rem;padding:.4rem .5rem;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--ink);min-height:38px}
+.task-due-edit button{min-height:38px}
+@media(max-width:600px){.task-due-edit input{flex:1 1 130px}}
+</style>
+
+<style id="mz-home-css">
+/* ══════════════════════════════════════════════════════════════════════
+ الرئيسية: تلات كتل — مهمتك الجاية، مهام اليوم، وسطر أرقام.
+ الباقي اتنقل: الستريك للشريط اللي فوق، التحديات سطر بيتفتح،
+ الامتحان بيظهر بس لما يقرب، وتقدم المواد في الإحصائيات.
+ ══════════════════════════════════════════════════════════════════════ */
+@media (min-width:861px){ #page-dashboard{max-width:900px!important} }
+
+/* سلسلة الأيام: شريحة صغيرة جنب النجوم */
+.streak-chip{display:inline-flex;align-items:center;gap:.28rem;font-size:.74rem;font-weight:800;color:var(--ink2);
+ background:var(--surface2);border-radius:99px;padding:.24rem .5rem;line-height:1;white-space:nowrap;flex:none;
+ transition:background var(--t-2) var(--ease)}
+.streak-chip .ic{width:12px;height:12px;color:var(--amber);stroke-width:2}
+.side-badges{flex-wrap:nowrap}
+.side-badges #starsDisplay{white-space:nowrap}
+.side-badges .streak-chip{font-size:.7rem;padding:.2rem .42rem}
+.sidebar-logo > div{flex:none}
+#mobHeader .streak-chip{font-size:.74rem;padding:.3rem .55rem}
+
+/* التحية: عنوان بيقود العين، وسطر واحد تحته */
+#page-dashboard .dash-head{margin-bottom:1.1rem}
+#page-dashboard .page-title{font-size:clamp(1.42rem,4.6vw,1.85rem);line-height:1.35}
+#page-dashboard .page-sub{font-size:.85rem;color:var(--ink2);margin-top:.3rem}
+
+/* مهمتك الجاية: البطل */
+#page-dashboard .hero{padding:1.45rem 1.35rem 1.3rem;border-radius:calc(var(--radius) + 4px);border-top-color:transparent;
+ background-color:var(--surface);
+ background-image:linear-gradient(var(--green),var(--green)),radial-gradient(120% 145% at 100% 0%,color-mix(in srgb,var(--green) 14%,transparent),transparent 62%);
+ background-size:100% 5px,100% 100%;background-position:top left,top left;background-repeat:no-repeat,no-repeat;
+ background-origin:border-box;background-clip:border-box;
+ box-shadow:var(--shadow-md)}
+/* الأكسنت: شريط واحد بس، على الهيرو، بيتقص مع استدارة الكارت نفسه */
+#page-dashboard .card::before,#page-dashboard .hero::before{display:none}
+#page-dashboard .hero-kicker{font-size:.7rem;letter-spacing:.02em}
+#page-dashboard .hero-name{font-size:clamp(1.28rem,5.2vw,1.7rem);line-height:1.5;margin-top:.1rem}
+#page-dashboard .hero-meta{display:flex;align-items:center;flex-wrap:wrap;gap:.4rem;font-size:.8rem;color:var(--ink3);margin-top:.45rem}
+#page-dashboard .hero-meta .hm-dot{width:3px;height:3px;border-radius:99px;background:var(--line-2);flex:none}
+#page-dashboard .hero-meta .hm-late{color:var(--red);font-weight:700}
+#page-dashboard .hero-actions{margin-top:1.1rem;gap:.55rem}
+#page-dashboard .hero-btn{min-height:44px;padding:.72rem 1.7rem;border-radius:99px;font-weight:800;
+ box-shadow:0 8px 18px -10px color-mix(in srgb,var(--green) 75%,transparent);
+ transition:transform var(--t-2) var(--ease),box-shadow var(--t-2) var(--ease)}
+#page-dashboard .hero-btn:active{transform:translateY(1px)}
+#page-dashboard .hero-alt{min-height:44px}
+
+/* سطر الأرقام: أربع أرقام في كارت واحد رفيع */
+#page-dashboard .stat-line{display:grid;grid-template-columns:repeat(4,1fr);background:var(--surface);
+ border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;margin:var(--gap) 0}
+#page-dashboard .sl-cell{display:flex;flex-direction:column;align-items:center;gap:.12rem;padding:.8rem .3rem;min-width:0}
+#page-dashboard .sl-cell + .sl-cell{border-inline-start:1px solid var(--border)}
+#page-dashboard .stat-line .stat-val{font-size:1.24rem;line-height:1.15;font-variant-numeric:tabular-nums}
+#page-dashboard .stat-line .stat-lbl{font-size:.64rem;color:var(--ink3);white-space:normal;line-height:1.35;text-align:center}
+
+/* مهام اليوم */
+#page-dashboard .dash-today .card{padding:1.1rem 1.2rem 1.2rem}
+#page-dashboard .dash-today .section-head{margin-bottom:.35rem}
+#page-dashboard .task-item{padding:.7rem 0}
+
+/* التحديات: سطر مقفول بيتفتح */
+#page-dashboard .quests-card{padding:0;overflow:hidden}
+#page-dashboard .quests-toggle{display:flex;align-items:center;gap:.65rem;width:100%;min-height:54px;
+ padding:.85rem 1.1rem;background:none;border:0;font:inherit;color:var(--ink);text-align:start;cursor:pointer}
+#page-dashboard .quests-toggle:hover{background:color-mix(in srgb,var(--surface2) 60%,transparent)}
+#page-dashboard .qt-ic{width:30px;height:30px;border-radius:10px;background:var(--green-light);color:var(--green-ink);
+ display:grid;place-items:center;flex:none}
+#page-dashboard .qt-ic .ic{width:16px;height:16px}
+#page-dashboard .qt-lbl{flex:1;font-size:.9rem;font-weight:700;min-width:0}
+#page-dashboard .qt-chev{width:15px;height:15px;color:var(--ink3);transition:transform var(--t-3) var(--ease-out)}
+#page-dashboard .quests-card.open .qt-chev{transform:rotate(180deg)}
+#page-dashboard .quests-body{max-height:0;opacity:0;overflow:hidden;padding:0 1.1rem;
+ transition:max-height var(--t-3) var(--ease-out),opacity var(--t-2) var(--ease),padding-bottom var(--t-3) var(--ease-out)}
+#page-dashboard .quests-card.open .quests-body{max-height:460px;opacity:1;padding-bottom:.55rem}
+#page-dashboard .quests-body .quest-row:first-child{border-top:1px solid var(--border)}
+
+/* أقرب امتحان: كارت رفيع، وبيظهر بس لما يقرب */
+#page-dashboard #dashExamCard{padding:1rem 1.2rem}
+#page-dashboard #dashExamCard .section-head{margin-bottom:.5rem}
+
+/* أول تشغيل */
+#page-dashboard .first-run{padding:1.15rem 1.2rem}
+
+@media (max-width:600px){
+ #page-dashboard .stat-line .stat-val{font-size:1.15rem}
+ #page-dashboard .sl-cell{padding:.72rem .2rem}
+}
+
+/* الديسكتوب: الهيرو عمودين — النص على اليمين، الأفعال على الشمال ورا شعرة */
+@media (min-width:861px){
+ #page-dashboard .page-title{font-size:2rem}
+ #page-dashboard .hero{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto auto;
+  column-gap:2.2rem;row-gap:.1rem;align-items:center;padding:1.9rem 2rem 1.85rem}
+ #page-dashboard .hero-head{grid-column:1;grid-row:1;justify-content:flex-start;gap:.7rem;margin-bottom:.6rem}
+ #page-dashboard .hero-name{grid-column:1;grid-row:2;font-size:1.95rem;line-height:1.45;max-width:34rem}
+ #page-dashboard .hero-meta{grid-column:1;grid-row:3;margin-top:.5rem}
+ #page-dashboard .hero-actions{grid-column:2;grid-row:1 / -1;align-self:stretch;justify-content:center;box-sizing:border-box;
+  margin-top:0;flex-direction:column;align-items:stretch;gap:.5rem;padding-inline-start:2.2rem;border-inline-start:1px solid var(--border);min-width:196px}
+ #page-dashboard .hero-btn{width:100%;justify-content:center}
+ #page-dashboard .hero-alt{width:100%;text-align:center;justify-content:center}
+ #page-dashboard .hero.hero-empty{display:block;padding:2.1rem 2rem;text-align:center}
+ #page-dashboard .hero-empty .hero-actions{flex-direction:row;justify-content:center;border:0;padding:0;margin-top:1rem}
+ #page-dashboard .hero-empty .hero-btn{width:auto}
+ #page-dashboard .hero-empty .hero-alt{width:auto}
+ #page-dashboard .stat-line .sl-cell{padding:1.05rem .4rem}
+ #page-dashboard .stat-line .stat-val{font-size:1.5rem}
+ #page-dashboard .stat-line .stat-lbl{font-size:.7rem}
+ #page-dashboard .dash-today .card{padding:1.35rem 1.6rem 1.5rem}
+ #page-dashboard .quests-toggle{padding:1rem 1.6rem}
+ #page-dashboard .quests-body{padding-inline:1.6rem}
+ #page-dashboard .quests-card.open .quests-body{padding-bottom:.7rem}
+}
+</style>
 </head>
 <body>
 
@@ -2386,6 +2520,19 @@ var I18N_MAP = {
 "علوم": "Science",
 "إعدادي": "Preparatory",
 "متوسطة": "Medium",
+"تعديل وقت التسليم": "Edit due time",
+"وقت التسليم (اختياري)": "Due time (optional)",
+"تاريخ التسليم": "Due date",
+"وقت التسليم": "Due time",
+"بكرة": "Tomorrow",
+"امبارح": "Yesterday",
+"النهارده": "Today",
+"من غير تاريخ": "No date",
+"فات من": "Overdue by",
+"اتحفظ وقت التسليم": "Due time saved",
+"اتحفظ — ووقتها عدّى، فهتظهر متأخرة": "Saved, and its time has passed, so it shows as late",
+"المهمة اتضافت — بس وقتها عدّى، فهتظهر متأخرة": "Task added, but its time has passed, so it shows as late",
+"التاريخ مش مفهوم — جرّب تاني": "That date isn't valid, try again",
 "اكتب اسم المادة والتاريخ": "Enter the subject name and date",
 "اليوم!": "Today!",
 "الصوت مش متاح على هذا الجهاز": "Sound isn't available on this device",
@@ -2462,6 +2609,7 @@ var I18N_MAP = {
 "إجمالي المهام": "Total tasks",
 "مهام متبقية": "Tasks left",
 "تم إنجازها": "Completed",
+"تركيز": "Focus",
 "مهام اليوم": "Today's tasks",
 "مفيش مهام لسه — ضيف مهامك من صفحة المهام": "No tasks yet, add your tasks from the Tasks page",
 "ضيف": "Add",
@@ -3375,7 +3523,14 @@ var I18N_RULES = [
  [/^(.+): (\d+) دقيقة$/, function(m){ return T(m[1]) + ': ' + m[2] + ' min'; }],
  [/^باقي (\d+) دقيقة$/, '$1 min left'],
  [/^باقي (\d+) يوم$/, '$1 days left'],
- [/^جلسة المنافسة · (\d+)$/, 'Competition session · $1']
+ [/^جلسة المنافسة · (\d+)$/, 'Competition session · $1'],
+ [/^النهارده · (.+)$/, 'Today · $1'],
+ [/^بكرة · (.+)$/, 'Tomorrow · $1'],
+ [/^امبارح · (.+)$/, 'Yesterday · $1'],
+ [/^فات من يومين(?: · (.+))?$/, function(m){ return '2 days ago' + (m[1] ? ' · ' + m[1] : ''); }],
+ [/^فات من (\d+) أيام(?: · (.+))?$/, function(m){ return m[1] + ' days ago' + (m[2] ? ' · ' + m[2] : ''); }],
+ [/^فات من (\d+) يوم(?: · (.+))?$/, function(m){ return m[1] + ' days ago' + (m[2] ? ' · ' + m[2] : ''); }],
+ [/^(\d+) أيام$/, '$1 days']
 ];
 
 var LANG = 'ar';
@@ -3563,6 +3718,7 @@ function i18nRerender(){
   else if(page === 'notes') renderQuickNotes();
   else if(page === 'grades') renderGrades();
  }catch(e){ console.warn('i18n rerender', e); }
+ try{ if(typeof renderStreak === 'function') renderStreak(); }catch(e){}
  if(LANG === 'en') translateDOM(document.body);
 }
 
@@ -3748,8 +3904,9 @@ else i18nBoot();
  <span class="logo-dot"></span>
  مُنَظَّمْ
  </div>
- <div style="display:flex;align-items:center;gap:.5rem">
+ <div class="side-badges" style="display:flex;align-items:center;gap:.4rem">
  <span id="starsDisplay" style="font-size:.85rem;color:var(--amber);font-weight:700"><svg class="ic"><use href="#i-star"/></svg> 0</span>
+ <span class="streak-chip" id="sideStreak"><svg class="ic" aria-hidden="true"><use href="#i-flame"/></svg><span class="streak-num">0 يوم</span></span>
  <button onclick="toggleDark()" id="darkBtn" title="تبديل الوضع" aria-label="تبديل الوضع" class="icon-btn" style="width:30px;height:30px;border-radius:9px"><svg class="ic"><use href="#i-moon"/></svg></button>
  </div>
  </div>
@@ -3815,15 +3972,6 @@ else i18nBoot();
  <h1 class="page-title" id="dashTitle">أهلاً، يلا نذاكر</h1>
  <p class="page-sub" id="dashGreeting">تنظيم وقتك هو أول خطوة للنجاح</p>
  </div>
-
- <!-- STREAK -->
- <div class="card streak" id="streakBanner">
- <div class="streak-ic" id="streakFireIcon"><svg class="ic"><use href="#i-flame"/></svg></div>
- <div class="streak-body">
- <div class="streak-count" id="streakCount">0 يوم</div>
- <div class="streak-msg" id="streakMsg">ذاكر النهاردة عشان تبدأ السلسلة!</div>
- </div>
- </div>
  </div>
 
  <!-- REMINDER BANNER -->
@@ -3834,7 +3982,6 @@ else i18nBoot();
  <button class="icon-btn" onclick="dismissReminderBanner()" title="إخفاء" aria-label="إخفاء"><svg class="ic"><use href="#i-close"/></svg></button>
  </div>
 
- <!-- STREAK BANNER moved into header -->
 
  <div class="card first-run" id="firstRunCard" style="display:none">
   <div class="section-head">
@@ -3866,38 +4013,15 @@ else i18nBoot();
   </div>
 </div>
 
-<div class="stats-row">
- <div class="stat-card">
- <div class="stat-icon g"><svg class="ic"><use href="#i-note"/></svg></div>
- <div class="stat-body">
- <div class="stat-val" id="statTotal">0</div>
- <div class="stat-lbl">إجمالي المهام</div>
- </div>
- </div>
- <div class="stat-card">
- <div class="stat-icon a"><svg class="ic"><use href="#i-bolt"/></svg></div>
- <div class="stat-body">
- <div class="stat-val" id="statPending">0</div>
- <div class="stat-lbl">مهام متبقية</div>
- </div>
- </div>
- <div class="stat-card">
- <div class="stat-icon g"><svg class="ic"><use href="#i-tasks"/></svg></div>
- <div class="stat-body">
- <div class="stat-val" id="statDone">0</div>
- <div class="stat-lbl">تم إنجازها</div>
- </div>
- </div>
- <div class="stat-card">
- <div class="stat-icon b"><svg class="ic"><use href="#i-timer"/></svg></div>
- <div class="stat-body">
- <div class="stat-val" id="statPomo">0</div>
- <div class="stat-lbl">جلسات التركيز</div>
- </div>
- </div>
- </div>
 
- <div class="dashboard-grid">
+<div class="stat-line" id="statLine">
+ <div class="sl-cell"><span class="stat-val" id="statTotal">0</span><span class="stat-lbl">المهام</span></div>
+ <div class="sl-cell"><span class="stat-val" id="statPending">0</span><span class="stat-lbl">متبقية</span></div>
+ <div class="sl-cell"><span class="stat-val" id="statDone">0</span><span class="stat-lbl">خلصت</span></div>
+ <div class="sl-cell"><span class="stat-val" id="statPomo">0</span><span class="stat-lbl">تركيز</span></div>
+</div>
+
+ <div class="dash-today">
  <div class="card">
  <div class="section-head">
  <h2 class="section-title"><svg class="ic"><use href="#i-clipboard"/></svg> مهام اليوم</h2>
@@ -3910,26 +4034,23 @@ else i18nBoot();
  </div>
  </div>
  </div>
-
- <div class="card">
- <div class="section-head">
- <h2 class="section-title"><svg class="ic"><use href="#i-chart"/></svg> تقدم المواد</h2>
- </div>
- <div id="subjectProgress"></div>
- </div>
  </div>
 
- <!-- التحديات اليومية -->
- <div class="card" style="margin-top:var(--gap)">
- <div class="section-head">
- <h2 class="section-title"><svg class="ic"><use href="#i-target"/></svg><span class="t" data-ar="تحديات اليوم" data-en="Daily Quests">تحديات اليوم</span></h2>
+ <!-- التحديات اليومية: سطر واحد، بيتفتح لما تدوس -->
+ <div class="card quests-card" id="questsCard" style="margin-top:var(--gap)">
+ <button type="button" class="quests-toggle" id="questsToggle" aria-expanded="false" aria-controls="questsBody" onclick="mzToggleQuests()">
+ <span class="qt-ic" aria-hidden="true"><svg class="ic"><use href="#i-target"/></svg></span>
+ <span class="qt-lbl"><span class="t" data-ar="تحديات اليوم" data-en="Daily Quests">تحديات اليوم</span></span>
  <span id="questStarsTotal" class="quest-total"><svg class="ic"><use href="#i-star"/></svg><span id="questStarsNum">0/60</span></span>
- </div>
+ <svg class="ic qt-chev" aria-hidden="true"><use href="#i-chev"/></svg>
+ </button>
+ <div class="quests-body" id="questsBody">
  <div id="questsList"></div>
+ </div>
  </div>
 
  <!-- مؤقت الامتحانات على الداشبورد -->
- <div class="card" style="margin-top:var(--gap)" id="dashExamCard">
+ <div class="card" style="margin-top:var(--gap);display:none" id="dashExamCard">
  <div class="section-head">
  <h2 class="section-title"><svg class="ic"><use href="#i-calendar"/></svg><span class="t" data-ar="أقرب امتحان" data-en="Next Exam">أقرب امتحان</span></h2>
  </div>
@@ -4465,6 +4586,14 @@ html[data-theme="dark"] .ai-bubble.user { color: #10251a !important; }
  </div>
  </div>
 
+ <div class="card" style="margin-bottom:1rem" id="anProgressCard">
+ <div class="section-head" style="margin-bottom:.75rem">
+ <h2 class="section-title"><svg class="ic"><use href="#i-chart"/></svg> تقدم المواد</h2>
+ </div>
+ <div id="subjectProgress"></div>
+ </div>
+
+
  <div class="card" style="margin-bottom:1rem">
  <div class="section-head" style="margin-bottom:.75rem;flex-wrap:wrap;gap:.5rem">
  <h2 class="section-title">منحنى وقت التركيز</h2>
@@ -4584,6 +4713,7 @@ html[data-theme="dark"] .ai-bubble.user { color: #10251a !important; }
  <option value="low">منخفضة</option>
  </select>
  <input type="date" class="select-field" id="taskDate" />
+ <input type="time" class="select-field" id="taskDueTime" aria-label="وقت التسليم (اختياري)" title="وقت التسليم (اختياري)" />
  <button class="btn-primary" onclick="addTask()">ضيف</button>
  </div>
  </div>
@@ -5307,29 +5437,20 @@ function updateStreak() {
 
 function renderStreak() {
  const streak = parseInt(localStorage.getItem('streakCount') || '0');
- const countEl = document.getElementById('streakCount');
- const msgEl = document.getElementById('streakMsg');
- const iconEl = document.getElementById('streakFireIcon');
- if(!countEl) return;
-
- countEl.textContent = streak + (streak === 1 ? ' يوم': ' أيام');
-
- if(streak === 0) {
- msgEl.textContent = 'ذاكر النهاردة عشان تبدأ السلسلة!';
- iconEl.innerHTML = '<svg class="ic"><use href="#i-flame"/></svg> ';
- } else if(streak < 3) {
- msgEl.textContent = 'بداية حلوة! كمّل كده ';
- iconEl.innerHTML = '<svg class="ic"><use href="#i-flame"/></svg> ';
- } else if(streak < 7) {
- msgEl.textContent = 'ماشي في السكة الصح! ';
- iconEl.innerHTML = '<svg class="ic"><use href="#i-flame"/></svg> ';
- } else if(streak < 30) {
- msgEl.textContent = 'أسبوع كامل من الالتزام! رهيب ';
- iconEl.innerHTML = '<svg class="ic"><use href="#i-flame"/></svg> ';
- } else {
- msgEl.textContent = 'إنت أسطورة في الاستمرارية! ';
- iconEl.innerHTML = '<svg class="ic"><use href="#i-flame"/></svg> ';
+ const en = (typeof LANG !== 'undefined' && LANG === 'en');
+ const txt = en ? (streak + (streak === 1 ? ' day': ' days')) : (streak + (streak === 1 ? ' يوم': ' أيام'));
+ let msg;
+ if(streak === 0) msg = 'ذاكر النهاردة عشان تبدأ السلسلة!';
+ else if(streak < 3) msg = 'بداية حلوة! كمّل كده';
+ else if(streak < 7) msg = 'ماشي في السكة الصح!';
+ else if(streak < 30) msg = 'أسبوع كامل من الالتزام!';
+ else msg = 'إنت أسطورة في الاستمرارية!';
+ const chips = document.querySelectorAll('.streak-chip');
+ for(let i = 0; i < chips.length; i++) {
+ chips[i].title = txt + ' — ' + (en && typeof T === 'function' ? T(msg) : msg);
+ chips[i].setAttribute('aria-label', txt + ' — ' + msg);
  }
+ document.querySelectorAll('.streak-num').forEach(function (el) { el.textContent = txt; });
 }
 
 
@@ -5597,6 +5718,10 @@ function addTask() {
  const dateVal = (dateEl && parseDateKey(dateEl.value)!== null) ? dateEl.value: localDateKey();
  if(dateEl &&!dateEl.value) dateEl.value = dateVal;
 
+ /* وقت التسليم: اختياري. لو فاضي، المهمة مستحقة آخر اليوم. */
+ const timeEl = document.getElementById('taskDueTime');
+ const timeVal = (timeEl && /^\d{2}:\d{2}$/.test(timeEl.value)) ? timeEl.value: '';
+
  const task = {
  id: uid(),
  name,
@@ -5609,6 +5734,7 @@ function addTask() {
  created: new Date().toISOString(),
  createdAtMs: Date.now()
  };
+ if(timeVal) task.dueTime = timeVal;
 
  tasks.unshift(task);
  saveTasks();
@@ -5616,7 +5742,8 @@ function addTask() {
  renderTasks();
  renderDashboard();
  updatePomoTaskSelect();
- showToast(' تمت إضافة المهمة — ابدأ مذاكرتها الآن!');
+ if(timeEl) timeEl.value = '';
+ showToast(mzTaskIsLate(task) ? ' المهمة اتضافت — بس وقتها عدّى، فهتظهر متأخرة' : ' تمت إضافة المهمة — ابدأ مذاكرتها الآن!');
 }
 
 function toggleTask(id) {
@@ -5711,10 +5838,10 @@ function filterTasks(f, btn) {
 }
 
 function getFilteredTasks() {
- if(currentFilter === 'pending') return tasks.filter(t =>!t.done);
+ if(currentFilter === 'pending') return mzDueSort(tasks.filter(t =>!t.done));
  if(currentFilter === 'done') return tasks.filter(t =>t.done);
- if(currentFilter === 'high') return tasks.filter(t =>t.priority === 'high');
- return tasks;
+ if(currentFilter === 'high') return mzDueSort(tasks.filter(t =>t.priority === 'high'));
+ return mzDueSort(tasks);
 }
 
 /* أولوية المهمة: التخزين فيه high / med / medium / low (وممكن قيم قديمة).
@@ -5737,6 +5864,102 @@ function mzPriorityBadge(p) {
  return '<span class="task-priority priority-' + k + '">' + mzPriorityLabel(p) + '</span>';
 }
 
+/* ══════════════════════════════════════════════════════════════════════
+ مواعيد تسليم المهام (تاريخ + وقت) والمتأخر
+ ══════════════════════════════════════════════════════════════════════ */
+let mzDueEditId = null;
+
+/* دقايق وقت التسليم من نص الليل، أو null لو مفيش وقت */
+function mzTaskDueMinutes(t) {
+ const v = String((t && t.dueTime) || '').trim();
+ const m = /^(\d{1,2}):(\d{2})$/.exec(v);
+ if(!m) return null;
+ const h = Number(m[1]), mi = Number(m[2]);
+ if(!(h >= 0 && h <= 23 && mi >= 0 && mi <= 59)) return null;
+ return h * 60 + mi;
+}
+
+/* لحظة التسليم: الوقت لو متسجل، وإلا آخر اليوم */
+function mzTaskDueMs(t) {
+ const d = parseDateKey(t && t.date);
+ if(!d) return null;
+ const min = mzTaskDueMinutes(t);
+ const use = (min === null) ? (23 * 60 + 59) : min;
+ d.setHours(Math.floor(use / 60), use % 60, 0, 0);
+ return d.getTime();
+}
+
+function mzTaskIsLate(t) {
+ if(!t || t.done) return false;
+ const ms = mzTaskDueMs(t);
+ return ms !== null && ms < Date.now();
+}
+
+function mzTaskDueText(t) {
+ const key = (t && t.date) ? String(t.date) : '';
+ const d = parseDateKey(key);
+ const min = mzTaskDueMinutes(t);
+ const tm = (min === null) ? '' : wpFmt(min);
+ if(!d) return tm || 'من غير تاريخ';
+ const diff = (t && t.done) ? null : daysUntil(key);
+ let day;
+ if(diff === 0) day = 'النهارده';
+ else if(diff === 1) day = 'بكرة';
+ else if(diff === -1) day = 'امبارح';
+ else if(diff === -2) day = 'فات من يومين';
+ else if(diff !== null && diff < 0) { const n = Math.abs(diff); day = 'فات من ' + n + (n >= 3 && n <= 10 ? ' أيام' : ' يوم'); }
+ else day = d.toLocaleDateString(i18nLocale(), { day: 'numeric', month: 'short' });
+ return tm ? (day + ' · ' + tm) : day;
+}
+
+/* المتأخرة الأول (الأقدم تسليمًا)، والباقي بترتيبه زي ما هو */
+function mzDueSort(list) {
+ const late = [], rest = [];
+ (Array.isArray(list) ? list : []).forEach(function (t) { if(mzTaskIsLate(t)) late.push(t); else rest.push(t); });
+ late.sort(function (a, b) { return (mzTaskDueMs(a) || 0) - (mzTaskDueMs(b) || 0); });
+ return late.concat(rest);
+}
+function mzDueEditorHTML(t) {
+ const id = Number(t.id);
+ const min = mzTaskDueMinutes(t);
+ return '<div class="task-due-edit">' +
+ '<input type="date" id="dueDate-' + id + '" value="' + escapeHTML(t.date || localDateKey()) + '" aria-label="تاريخ التسليم">' +
+ '<input type="time" id="dueTime-' + id + '" value="' + (min === null ? '' : wpFmt(min)) + '" aria-label="وقت التسليم">' +
+ '<button type="button" class="btn-primary btn-xs" onclick="mzSaveDue(' + id + ')">حفظ</button>' +
+ '<button type="button" class="btn-sm" onclick="mzCancelDue()">إلغاء</button>' +
+ '</div>';
+}
+
+function mzEditDue(id) {
+ mzDueEditId = (mzDueEditId === id) ? null : id;
+ renderTasks();
+ const el = document.getElementById('dueTime-' + Number(id));
+ if(el && mzDueEditId === id) { try { el.focus(); } catch(e) {} }
+}
+
+function mzCancelDue() {
+ mzDueEditId = null;
+ renderTasks();
+}
+
+function mzSaveDue(id) {
+ const t = tasks.find(function (x) { return x.id === id; });
+ if(!t) return;
+ const dEl = document.getElementById('dueDate-' + id);
+ const tEl = document.getElementById('dueTime-' + id);
+ const dv = dEl ? String(dEl.value || '') : '';
+ if(parseDateKey(dv) === null) { showToast('التاريخ مش مفهوم — جرّب تاني'); return; }
+ t.date = dv;
+ const tv = tEl ? String(tEl.value || '') : '';
+ if(/^\d{2}:\d{2}$/.test(tv)) t.dueTime = tv; else delete t.dueTime;
+ mzDueEditId = null;
+ saveTasks();
+ renderTasks();
+ renderDashboard();
+ try { if(document.getElementById('page-plan') && document.getElementById('page-plan').classList.contains('active')) renderPlanPage(); } catch(e) {}
+ showToast(mzTaskIsLate(t) ? 'اتحفظ — ووقتها عدّى، فهتظهر متأخرة' : 'اتحفظ وقت التسليم');
+}
+
 function renderTasks() {
  const list = document.getElementById('tasksList');
  const filtered = getFilteredTasks();
@@ -5754,8 +5977,9 @@ function renderTasks() {
  <div class="task-card-name" data-i18n-skip style="${t.done?'text-decoration:line-through;color:var(--ink3)':''}">${escapeHTML(t.name)}</div>
  <div class="task-card-meta">
  <span>${escapeHTML(t.subject)}</span>
- <span>${escapeHTML(t.date || '')}</span>
+ <button type="button" class="task-due-txt${mzTaskIsLate(t) ? ' is-late' : ''}" onclick="mzEditDue(${Number(t.id)})" title="تعديل وقت التسليم" aria-label="تعديل وقت التسليم">${escapeHTML(mzTaskDueText(t))}</button>
  </div>
+ ${mzDueEditId === t.id ? mzDueEditorHTML(t) : ''}
  </div>
  ${mzPriorityBadge(t.priority)}
  <button class="task-del" onclick="deleteTask(${Number(t.id)})"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button>
@@ -5775,7 +5999,21 @@ function toggleNavMore(force) {
 }
 
 function mzNextTask() {
-  return (typeof tasks !== 'undefined' && tasks) ? (tasks.filter(function (t) { return !t.done; })[0] || null) : null;
+  if(!(typeof tasks !== 'undefined' && Array.isArray(tasks))) return null;
+  var pending = tasks.filter(function (t) { return t && !t.done; });
+  if(!pending.length) return null;
+  /* الأقرب تسليمًا الأول، والمتأخرة قبل الكل — مش أول مهمة في القائمة */
+  var idx = new Map();
+  pending.forEach(function (t, i) { idx.set(t, i); });
+  pending.sort(function (a, b) {
+    var am = mzTaskDueMs(a), bm = mzTaskDueMs(b);
+    if(am === null && bm === null) return idx.get(a) - idx.get(b);
+    if(am === null) return 1;
+    if(bm === null) return -1;
+    if(am !== bm) return am - bm;
+    return idx.get(a) - idx.get(b);
+  });
+  return pending[0];
 }
 
 function renderFirstRun() {
@@ -5807,7 +6045,9 @@ function renderHero() {
   box.classList.remove('hero-empty');
   var st = t.status || (t.done ? 'done' : 'todo');
   nameEl.textContent = t.name;
-  metaEl.textContent = (t.subject || 'بدون مادة') + (mzPriorityLabel(t.priority) ? ' · أولوية ' + mzPriorityLabel(t.priority) : '');
+  metaEl.innerHTML = '<span>' + escapeHTML(t.subject || 'بدون مادة') + '</span>' +
+    (mzPriorityLabel(t.priority) ? '<span class="hm-dot" aria-hidden="true"></span><span>' + 'أولوية ' + mzPriorityLabel(t.priority) + '</span>' : '') +
+    '<span class="hm-dot" aria-hidden="true"></span><span' + (mzTaskIsLate(t) ? ' class="hm-late"' : '') + '>' + escapeHTML(mzTaskDueText(t)) + '</span>';
   chipEl.textContent = st === 'progress' ? 'شغال عليها' : 'لسه مبدأتهاش';
   chipEl.className = 'hero-chip' + (st === 'progress' ? ' on' : '');
   btn.textContent = st === 'progress' ? 'خلصتها' : 'ابدأ المهمة';
@@ -6953,6 +7193,16 @@ function renderRewards() {
  }).join('');
 }
 
+/* سطر التحديات في الرئيسية: مقفول، وبيتفتح لما تدوس */
+function mzToggleQuests() {
+ const card = document.getElementById('questsCard');
+ const btn = document.getElementById('questsToggle');
+ if(!card) return;
+ const open = !card.classList.contains('open');
+ card.classList.toggle('open', open);
+ if(btn) btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+}
+
 function renderQuests() {
  const el = document.getElementById('questsList');
  const starsEl = document.getElementById('questStarsTotal');
@@ -7001,8 +7251,8 @@ function renderDashExam() {
  if(!el) return;
 
  if(!exams ||!exams.length) {
- el.innerHTML = '<div class="exam-empty"><div style="margin-bottom:.55rem">مفيش امتحانات لسه — ضيف امتحانك الأول عشان تعرف الباقي كام يوم</div>'
- + '<button type="button" class="btn-sm" onclick="goPage(\'profile\', navEl(\'profile\'));setTimeout(function(){var c=document.getElementById(\'examsCard\');if(c&&c.scrollIntoView)c.scrollIntoView({behavior:\'smooth\',block:\'center\'});},260)">ضيف امتحانك الأول</button></div>';
+ el.innerHTML = '';
+ if(card) card.style.display = 'none';
  return;
  }
 
@@ -7012,11 +7262,14 @@ function renderDashExam() {
 .sort((a,b) =>a.diff - b.diff);
 
  if(!upcoming.length) {
- el.innerHTML = '<div class="exam-empty">كل الامتحانات انتهت</div>';
+ el.innerHTML = '';
+ if(card) card.style.display = 'none';
  return;
  }
 
  const next = upcoming[0];
+ /* الرئيسية بتعرض الامتحان بس لو فاضل عليه أسبوع أو أقل */
+ if(card) card.style.display = (next.diff <= 7) ? '' : 'none';
  const color = next.diff <= 3 ? 'var(--red)': next.diff <= 7 ? 'var(--amber)': 'var(--green)';
  const label = next.diff === 0 ? 'اليوم! ': `باقي ${next.diff} يوم`;
 
@@ -7564,6 +7817,7 @@ function showFab() {
 <div class="mob-header" id="mobHeader">
  <div class="mob-header-logo"><span class="logo-dot"></span>مُنَظَّمْ</div>
  <div class="mob-header-actions">
+ <span class="streak-chip" id="mobStreak"><svg class="ic" aria-hidden="true"><use href="#i-flame"/></svg><span class="streak-num">0 يوم</span></span>
  <span id="mobStars" class="stars-chip"><svg class="ic"><use href="#i-star"/></svg> 0</span>
  <button class="mob-header-btn" onclick="toggleDark()" id="mobDarkBtn" aria-label="تبديل الوضع"><svg class="ic"><use href="#i-moon"/></svg></button>
  <button class="mob-header-btn" onclick="openFeedback()" aria-label="اقتراح"><svg class="ic"><use href="#i-message"/></svg></button>
