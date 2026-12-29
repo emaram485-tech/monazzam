@@ -1642,6 +1642,29 @@ body{font-size:16px;line-height:1.6}
 .icon-btn.ic{width:16px;height:16px}
 :focus-visible{outline:2px solid var(--green);outline-offset:2px;border-radius:8px}
 
+
+/* ── خطوة السنة: أزرار اختيار واحدة تحت التانية زي كروت صغيرة ── */
+/* ── مربع اختيار المواد في خطة الأسبوع: بلون الموقع، مش أزرق المتصفح ── */
+#planSubjectsList input[type=checkbox]{-webkit-appearance:none;appearance:none;flex:none;
+ width:19px;height:19px;border-radius:6px;border:1.6px solid var(--line-2);background:var(--surface);
+ display:inline-grid;place-content:center;cursor:pointer;margin:0;
+ transition:background var(--t-1) var(--ease),border-color var(--t-1) var(--ease)}
+#planSubjectsList input[type=checkbox]::after{content:'';width:9px;height:5px;
+ border-left:2.2px solid var(--surface);border-bottom:2.2px solid var(--surface);
+ transform:rotate(-45deg) translate(1px,-1px) scale(0);transition:transform var(--t-1) var(--ease)}
+#planSubjectsList input[type=checkbox]:checked{background:var(--green);border-color:var(--green)}
+#planSubjectsList input[type=checkbox]:checked::after{transform:rotate(-45deg) translate(1px,-1px) scale(1)}
+#planSubjectsList input[type=checkbox]:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+.yr-opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:.5rem}
+.yr-opts-3{grid-template-columns:repeat(3,1fr)}
+@media (max-width:360px){.yr-opts-3{grid-template-columns:repeat(2,1fr)}}
+#yearOptions{display:block}
+.yr-group{font-size:.7rem;font-weight:800;color:var(--ink3);letter-spacing:0;margin:.15rem 0 .4rem}
+#yearOptions .yr-opts+.yr-group{margin-top:.85rem}
+.yr-opt{padding:.72rem .6rem;border-radius:12px;border:1px solid var(--line-2);background:var(--surface2);
+ color:var(--ink);font-family:'Tajawal',sans-serif;font-size:.86rem;font-weight:700;cursor:pointer;
+ line-height:1.5;transition:background var(--t-1) var(--ease),border-color var(--t-1) var(--ease)}
+.yr-opt:hover,.yr-opt:focus-visible{background:var(--green-light);border-color:var(--green);color:var(--green-ink)}
 /* ══ SHELL: سايدبار ══ */
 .sidebar{padding:1.15rem.85rem.9rem;gap:.1rem}
 .sidebar-logo{font-size:1.1rem;margin-bottom:.9rem;padding-bottom:.9rem;gap:.5rem;letter-spacing:0}
@@ -2135,8 +2158,10 @@ function tasksNormalize(list) {
  loadRooms();
  loadUserData().then(function() {
  checkAndPromptName();
+ try { spMaybeAskYear(); } catch(e) {}
  }).catch(function() {
  checkAndPromptName();
+ try { spMaybeAskYear(); } catch(e) {}
  });
  } catch(e) { console.error('[AUTH] render error:', e); checkAndPromptName(); }
  }
@@ -3366,7 +3391,7 @@ var I18N_MAP = {
 "مفيش ملاحظات هنا لسه — سجل أهم القوانين وتريكات الدروس أول بأول!": "No notes here yet, write down the key formulas and lesson tricks as you go!",
 "مفيش درجات مضافة لسه — ضيف درجات امتحاناتك الشهرية أو الشيتات وتابع مستواك!": "No grades added yet, add your monthly exam or sheet marks and track your level!",
 "مفيش امتحانات، أضف أول امتحان فوق عشان الخطة ترتّب أولوياتك": "No exams, add your first exam above so the plan can set your priorities",
-"المواد بتتجمع من امتحاناتك وحاسبة الدرجات، أو أضف مادة يدوي تحت": "Subjects come from your exams and the grade calculator, or add one by hand below",
+"المواد بتتجمع من بروفايلك الدراسي وامتحاناتك وحاسبة الدرجات، أو أضف مادة يدوي تحت": "Subjects come from your study profile, your exams and the grade calculator, or add one by hand below",
 "جاري تحميل ملخصات المجتمع...": "Loading community summaries...",
 "مفيش ملخصات منشورة لسه — انشر أول ملخص أو قانون واكسب 10 نجوم!": "No published summaries yet, publish your first summary or formula and earn 10 stars!",
 "تعذر تحميل الملخصات.": "Couldn't load the summaries.",
@@ -3460,7 +3485,41 @@ var I18N_MAP = {
 "اسم المجتمع": "Community name",
 "اسم الغرفة": "Room name",
 "هدف الغرفة": "Room goal",
-"مثال: K7M2QP": "For example: K7M2QP"
+"مثال: K7M2QP": "For example: K7M2QP",
+"الصف الدراسي": "School year",
+"أولى إعدادي": "Preparatory 1",
+"تانية إعدادي": "Preparatory 2",
+"تالتة إعدادي": "Preparatory 3",
+"أولى ثانوي": "Secondary 1",
+"تانية ثانوي": "Secondary 2",
+"تالتة ثانوي": "Secondary 3",
+"بروفايلي الدراسي": "My study profile",
+"السنة الدراسية": "School year",
+"النظام والشعبة": "System and track",
+"الشعبة": "Track",
+"سنتك بتحدد موادك ومواعيد امتحاناتك.": "Your year sets your subjects and exam dates.",
+"اختار سنتك، وموادك وامتحاناتك هتظهر هنا لوحدها.": "Pick your year and your subjects and exams appear here by themselves.",
+"مواعيد امتحاناتك اتضافت لمؤقت الامتحانات.": "Your exam dates were added to the exam timer.",
+"امتحانات البكالوريا متوقعة، والوزارة لسه معلنتش الموعد الرسمي.": "The baccalaureate exams are expected; the ministry has not announced the official date yet.",
+"انت في سنة كام؟": "What year are you in?",
+"إعدادي": "Preparatory",
+"ثانوي": "Secondary",
+"مرة واحدة، وبعدها موادك ومواعيد امتحاناتك بتيجي لوحدها.": "Once, then your subjects and exam dates come by themselves.",
+"على أي نظام؟": "Which system?",
+"اختار شعبتك أو مسارك.": "Pick your track.",
+"رجوع": "Back",
+"علم نفس": "Psychology",
+"إحصاء": "Statistics",
+"برمجة": "Programming",
+"لغة ثانية": "Second language",
+"محاسبة": "Accounting",
+"إدارة أعمال": "Business management",
+"اقتصاد": "Economics",
+"امتحانات نصف العام": "Mid-year exams",
+"امتحانات آخر العام": "End-of-year exams",
+"امتحانات الثانوية العامة": "General secondary exams",
+"امتحانات البكالوريا": "Baccalaureate exams",
+"امتحانات البكالوريا (متوقع)": "Baccalaureate exams (expected)",
 };
 var I18N_TPL = [
 ["^باقي\\ (.+?)\\ يوم$","$1 days left"],
@@ -3896,6 +3955,17 @@ else i18nBoot();
  <button onclick="saveName()" style="width:100%;padding:.85rem;background:var(--green);color:white;border:none;border-radius:12px;font-family:Tajawal,sans-serif;font-weight:700;font-size:.95rem;cursor:pointer;box-shadow:var(--shadow)">حفظ والبدء</button>
  </div>
 </div>
+<!-- YEAR SCREEN: سؤال التسجيل الوحيد — سنة الطالب، وبعدها شعبة/مسار لو السنة بتتقسم -->
+<div id="yearScreen" style="position:fixed;inset:0;background:rgba(0,0,0,0.55);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;z-index:100000;padding:1rem">
+ <div style="background:var(--surface);border:1px solid var(--border);border-radius:24px;padding:1.9rem 1.5rem;max-width:400px;width:100%;box-shadow:var(--shadow-md);text-align:center">
+ <div style="width:46px;height:46px;border-radius:14px;background:var(--green-light);color:var(--green-ink);display:grid;place-items:center;margin:0 auto .8rem"><svg class="ic"><use href="#i-grad"/></svg></div>
+ <div id="yearTitle" style="font-family:Cairo,sans-serif;font-weight:900;font-size:1.22rem;color:var(--ink);margin-bottom:.3rem">انت في سنة كام؟</div>
+ <div id="yearSub" style="font-size:.83rem;color:var(--ink3);margin-bottom:1.05rem;line-height:1.7">مرة واحدة، وبعدها موادك ومواعيد امتحاناتك بتيجي لوحدها.</div>
+ <div id="yearOptions" class="yr-opts"></div>
+ <button type="button" id="yearBack" style="display:none;margin-top:.9rem;background:none;border:none;color:var(--ink3);font-family:Tajawal,sans-serif;font-size:.82rem;font-weight:700;cursor:pointer;padding:.4rem">رجوع</button>
+ </div>
+</div>
+
 <!-- APP -->
 <div class="app hidden">
 <aside class="sidebar">
@@ -5104,7 +5174,18 @@ html[data-theme="dark"] .ai-bubble.user { color: #10251a !important; }
  <div style="font-size:.85rem;color:var(--amber);font-weight:700;margin-top:.5rem" id="profileStars"><svg class="ic"><use href="#i-star"/></svg> 0</div>
  </div>
 
- <!-- الهدف الأسبوعي -->
+  <!-- بروفايلي الدراسي: السنة هي السؤال الوحيد، والمواد والامتحانات بتيجي من جدول المراحل -->
+ <div class="card" id="studyProfileCard" style="margin-bottom:.75rem">
+ <div class="section-head" style="margin-bottom:.4rem">
+ <h2 class="section-title"><svg class="ic"><use href="#i-grad"/></svg> <span data-ar="بروفايلي الدراسي" data-en="My study profile">بروفايلي الدراسي</span></h2>
+ </div>
+ <p style="font-size:.82rem;color:var(--ink3);margin:0 0 .8rem;line-height:1.7" data-ar="سنتك بتحدد موادك ومواعيد امتحاناتك." data-en="Your year sets your subjects and exam dates.">سنتك بتحدد موادك ومواعيد امتحاناتك.</p>
+ <select id="spStage" class="select-field" style="width:100%" onchange="spSetStage(this.value)" aria-label="السنة الدراسية"></select>
+ <select id="spTrack" class="select-field" style="width:100%;margin-top:.5rem;display:none" onchange="spSetTrack(this.value)" aria-label="النظام والشعبة"></select>
+ <p id="spSummary" style="font-size:.8rem;color:var(--ink3);margin:.65rem 0 0;line-height:1.9"></p>
+ </div>
+
+<!-- الهدف الأسبوعي -->
  <div class="card" style="margin-bottom:1rem">
  <div class="section-head" style="margin-bottom:1rem">
  <h2 class="section-title">الهدف الأسبوعي</h2>
@@ -6608,6 +6689,16 @@ async function loadUserData() {
  });
  userStars = Math.max(0, Number(data.stars) || 0);
  exams = Array.isArray(data.exams) ? data.exams: [];
+ /* بروفايل الطالب: سنته والنظام/الشعبة — بيوصل مع نفس مستند الحساب، من غير أي حقل جديد برّا */
+ if(data.profile && typeof data.profile === 'object') {
+ const pStage = egStage(data.profile.stage) ? data.profile.stage: '';
+ const pSys = typeof data.profile.system === 'string' ? data.profile.system: '';
+ const pTrack = typeof data.profile.track === 'string' ? data.profile.track: '';
+ const pSeeded = Array.isArray(data.profile.seeded) ? data.profile.seeded.filter(n =>typeof n === 'string').slice(0, 10): [];
+ studyProfile = { stage: pStage, system: pSys, track: pTrack, seeded: pSeeded };
+ localStorage.setItem('studyProfile', JSON.stringify(studyProfile));
+ try { spSeedExams(); } catch(e) {}
+ }
  rewards = Array.isArray(data.rewards) ? data.rewards: [];
  if(Array.isArray(data.quickNotes)) {
  quickNotes = data.quickNotes;
@@ -6652,6 +6743,7 @@ async function loadUserData() {
  renderQuickNotes();
  renderGrades();
  renderFocusTimeStats();
+ try { spRender(); spFillSelects(); } catch(e) {}
  }
  } catch(e) { console.log('load error', e); showToast('تعذر تحميل بيانات الحساب. المزامنة متوقفة لحماية بياناتك، جرّب تحديث الصفحة.'); return; }
  window._userDataReady = true;
@@ -6684,6 +6776,7 @@ async function saveUserData() {
  targetGradePct: parseFloat(localStorage.getItem('targetGradePct') || '90'),
  lang: (typeof LANG !== 'undefined' ? LANG : 'ar'),
  focusHistory,
+ profile: { stage: studyProfile.stage || '', system: studyProfile.system || '', track: studyProfile.track || '', seeded: Array.isArray(studyProfile.seeded) ? studyProfile.seeded: [] },
  updatedAt: new Date().toISOString()
  }, { merge: true });
  } catch(e) { console.log('save error', e); }
@@ -6711,6 +6804,403 @@ function showWeeklyGoal() {
  if(input) input.value = goal;
  }
 }
+
+/* ══════════════════════════════════════════════════════════════════════
+ STUDY PROFILE — بروفايلي الدراسي
+ سنة الطالب هي السؤال الوحيد. المواد ومواعيد الامتحانات بتيجي من جدول
+ المراحل المصري (تحت)، فالطالب مش بيكتب مواد ولا تواريخ بنفسه.
+ بيتحفظ مع نفس مستند userData في الحقل profile.
+
+ مصادر الجدول (اتأكدت منها 2026-12-29):
+ · القرار الوزاري 234/2025 — مواد أولى/تانية/تالتة ثانوي عام:
+   https://moe.gov.eg/ar/what-s-on/news/17-9-25-1/
+ · القرار 213/2025 وقرارا 17/8/2026 — مواد البكالوريا تانية وتالتة:
+   https://www.youm7.com/story/2026/8/17/7516373
+ · كتب الوزارة لإعدادي 2026/2027 (trackademi.com/books/prep-1..3)
+ · الخريطة الزمنية 2026/2027 — فترات الامتحانات:
+   https://www.almasryalyoum.com/news/details/4430843
+ الامتحانات بتتسجّل كفترات: الوزارة بتنشر الفترة، وجدول كل مادة بيطلع
+ من المديرية قبل الامتحان بأسبوعين، فمفيش يوم لكل مادة في الجدول ده.
+ ══════════════════════════════════════════════════════════════════════ */
+const EG_EXAM_YEAR = '2026/2027';
+const EG_L2 = 'لغة ثانية';
+const EG_TERM1 = { n:'امتحانات نصف العام', d:'2027-01-09' };
+const EG_TERM2 = { n:'امتحانات آخر العام', d:'2027-05-22' };
+const EG_TABLE = [
+ { id:'p1', ar:'أولى إعدادي', en:'Preparatory 1',
+ subjects:['عربي','إنجليزي','رياضيات','علوم','دراسات اجتماعية','حاسب آلي'],
+ exams:[{ n:'امتحانات نصف العام', d:'2027-01-09' },{ n:'امتحانات آخر العام', d:'2027-05-22' }] },
+ { id:'p2', ar:'تانية إعدادي', en:'Preparatory 2',
+ subjects:['عربي','إنجليزي','رياضيات','علوم','دراسات اجتماعية','حاسب آلي'],
+ exams:[{ n:'امتحانات نصف العام', d:'2027-01-09' },{ n:'امتحانات آخر العام', d:'2027-05-22' }] },
+ { id:'p3', ar:'تالتة إعدادي', en:'Preparatory 3',
+ subjects:['عربي','إنجليزي','رياضيات','علوم','دراسات اجتماعية','حاسب آلي'],
+ exams:[{ n:'امتحانات نصف العام', d:'2027-01-16' },{ n:'امتحانات آخر العام', d:'2027-05-29' }] },
+ { id:'s1', ar:'أولى ثانوي', en:'Secondary 1',
+ subjects:['عربي','إنجليزي','تاريخ','رياضيات','علوم متكاملة','فلسفة ومنطق',EG_L2,'برمجة'],
+ exams:[{ n:'امتحانات نصف العام', d:'2027-01-09' },{ n:'امتحانات آخر العام', d:'2027-05-22' }] },
+ { id:'s2', ar:'تانية ثانوي', en:'Secondary 2', systems:[
+ { id:'gen', ar:'ثانوية عامة', en:'General secondary', tracks:[
+ { id:'sci', ar:'علمي', en:'Science',
+ subjects:['عربي','إنجليزي','رياضيات','تاريخ','كيمياء','فيزياء',EG_L2],
+ exams:[{ n:'امتحانات نصف العام', d:'2027-01-09' },{ n:'امتحانات آخر العام', d:'2027-05-22' }] },
+ { id:'lit', ar:'أدبي', en:'Arts',
+ subjects:['عربي','إنجليزي','رياضيات','تاريخ','جغرافيا','علم نفس',EG_L2],
+ exams:[{ n:'امتحانات نصف العام', d:'2027-01-09' },{ n:'امتحانات آخر العام', d:'2027-05-22' }] } ] },
+ { id:'bac', ar:'البكالوريا', en:'Baccalaureate', tracks:[
+ { id:'med-phy', ar:'الطب وعلوم الحياة — فيزياء', en:'Medicine & life sciences — Physics',
+ subjects:['عربي','إنجليزي','تاريخ','فيزياء'],
+ exams:[{ n:'امتحانات البكالوريا (متوقع)', d:'2027-05-31', t:1 }] },
+ { id:'med-math', ar:'الطب وعلوم الحياة — رياضيات', en:'Medicine & life sciences — Maths',
+ subjects:['عربي','إنجليزي','تاريخ','رياضيات'],
+ exams:[{ n:'امتحانات البكالوريا (متوقع)', d:'2027-05-31', t:1 }] },
+ { id:'eng-chem', ar:'الهندسة وعلوم الحاسب — كيمياء', en:'Engineering & computing — Chemistry',
+ subjects:['عربي','إنجليزي','تاريخ','كيمياء'],
+ exams:[{ n:'امتحانات البكالوريا (متوقع)', d:'2027-05-31', t:1 }] },
+ { id:'eng-cs', ar:'الهندسة وعلوم الحاسب — برمجة', en:'Engineering & computing — Programming',
+ subjects:['عربي','إنجليزي','تاريخ','برمجة'],
+ exams:[{ n:'امتحانات البكالوريا (متوقع)', d:'2027-05-31', t:1 }] },
+ { id:'bus-acc', ar:'الأعمال — محاسبة', en:'Business — Accounting',
+ subjects:['عربي','إنجليزي','تاريخ','محاسبة'],
+ exams:[{ n:'امتحانات البكالوريا (متوقع)', d:'2027-05-31', t:1 }] },
+ { id:'bus-mgmt', ar:'الأعمال — إدارة أعمال', en:'Business — Management',
+ subjects:['عربي','إنجليزي','تاريخ','إدارة أعمال'],
+ exams:[{ n:'امتحانات البكالوريا (متوقع)', d:'2027-05-31', t:1 }] },
+ { id:'art-psy', ar:'الآداب والفنون — علم نفس', en:'Arts & humanities — Psychology',
+ subjects:['عربي','إنجليزي','تاريخ','علم نفس'],
+ exams:[{ n:'امتحانات البكالوريا (متوقع)', d:'2027-05-31', t:1 }] },
+ { id:'art-l2', ar:'الآداب والفنون — لغة ثانية', en:'Arts & humanities — Second language',
+ subjects:['عربي','إنجليزي','تاريخ',EG_L2],
+ exams:[{ n:'امتحانات البكالوريا (متوقع)', d:'2027-05-31', t:1 }] } ] } ] },
+ { id:'s3', ar:'تالتة ثانوي', en:'Secondary 3', systems:[
+ { id:'gen', ar:'ثانوية عامة', en:'General secondary', tracks:[
+ { id:'sci', ar:'علمي علوم', en:'Science (biology)',
+ subjects:['عربي','إنجليزي','أحياء','كيمياء','فيزياء',EG_L2],
+ exams:[{ n:'امتحانات الثانوية العامة', d:'2027-06-26' }] },
+ { id:'math', ar:'علمي رياضة', en:'Science (maths)',
+ subjects:['عربي','إنجليزي','رياضيات','كيمياء','فيزياء',EG_L2],
+ exams:[{ n:'امتحانات الثانوية العامة', d:'2027-06-26' }] },
+ { id:'lit', ar:'أدبي', en:'Arts',
+ subjects:['عربي','إنجليزي','تاريخ','جغرافيا','إحصاء',EG_L2],
+ exams:[{ n:'امتحانات الثانوية العامة', d:'2027-06-26' }] } ] } ] }
+];
+
+const SP_SELECT_IDS = ['taskSubject','noteSubject','commNoteSubj'];
+let spSelectOriginals = null;
+let studyProfile = readStoredJSON('studyProfile', { stage:'', system:'', track:'', seeded:[] });
+
+function egSchoolYear(d) {
+ const y = d.getFullYear(), m = d.getMonth() + 1;
+ return m >= 9 ? (y + '/' + (y + 1)): ((y - 1) + '/' + y);
+}
+function egNow() { return egSchoolYear(new Date()); }
+function egStage(id) {
+ for(let i = 0; i < EG_TABLE.length; i++) if(EG_TABLE[i].id === id) return EG_TABLE[i];
+ return null;
+}
+/* النظام متاح لو مفيش تاريخ بداية، أو بدايته جت */
+function egSystems(stage) {
+ if(!stage ||!stage.systems) return [];
+ const now = egNow();
+ return stage.systems.filter(sy =>!sy.from || sy.from <= now);
+}
+function egSystem(stage, id) {
+ const list = egSystems(stage);
+ for(let i = 0; i < list.length; i++) if(list[i].id === id) return list[i];
+ return null;
+}
+function egTrack(system, id) {
+ if(!system ||!system.tracks) return null;
+ for(let i = 0; i < system.tracks.length; i++) if(system.tracks[i].id === id) return system.tracks[i];
+ return null;
+}
+/* اللي الجدول بيقوله للطالب ده: المواد وفترات الامتحان */
+function egEntry(p) {
+ const stage = egStage(p && p.stage);
+ if(!stage) return null;
+ if(!stage.systems) return { stage: stage, system: null, track: null, subjects: stage.subjects || [], exams: stage.exams || [] };
+ const system = egSystem(stage, p.system);
+ const track = egTrack(system, p.track);
+ if(!system ||!track) return { stage: stage, system: system, track: null, subjects: [], exams: [] };
+ return { stage: stage, system: system, track: track, subjects: track.subjects || [], exams: track.exams || [] };
+}
+function spSubjects() {
+ const e = egEntry(studyProfile);
+ return e && Array.isArray(e.subjects) ? e.subjects.slice(): [];
+}
+function spComplete() {
+ const e = egEntry(studyProfile);
+ return !!(e && e.subjects.length && (!e.stage.systems || (e.system && e.track)));
+}
+function spOptionHTML(value, label) {
+ return '<option value="' + escapeHTML(value) + '">' + escapeHTML(label) + '</option>';
+}
+
+/* ── الحفظ: نفس مستند الحساب، والحقل profile جواه ── */
+function spSave() {
+ writeStoredJSON('studyProfile', studyProfile);
+ spSeedExams();
+ saveUserData();
+ spRender();
+ spFillSelects();
+ spSyncPlanSubjects();
+ if(window.__i18nPage === 'plan') { try { renderPlanPage(); } catch(e) {} }
+}
+
+/* فترات الامتحانات بتتحط في مؤقت الامتحانات نفسه، مرة واحدة، من غير ما
+ الطالب يكتب تواريخ. لو غيّر سنته، اللي حطناه قبل كده بيتشال. */
+function spSeedExams() {
+ const e = egEntry(studyProfile);
+ if(!e) return;
+ const seeded = Array.isArray(studyProfile.seeded) ? studyProfile.seeded: [];
+ let changed = false;
+ if(seeded.length) {
+ const keep = exams.filter(x =>seeded.indexOf(x.name) < 0);
+ if(keep.length !== exams.length) { exams = keep; changed = true; }
+ }
+ const fresh = [];
+ (e.exams || []).forEach(x =>{
+ if(!x ||!x.d || egNow() !== EG_EXAM_YEAR) return;
+ if(exams.some(y =>y.name === x.n)) return;
+ fresh.push({ id: Date.now() + Math.floor(Math.random() * 1000) + fresh.length, name: x.n, date: x.d, auto: 1 });
+ });
+ if(fresh.length) { exams = exams.concat(fresh); changed = true; }
+ studyProfile.seeded = (e.exams || []).map(x =>x.n);
+ writeStoredJSON('studyProfile', studyProfile);
+ if(changed) { saveExams(); try { renderExams(); renderDashExam(); } catch(err) {} }
+}
+
+/* ── شاشة حسابي ── */
+function spRender() {
+ const stageSel = document.getElementById('spStage');
+ const trackSel = document.getElementById('spTrack');
+ const summary = document.getElementById('spSummary');
+ if(!stageSel) return;
+ if(stageSel.dataset.spReady !== '1') {
+ stageSel.innerHTML = spOptionHTML('', 'السنة الدراسية')
+ + EG_TABLE.map(s =>spOptionHTML(s.id, s.ar)).join('');
+ stageSel.dataset.spReady = '1';
+ try { translateDOM(stageSel); } catch(e) {}
+ }
+ stageSel.value = egStage(studyProfile.stage) ? studyProfile.stage: '';
+ const stage = egStage(studyProfile.stage);
+ const systems = egSystems(stage);
+ if(trackSel) {
+ if(systems.length) {
+ if(trackSel.dataset.spStage !== studyProfile.stage) {
+ let html = spOptionHTML('', systems.length > 1 ? 'النظام والشعبة': 'الشعبة');
+ systems.forEach(sy =>{
+ sy.tracks.forEach(tr =>{
+ const label = systems.length > 1 ? (sy.ar + ' — ' + tr.ar): tr.ar;
+ html += spOptionHTML(sy.id + '|' + tr.id, label);
+ });
+ });
+ trackSel.innerHTML = html;
+ trackSel.dataset.spStage = studyProfile.stage || '';
+ try { translateDOM(trackSel); } catch(e) {}
+ }
+ trackSel.style.display = 'block';
+ trackSel.value = (studyProfile.system && studyProfile.track) ? (studyProfile.system + '|' + studyProfile.track): '';
+ } else {
+ trackSel.style.display = 'none';
+ trackSel.innerHTML = '';
+ trackSel.dataset.spStage = '';
+ }
+ }
+ if(summary) {
+ const e = egEntry(studyProfile);
+ const tx = t =>(typeof LANG !== 'undefined' && LANG === 'en' && typeof T === 'function') ? T(t): t;
+ if(!spComplete()) {
+ summary.textContent = tx('اختار سنتك، وموادك وامتحاناتك هتظهر هنا لوحدها.');
+ } else {
+ const parts = [e.subjects.map(tx).join(' · ')];
+ if(e.exams && e.exams.length && egNow() === EG_EXAM_YEAR) {
+ parts.push(tx('مواعيد امتحاناتك اتضافت لمؤقت الامتحانات.'));
+ }
+ if((e.exams || []).some(x =>x && x.t)) {
+ parts.push(tx('امتحانات البكالوريا متوقعة، والوزارة لسه معلنتش الموعد الرسمي.'));
+ }
+ summary.textContent = parts.join(' — ');
+ }
+ }
+}
+
+function spSetStage(id) {
+ studyProfile.stage = egStage(id) ? id: '';
+ studyProfile.system = '';
+ studyProfile.track = '';
+ spSave();
+}
+function spSetTrack(value) {
+ const bits = String(value || '').split('|');
+ studyProfile.system = bits[0] || '';
+ studyProfile.track = bits[1] || '';
+ spSave();
+}
+
+/* ── قوايم المواد في المهام والملاحظات والمجتمع ── */
+function spCaptureSelects() {
+ spSelectOriginals = {};
+ SP_SELECT_IDS.forEach(id =>{
+ const el = document.getElementById(id);
+ if(!el) return;
+ spSelectOriginals[id] = Array.prototype.map.call(el.options, o =>({ v: o.value, t: o.textContent }));
+ });
+}
+function spFillSelects() {
+ if(!spSelectOriginals) return;
+ const subs = spSubjects();
+ SP_SELECT_IDS.forEach(id =>{
+ const el = document.getElementById(id);
+ const orig = spSelectOriginals[id];
+ if(!el ||!orig ||!orig.length) return;
+ const keep = el.value;
+ const head = orig[0];
+ const tail = orig.filter(o =>o.v === 'أخرى');
+ const list = subs.length
+ ? [head].concat(subs.filter(n =>n !== head.v && n !== 'أخرى').map(n =>({ v: n, t: n })), tail)
+: orig;
+ el.innerHTML = list.map(o =>spOptionHTML(o.v, o.t)).join('');
+ el.dataset.spFilled = subs.length ? '1': '0';
+ try { translateDOM(el); } catch(e) {}
+ el.value = list.some(o =>o.v === keep) ? keep: head.v;
+ });
+}
+
+function spSyncPlanSubjects(added, removed) {
+ const saved = planReadJSON('planSubjects', null);
+ if(!Array.isArray(saved)) return;
+ let next = saved.filter(n =>n !== removed);
+ if(added && next.indexOf(added) < 0) next.push(added);
+ if(JSON.stringify(next) !== JSON.stringify(saved)) writeStoredJSON('planSubjects', next);
+}
+
+/* ══ خطوة التسجيل: سؤال واحد — انت في سنة كام ══ */
+let spStep = { stage:'', system:'' };
+function spYearOpen() {
+ const box = document.getElementById('yearScreen');
+ if(!box) return;
+ spStep = { stage:'', system:'' };
+ spYearDraw();
+ box.style.display = 'flex';
+}
+function spYearClose() {
+ const box = document.getElementById('yearScreen');
+ if(box) box.style.display = 'none';
+}
+function spYearPickStage(id) {
+ spStep.stage = id;
+ const stage = egStage(id);
+ const systems = egSystems(stage);
+ if(!systems.length) { spStep.system = ''; spYearFinish(''); return; }
+ /* نظام واحد بس (زي تالتة ثانوي) = مفيش سؤال تاني عنه، الشعب على طول */
+ if(systems.length === 1) {
+ spStep.system = systems[0].id;
+ if(systems[0].tracks.length === 1) { spYearFinish(systems[0].tracks[0].id); return; }
+ spYearDraw();
+ return;
+ }
+ spStep.system = '';
+ spYearDraw();
+}
+function spYearPickSystem(id) {
+ spStep.system = id;
+ spYearDraw();
+}
+function spYearFinish(trackId) {
+ studyProfile.stage = spStep.stage;
+ studyProfile.system = spStep.system || '';
+ studyProfile.track = trackId || '';
+ spSave();
+ spYearClose();
+ try { goPage('plan', navEl('plan')); } catch(e) {}
+}
+function spYearDraw() {
+ const box = document.getElementById('yearScreen');
+ if(!box) return;
+ const title = box.querySelector('#yearTitle');
+ const sub = box.querySelector('#yearSub');
+ const opts = box.querySelector('#yearOptions');
+ const back = box.querySelector('#yearBack');
+ if(!opts) return;
+ const nm = o =>(typeof LANG !== 'undefined' && LANG === 'en') ? (o.en || o.ar): o.ar;
+ const stage = egStage(spStep.stage);
+ if(!stage) {
+ if(title) title.textContent = 'انت في سنة كام؟';
+ if(sub) sub.textContent = 'مرة واحدة، وبعدها موادك ومواعيد امتحاناتك بتيجي لوحدها.';
+ if(back) back.style.display = 'none';
+ const grp = (label, from, to) =>'<div class="yr-group">' + escapeHTML(label) + '</div><div class="yr-opts yr-opts-3">'
+ + EG_TABLE.slice(from, to).map(st =>
+ '<button type="button" class="yr-opt" data-stage="' + st.id + '">' + escapeHTML(nm(st)) + '</button>').join('')
+ + '</div>';
+ opts.innerHTML = grp('إعدادي', 0, 3) + grp('ثانوي', 3, 6);
+ } else if(!spStep.system) {
+ const systems = egSystems(stage);
+ if(title) title.textContent = nm(stage);
+ if(sub) sub.textContent = 'على أي نظام؟';
+ if(back) back.style.display = 'inline-flex';
+ opts.innerHTML = '<div class="yr-opts">' + systems.map(sy =>
+ '<button type="button" class="yr-opt" data-system="' + sy.id + '">' + escapeHTML(nm(sy)) + '</button>').join('') + '</div>';
+ } else {
+ const system = egSystem(stage, spStep.system);
+ if(title) title.textContent = nm(stage) + ' — ' + (system ? nm(system): '');
+ if(sub) sub.textContent = 'اختار شعبتك أو مسارك.';
+ if(back) back.style.display = 'inline-flex';
+ const tracks = system ? system.tracks: [];
+ const parts = tracks.map(tr =>{
+ const bits = nm(tr).split(' — ');
+ return { id: tr.id, group: bits.length > 1 ? bits[0]: '', label: bits.length > 1 ? bits.slice(1).join(' — '): bits[0] };
+ });
+ const groups = [];
+ parts.forEach(x =>{ if(x.group && groups.indexOf(x.group) < 0) groups.push(x.group); });
+ if(!groups.length) {
+ opts.innerHTML = '<div class="yr-opts">' + parts.map(x =>
+ '<button type="button" class="yr-opt" data-track="' + x.id + '">' + escapeHTML(x.label) + '</button>').join('') + '</div>';
+ } else {
+ opts.innerHTML = groups.map(g =>'<div class="yr-group">' + escapeHTML(g) + '</div><div class="yr-opts">'
+ + parts.filter(x =>x.group === g).map(x =>
+ '<button type="button" class="yr-opt" data-track="' + x.id + '">' + escapeHTML(x.label) + '</button>').join('')
+ + '</div>').join('');
+ }
+ }
+ try { translateDOM(box); } catch(e) {}
+}
+function spYearBind() {
+ const box = document.getElementById('yearScreen');
+ if(!box || box.dataset.spBound === '1') return;
+ box.dataset.spBound = '1';
+ box.addEventListener('click', e =>{
+ const b = e.target.closest('[data-stage],[data-system],[data-track]');
+ if(!b) return;
+ if(b.hasAttribute('data-stage')) spYearPickStage(b.getAttribute('data-stage'));
+ else if(b.hasAttribute('data-system')) spYearPickSystem(b.getAttribute('data-system'));
+ else spYearFinish(b.getAttribute('data-track'));
+ });
+ const back = box.querySelector('#yearBack');
+ if(back) back.addEventListener('click', () =>{
+ const st = egStage(spStep.stage);
+ if(spStep.system && st && egSystems(st).length > 1) { spStep.system = ''; spYearDraw(); }
+ else { spStep.stage = ''; spStep.system = ''; spYearDraw(); }
+ });
+}
+
+function spMaybeAskYear() {
+ try {
+ if(spComplete()) return;
+ const ns = document.getElementById('nameScreen');
+ if(ns && ns.style.display && ns.style.display !== 'none') return; /* الأول الاسم */
+ spYearOpen();
+ } catch(e) {}
+}
+
+function spInit() {
+ spYearBind();
+ spCaptureSelects();
+ spFillSelects();
+ spRender();
+}
+if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', spInit);
+else spInit();
 
 /* ══════════════════════════════════════════════════════════════════════
  EXAM TIMER
@@ -7304,6 +7794,7 @@ function renderProfile() {
  showWeeklyGoal();
  renderExams();
  renderWeeklyComparison();
+ try { spRender(); spFillSelects(); } catch(e) {}
  initAvatar();
 }
 
@@ -7323,6 +7814,7 @@ function saveName() {
  if(!val) { showToast('اكتب اسمك الأول '); if(inp) inp.focus(); return; }
  localStorage.setItem('userName', val);
  document.getElementById('nameScreen').style.display = 'none';
+ try { spMaybeAskYear(); } catch(e) {}
  updateDate();
  renderProfile();
  saveUserData();
@@ -11066,7 +11558,9 @@ function planAddCustomSubject() {
 
 function planAllSubjects() {
  const names = new Set();
- exams.forEach(e =>e.name && names.add(e.name));
+ /* بروفايل الطالب الأول: المواد اللي سجّلها مرة واحدة في «حسابي» */
+ try { spSubjects().forEach(n =>names.add(n)); } catch(e) {}
+ exams.forEach(e =>e.name && !e.auto && names.add(e.name));
  gradeItems.forEach(g =>g.name && names.add(g.name));
  planReadJSON('planCustomSubjects', []).forEach(n =>names.add(n));
  return [...names];
@@ -11131,7 +11625,7 @@ function renderPlanPage() {
  const savedSel = planReadJSON('planSubjects', null);
  subsEl.innerHTML = names.length ? names.map(name =>{
  const meta = planSubjectMeta(name);
- const checked = savedSel ? savedSel.includes(name): meta.daysLeft!== null;
+ const checked = savedSel ? savedSel.includes(name): (spSubjects().includes(name) || meta.daysLeft!== null);
  const bits = [];
  if(meta.daysLeft!== null) bits.push('امتحان ' + (meta.daysLeft === 0 ? 'النهارده': 'بعد ' + meta.daysLeft + ' يوم'));
  if(meta.pct!== null) bits.push('متوسطك ' + meta.pct + '%');
@@ -11146,7 +11640,7 @@ function renderPlanPage() {
  </span>
  <span style="font-size:.7rem;color:var(--ink3);width:100%">${bits.join(' · ')}</span>
  </div>`;
- }).join(''): '<div style="text-align:center;padding:.75rem;color:var(--ink3);font-size:.85rem">المواد بتتجمع من امتحاناتك وحاسبة الدرجات، أو أضف مادة يدوي تحت</div>';
+ }).join(''): '<div style="text-align:center;padding:.75rem;color:var(--ink3);font-size:.85rem">المواد بتتجمع من بروفايلك الدراسي وامتحاناتك وحاسبة الدرجات، أو أضف مادة يدوي تحت</div>';
 
  wbRender();
  wbApplyHours(false);
