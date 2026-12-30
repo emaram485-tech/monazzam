@@ -3504,7 +3504,7 @@ var I18N_MAP = {
 "انت في سنة كام؟": "What year are you in?",
 "إعدادي": "Preparatory",
 "ثانوي": "Secondary",
-"مرة واحدة، وبعدها موادك ومواعيد امتحاناتك بتيجي لوحدها.": "Once, then your subjects and exam dates come by themselves.",
+"مرة واحدة، وبعدها موادك وامتحاناتك جاهزة.": "Once, then your subjects and exams are set.",
 "على أي نظام؟": "Which system?",
 "اختار شعبتك أو مسارك.": "Pick your track.",
 "رجوع": "Back",
@@ -3520,6 +3520,12 @@ var I18N_MAP = {
 "امتحانات الثانوية العامة": "General secondary exams",
 "امتحانات البكالوريا": "Baccalaureate exams",
 "امتحانات البكالوريا (متوقع)": "Baccalaureate exams (expected)",
+"جامعة": "University",
+"وقت التركيز بالمادة": "Focus time by subject",
+"كل جلسة بتتسجل على المادة المختارة وقتها.": "Each session is logged against the subject chosen for it.",
+"كورساتك ومواعيد امتحاناتك بتتظبط من صفحة الخطة.": "Your courses and exam dates are set from the plan page.",
+"ضيف كورساتك ومواعيد امتحاناتك من صفحة الخطة، وكل حاجة هتشتغل زي أي سنة دراسية.": "Add your courses and exam dates from the plan page, and everything works like any school year.",
+"ضيف كورساتك من تحت، ومواعيد امتحاناتك من فوق — وبعدها الخطة بتتظبط لوحدها": "Add your courses below and your exam dates above, then the plan sorts itself out",
 };
 var I18N_TPL = [
 ["^باقي\\ (.+?)\\ يوم$","$1 days left"],
@@ -4812,9 +4818,14 @@ html[data-theme="dark"] .ai-bubble.user { color: #10251a !important; }
  <button class="pomo-tab" onclick="setPomoMode('long',this)">راحة طويلة</button>
  </div>
 
- <select class="pomo-task-select" id="pomoTaskSelect">
+ <select class="pomo-task-select" id="pomoTaskSelect" onchange="pomoTaskChanged()">
  <option value="">— اختر المهمة اللي بتذاكرها —</option>
  </select>
+ <!-- المادة: من اللي الطالب مسجّله أصلاً — بتظهر بس لو عنده مواد، وسايبها على «بدون مادة» = زي الأول -->
+ <div id="pomoSubjectRow" style="display:none;width:100%">
+ <select class="pomo-task-select" id="pomoSubjectSelect" onchange="setPomoSubject(this.value)" aria-label="المادة"></select>
+ <div style="font-size:.7rem;color:var(--ink3);margin:.4rem .2rem 0">كل جلسة بتتسجل على المادة المختارة وقتها.</div>
+ </div>
 
  <div class="pomo-clock-wrap">
  <svg class="pomo-svg" viewBox="0 0 240 240">
@@ -4889,6 +4900,7 @@ html[data-theme="dark"] .ai-bubble.user { color: #10251a !important; }
  <div style="font-size:.72rem;color:var(--ink3)">هذا الأسبوع</div>
  </div>
  </div>
+ <div id="focusBySubject" style="display:none;margin-top:.9rem;padding-top:.85rem;border-top:1px solid var(--border)"></div>
  </div>
 
  <!-- DAILY MOTIVATION -->
@@ -6286,6 +6298,7 @@ function resetPomo() {
  pomoTotal = mins * 60;
  localStorage.removeItem('pomoRunning');
  localStorage.removeItem('pomoEndTime');
+ localStorage.removeItem('pomoActiveSubject');
  updatePomoUI();
 }
 
@@ -6381,6 +6394,7 @@ function creditWorkSession() {
  addStars(10);
  incrementPomoToday();
  trackFocusMinutes(pomoSettings.work);
+ creditSubjectMinutes(pomoActiveSubject(), pomoSettings.work);
  markSelectedTaskStudied();
  saveUserData();
 }
@@ -6481,6 +6495,11 @@ function tickPomoClock() {
 function startPomo(customEndTime) {
  clearInterval(pomoInterval);
  pomoRunning = true;
+ /* المادة بتتقفل على الجلسة وهي بتبدأ، والجلسة اللي في النص بتتحسب على اللي مختار */
+ try {
+ localStorage.setItem('pomoSubject', pomoSubject || '');
+ localStorage.setItem('pomoActiveSubject', pomoSubject || '');
+ } catch(e) {}
  const endTime = customEndTime || (Date.now() + pomoRemaining * 1000);
  localStorage.setItem('pomoEndTime', String(endTime));
  localStorage.setItem('pomoRunning', 'true');
@@ -6571,6 +6590,126 @@ function updatePomoTaskSelect() {
  const pending = tasks.filter(t =>!t.done);
  sel.innerHTML = '<option value="">— اختر المهمة اللي بتذاكرها —</option>' +
  pending.map(t =>`<option value="${Number(t.id)}">${escapeHTML(t.name)} (${escapeHTML(t.subject)})</option>`).join('');
+ try { updatePomoSubjectSelect(); } catch(e) {}
+}
+
+/* ══ المادة في جلسة التركيز ══
+   المادة بتتاخد من اللي الطالب مسجّله أصلاً (مواد بروفايله، أو كورسات الجامعة،
+   أو امتحاناته ودرجاته، أو مواد مهامه القديمة) — مفيش كتابة مواد من جديد.
+   لو مفيش أي مادة خالص، القايمة مش بتظهر والمؤقت بيفضل زي ما هو بالظبط. */
+let pomoSubject = localStorage.getItem('pomoSubject') || '';
+
+function pomoSubjectList() {
+ const names = [];
+ const add = n =>{ const v = String(n == null ? '': n).trim(); if(v && names.indexOf(v) < 0) names.push(v); };
+ try { (planAllSubjects() || []).forEach(add); } catch(e) {}
+ try { tasks.forEach(t =>t && add(t.subject)); } catch(e) {}
+ try { Object.keys(pomoSubjectMap()).forEach(add); } catch(e) {}
+ return names;
+}
+
+function pomoNextTaskSubject() {
+ try {
+ const t = (typeof mzNextTask === 'function') ? mzNextTask(): null;
+ if(t && t.subject) return t.subject;
+ } catch(e) {}
+ return '';
+}
+
+function setPomoSubject(name) {
+ const list = pomoSubjectList();
+ const next = list.indexOf(name) >= 0 ? name: '';
+ pomoSubject = next;
+ try { localStorage.setItem('pomoSubject', next); } catch(e) {}
+ if(pomoRunning) { try { localStorage.setItem('pomoActiveSubject', next); } catch(e) {} }
+ const sel = document.getElementById('pomoSubjectSelect');
+ if(sel && sel.value !== next) sel.value = next;
+}
+
+function updatePomoSubjectSelect() {
+ const sel = document.getElementById('pomoSubjectSelect');
+ const row = document.getElementById('pomoSubjectRow');
+ if(!sel) return;
+ const list = pomoSubjectList();
+ if(!list.length) {
+ pomoSubject = '';
+ sel.innerHTML = '';
+ if(row) row.style.display = 'none';
+ return;
+ }
+ const last = localStorage.getItem('pomoSubject') || '';
+ /* الافتراضي: آخر مادة استخدمها، وإلا مادة أقرب مهمة — نقرة واحدة وبيبدأ */
+ const next = pomoNextTaskSubject();
+ const pick = list.indexOf(last) >= 0 ? last: (list.indexOf(next) >= 0 ? next: '');
+ sel.innerHTML = '<option value="">بدون مادة</option>'
+ + list.map(n =>'<option value="' + escapeHTML(n) + '">' + escapeHTML(n) + '</option>').join('');
+ if(row) row.style.display = 'block';
+ pomoSubject = pick;
+ sel.value = pick;
+ try { translateDOM(sel); } catch(e) {}
+}
+
+/* اختار مهمة = المادة بتمشي وراها، والطالب يقدر يغيّرها بنفسه بعد كده */
+function pomoTaskChanged() {
+ const sel = document.getElementById('pomoTaskSelect');
+ const subSel = document.getElementById('pomoSubjectSelect');
+ const row = document.getElementById('pomoSubjectRow');
+ if(!sel || !subSel || !row || row.style.display === 'none') return;
+ const t = tasks.find(x =>String(x.id) === String(sel.value));
+ if(t && t.subject && pomoSubjectList().indexOf(t.subject) >= 0) setPomoSubject(t.subject);
+}
+
+function pomoSubjectMap() {
+ try {
+ const v = JSON.parse(localStorage.getItem('focusBySubject') || '{}');
+ return (v && typeof v === 'object' &&!Array.isArray(v)) ? v: {};
+ } catch(e) { return {}; }
+}
+
+/* الجلسة بتتحسب على المادة اللي كانت مختارة وقت ما بدأت */
+function pomoActiveSubject() {
+ let stored = null;
+ try { stored = localStorage.getItem('pomoActiveSubject'); } catch(e) {}
+ return stored === null ? (pomoSubject || ''): stored;
+}
+
+function creditSubjectMinutes(name, minutes) {
+ const subj = String(name == null ? '': name).trim();
+ const mins = Number(minutes);
+ if(!subj || !(mins > 0)) return;
+ const map = pomoSubjectMap();
+ map[subj] = (Number(map[subj]) || 0) + mins;
+ try { localStorage.setItem('focusBySubject', JSON.stringify(map)); } catch(e) {}
+ renderFocusBySubject();
+}
+
+/* نفس لون المادة اللي في الخطة، ولو الحساب مش متاح لأي سبب اللون الأخضر الافتراضي */
+function pomoSubjectColor(name) {
+ try { return planSubjectColor(name) || 'var(--green)'; } catch(e) { return 'var(--green)'; }
+}
+
+function pomoMinutesLabel(mins) {
+ const m = Math.max(0, Math.round(Number(mins) || 0));
+ if(m < 60) return m + ' د';
+ const h = Math.floor(m / 60), r = m % 60;
+ return r ? (h + ' س و ' + r + ' د'): (h + ' س');
+}
+
+/* مكان الأرقام اللي موجود أصلاً: كارت «وقت التركيز اليوم» في نفس الصفحة */
+function renderFocusBySubject() {
+ const el = document.getElementById('focusBySubject');
+ if(!el) return;
+ const map = pomoSubjectMap();
+ const rows = Object.keys(map).map(k =>({ name: k, min: Number(map[k]) || 0 }))
+ .filter(r =>r.name && r.min > 0)
+ .sort((a, b) =>b.min - a.min);
+ if(!rows.length) { el.innerHTML = ''; el.style.display = 'none'; return; }
+ const total = rows.reduce((n, r) =>n + r.min, 0);
+ el.innerHTML = '<div style="font-size:.72rem;color:var(--ink3);margin-bottom:.5rem">وقت التركيز بالمادة</div>'
+ + rows.map(r =>'<div class="subject-progress"><div class="subj-head"><span class="subj-name">' + escapeHTML(r.name) +
+ '</span><span class="subj-pct">' + escapeHTML(pomoMinutesLabel(r.min)) + '</span></div><div class="progress-bar">' +
+ '<div class="progress-fill" style="width:' + Math.round(r.min / total * 100) + '%;background:' + pomoSubjectColor(r.name) + '"></div></div></div>').join('');
+ el.style.display = 'block';
 }
 
 /* ══════════════════════════════════════════════════════════════════════
@@ -6695,7 +6834,8 @@ async function loadUserData() {
  const pSys = typeof data.profile.system === 'string' ? data.profile.system: '';
  const pTrack = typeof data.profile.track === 'string' ? data.profile.track: '';
  const pSeeded = Array.isArray(data.profile.seeded) ? data.profile.seeded.filter(n =>typeof n === 'string').slice(0, 10): [];
- studyProfile = { stage: pStage, system: pSys, track: pTrack, seeded: pSeeded };
+ const pRemoved = Array.isArray(data.profile.removed) ? data.profile.removed.filter(n =>typeof n === 'string').slice(0, 10): [];
+ studyProfile = { stage: pStage, system: pSys, track: pTrack, seeded: pSeeded, removed: pRemoved };
  localStorage.setItem('studyProfile', JSON.stringify(studyProfile));
  try { spSeedExams(); } catch(e) {}
  }
@@ -6717,6 +6857,17 @@ async function loadUserData() {
  const cur = parseInt(localStorage.getItem(k) || '0');
  if(v >cur) localStorage.setItem(k, String(v));
  });
+ }
+ /* وقت التركيز لكل مادة: بناخد الأكبر لكل مادة، زي سجل الأيام، فمفيش حساب بيضيع */
+ if(data.focusBySubject && typeof data.focusBySubject === 'object') {
+ const localMap = pomoSubjectMap();
+ Object.entries(data.focusBySubject).forEach(([k, v]) =>{
+ const name = String(k || '').trim();
+ const n = Number(v);
+ if(!name || name.length > 60 ||!Number.isFinite(n) || n <= 0) return;
+ if(!(Number(localMap[name]) >= n)) localMap[name] = n;
+ });
+ try { localStorage.setItem('focusBySubject', JSON.stringify(localMap)); } catch(e) {}
  }
  if(data.userName && data.userName!== 'زائر' && data.userName!== 'مستخدم') {
  localStorage.setItem('userName', data.userName);
@@ -6744,6 +6895,7 @@ async function loadUserData() {
  renderGrades();
  renderFocusTimeStats();
  try { spRender(); spFillSelects(); } catch(e) {}
+ try { updatePomoSubjectSelect(); renderFocusBySubject(); } catch(e) {}
  }
  } catch(e) { console.log('load error', e); showToast('تعذر تحميل بيانات الحساب. المزامنة متوقفة لحماية بياناتك، جرّب تحديث الصفحة.'); return; }
  window._userDataReady = true;
@@ -6776,7 +6928,8 @@ async function saveUserData() {
  targetGradePct: parseFloat(localStorage.getItem('targetGradePct') || '90'),
  lang: (typeof LANG !== 'undefined' ? LANG : 'ar'),
  focusHistory,
- profile: { stage: studyProfile.stage || '', system: studyProfile.system || '', track: studyProfile.track || '', seeded: Array.isArray(studyProfile.seeded) ? studyProfile.seeded: [] },
+ focusBySubject: pomoSubjectMap(),
+ profile: { stage: studyProfile.stage || '', system: studyProfile.system || '', track: studyProfile.track || '', seeded: Array.isArray(studyProfile.seeded) ? studyProfile.seeded: [], removed: Array.isArray(studyProfile.removed) ? studyProfile.removed.slice(0, 10): [] },
  updatedAt: new Date().toISOString()
  }, { merge: true });
  } catch(e) { console.log('save error', e); }
@@ -6882,12 +7035,16 @@ const EG_TABLE = [
  exams:[{ n:'امتحانات الثانوية العامة', d:'2027-06-26' }] },
  { id:'lit', ar:'أدبي', en:'Arts',
  subjects:['عربي','إنجليزي','تاريخ','جغرافيا','إحصاء',EG_L2],
- exams:[{ n:'امتحانات الثانوية العامة', d:'2027-06-26' }] } ] } ] }
+ exams:[{ n:'امتحانات الثانوية العامة', d:'2027-06-26' }] } ] } ] },
+ /* جامعة: مفيش جدول مواد ولا مواعيد من الوزارة — الطالب هو اللي بيكتب كورساته وامتحاناته */
+ { id:'uni', ar:'جامعة', en:'University' }
 ];
 
 const SP_SELECT_IDS = ['taskSubject','noteSubject','commNoteSubj'];
 let spSelectOriginals = null;
 let studyProfile = readStoredJSON('studyProfile', { stage:'', system:'', track:'', seeded:[] });
+/* آخر مواد اترسمت للطالب — بنقارن بيها عشان نعرف إن سنته اتغيرت */
+let spSubsSig = null;
 
 function egSchoolYear(d) {
  const y = d.getFullYear(), m = d.getMonth() + 1;
@@ -6924,12 +7081,23 @@ function egEntry(p) {
  if(!system ||!track) return { stage: stage, system: system, track: null, subjects: [], exams: [] };
  return { stage: stage, system: system, track: track, subjects: track.subjects || [], exams: track.exams || [] };
 }
+/* كورسات طالب الجامعة: هو اللي بيكتبها — مش الوزارة */
+function spOwnSubjects() {
+ const names = new Set();
+ try { planReadJSON('planCustomSubjects', []).forEach(n =>{ if(n && typeof n === 'string') names.add(n); }); } catch(e) {}
+ try { (Array.isArray(exams) ? exams: []).forEach(x =>{ if(x && x.name &&!x.auto) names.add(x.name); }); } catch(e) {}
+ try { (Array.isArray(gradeItems) ? gradeItems: []).forEach(g =>{ if(g && g.name) names.add(g.name); }); } catch(e) {}
+ return [...names];
+}
 function spSubjects() {
  const e = egEntry(studyProfile);
+ if(e && e.stage && e.stage.id === 'uni') return spOwnSubjects();
  return e && Array.isArray(e.subjects) ? e.subjects.slice(): [];
 }
 function spComplete() {
  const e = egEntry(studyProfile);
+ /* جامعة: مفيش مواد من الوزارة، فالطالب بيكمّل كورساته بنفسه — السؤال خلص بمجرد ما اختار */
+ if(e && e.stage && e.stage.id === 'uni') return true;
  return !!(e && e.subjects.length && (!e.stage.systems || (e.system && e.track)));
 }
 function spOptionHTML(value, label) {
@@ -6937,9 +7105,24 @@ function spOptionHTML(value, label) {
 }
 
 /* ── الحفظ: نفس مستند الحساب، والحقل profile جواه ── */
+/* لو مواد الطالب اتغيرت (سنة تانية)، اختيار المواد القديم مبقاش له معنى:
+ بنشيله فيرجع الافتراضي (كل مواد سنته متعلمة)، وأي خطة محفوظة لمواد مش
+ بتاعته بتتشال — الخطة بتتعمل من جديد بضغطة. */
+function spResetPlanSelection() {
+ try { localStorage.removeItem('planSubjects'); } catch(e) {}
+ try {
+ const p = planLoad();
+ const now = spSubjects();
+ if(p && Array.isArray(p.subs) && p.subs.some(n =>now.indexOf(n) < 0)) localStorage.removeItem('weeklyPlan');
+ } catch(e) {}
+}
+
 function spSave() {
+ const sig = (spSubjects() || []).join('|');
+ const subjectsChanged = spSubsSig!== null && sig!== spSubsSig;
  writeStoredJSON('studyProfile', studyProfile);
  spSeedExams();
+ if(subjectsChanged) spResetPlanSelection();
  saveUserData();
  spRender();
  spFillSelects();
@@ -6951,27 +7134,37 @@ function spSave() {
  الطالب يكتب تواريخ. لو غيّر سنته، اللي حطناه قبل كده بيتشال. */
 function spSeedExams() {
  const e = egEntry(studyProfile);
- if(!e) return;
  const seeded = Array.isArray(studyProfile.seeded) ? studyProfile.seeded: [];
- let changed = false;
- if(seeded.length) {
- const keep = exams.filter(x =>seeded.indexOf(x.name) < 0);
- if(keep.length !== exams.length) { exams = keep; changed = true; }
- }
+ const removed = Array.isArray(studyProfile.removed) ? studyProfile.removed: [];
+ /* كل اللي حطناه احنا (auto) بيتشال ويتحط من جديد من الجدول، فمفيش تاريخ
+ قديم بيفضل معلّق لو الجدول اتحدّث أو الطالب غيّر سنته. */
+ const isOurs = x =>x && (x.auto === 1 || seeded.indexOf(x.name) >= 0);
+ const keep = exams.filter(x =>!isOurs(x));
+ let changed = keep.length !== exams.length;
+ exams = keep;
  const fresh = [];
+ if(e && egNow() === EG_EXAM_YEAR) {
  (e.exams || []).forEach(x =>{
- if(!x ||!x.d || egNow() !== EG_EXAM_YEAR) return;
+ if(!x ||!x.d) return;
+ if(removed.indexOf(x.n) >= 0) return;
  if(exams.some(y =>y.name === x.n)) return;
  fresh.push({ id: Date.now() + Math.floor(Math.random() * 1000) + fresh.length, name: x.n, date: x.d, auto: 1 });
  });
+ }
  if(fresh.length) { exams = exams.concat(fresh); changed = true; }
- studyProfile.seeded = (e.exams || []).map(x =>x.n);
+ studyProfile.seeded = (e && egNow() === EG_EXAM_YEAR) ? (e.exams || []).map(x =>x.n): [];
  writeStoredJSON('studyProfile', studyProfile);
- if(changed) { saveExams(); try { renderExams(); renderDashExam(); } catch(err) {} }
+ if(changed) {
+ saveExams();
+ try { renderExams(); renderDashExam(); } catch(err) {}
+ try { if(document.getElementById('page-plan') && document.getElementById('page-plan').classList.contains('active')) renderPlanPage(); } catch(err) {}
+ }
+ return changed;
 }
 
 /* ── شاشة حسابي ── */
 function spRender() {
+ spSubsSig = (spSubjects() || []).join('|');
  const stageSel = document.getElementById('spStage');
  const trackSel = document.getElementById('spTrack');
  const summary = document.getElementById('spSummary');
@@ -7012,6 +7205,11 @@ function spRender() {
  const tx = t =>(typeof LANG !== 'undefined' && LANG === 'en' && typeof T === 'function') ? T(t): t;
  if(!spComplete()) {
  summary.textContent = tx('اختار سنتك، وموادك وامتحاناتك هتظهر هنا لوحدها.');
+ } else if(e && e.stage && e.stage.id === 'uni') {
+ const own = spOwnSubjects();
+ summary.textContent = tx('جامعة') + ' — ' + (own.length
+ ? own.map(tx).join(' · ') + ' — ' + tx('كورساتك ومواعيد امتحاناتك بتتظبط من صفحة الخطة.')
+ : tx('ضيف كورساتك ومواعيد امتحاناتك من صفحة الخطة، وكل حاجة هتشتغل زي أي سنة دراسية.'));
  } else {
  const parts = [e.subjects.map(tx).join(' · ')];
  if(e.exams && e.exams.length && egNow() === EG_EXAM_YEAR) {
@@ -7025,14 +7223,37 @@ function spRender() {
  }
 }
 
+/* بروفايل قديم ممكن يكون فيه نظام أو شعبة مش موجودة في الجدول الحالي
+ (زي تالتة بكالوريا اللي اتشالت). بنظفه عشان مايفضلش معلّق فاضي. */
+function spSanitize() {
+ let changed = false;
+ const st = egStage(studyProfile.stage);
+ if(!st) {
+ if(studyProfile.stage || studyProfile.system || studyProfile.track) { studyProfile.stage = ''; studyProfile.system = ''; studyProfile.track = ''; changed = true; }
+ } else if(!st.systems) {
+ if(studyProfile.system || studyProfile.track) { studyProfile.system = ''; studyProfile.track = ''; changed = true; }
+ } else {
+ const sy = egSystem(st, studyProfile.system);
+ if(!sy) {
+ if(studyProfile.system || studyProfile.track) { studyProfile.system = ''; studyProfile.track = ''; changed = true; }
+ } else if(!egTrack(sy, studyProfile.track)) {
+ if(studyProfile.track) { studyProfile.track = ''; changed = true; }
+ }
+ }
+ if(changed) writeStoredJSON('studyProfile', studyProfile);
+ return changed;
+}
+
 function spSetStage(id) {
  studyProfile.stage = egStage(id) ? id: '';
+ studyProfile.removed = [];
  studyProfile.system = '';
  studyProfile.track = '';
  spSave();
 }
 function spSetTrack(value) {
  const bits = String(value || '').split('|');
+ if(bits[0]!== studyProfile.system || bits[1]!== studyProfile.track) studyProfile.removed = [];
  studyProfile.system = bits[0] || '';
  studyProfile.track = bits[1] || '';
  spSave();
@@ -7108,6 +7329,8 @@ function spYearPickSystem(id) {
  spYearDraw();
 }
 function spYearFinish(trackId) {
+ const sameYear = studyProfile.stage === spStep.stage && studyProfile.system === (spStep.system || '') && studyProfile.track === (trackId || '');
+ if(!sameYear) studyProfile.removed = [];
  studyProfile.stage = spStep.stage;
  studyProfile.system = spStep.system || '';
  studyProfile.track = trackId || '';
@@ -7127,13 +7350,17 @@ function spYearDraw() {
  const stage = egStage(spStep.stage);
  if(!stage) {
  if(title) title.textContent = 'انت في سنة كام؟';
- if(sub) sub.textContent = 'مرة واحدة، وبعدها موادك ومواعيد امتحاناتك بتيجي لوحدها.';
+ if(sub) sub.textContent = 'مرة واحدة، وبعدها موادك وامتحاناتك جاهزة.';
  if(back) back.style.display = 'none';
  const grp = (label, from, to) =>'<div class="yr-group">' + escapeHTML(label) + '</div><div class="yr-opts yr-opts-3">'
  + EG_TABLE.slice(from, to).map(st =>
  '<button type="button" class="yr-opt" data-stage="' + st.id + '">' + escapeHTML(nm(st)) + '</button>').join('')
  + '</div>';
- opts.innerHTML = grp('إعدادي', 0, 3) + grp('ثانوي', 3, 6);
+ opts.innerHTML = grp('إعدادي', 0, 3) + grp('ثانوي', 3, 6)
+ + '<div class="yr-group">' + escapeHTML('جامعة') + '</div><div class="yr-opts">'
+ + EG_TABLE.slice(6).map(st =>
+ '<button type="button" class="yr-opt" data-stage="' + st.id + '">' + escapeHTML(nm(st)) + '</button>').join('')
+ + '</div>';
  } else if(!spStep.system) {
  const systems = egSystems(stage);
  if(title) title.textContent = nm(stage);
@@ -7187,6 +7414,9 @@ function spYearBind() {
 function spMaybeAskYear() {
  try {
  if(spComplete()) return;
+ /* مفيش سؤال قبل ما التطبيق يفتح (شاشة الدخول أو الاسم) */
+ const app = document.querySelector('.app');
+ if(!app || app.classList.contains('hidden')) return;
  const ns = document.getElementById('nameScreen');
  if(ns && ns.style.display && ns.style.display !== 'none') return; /* الأول الاسم */
  spYearOpen();
@@ -7195,9 +7425,12 @@ function spMaybeAskYear() {
 
 function spInit() {
  spYearBind();
+ spSanitize();
+ try { spSeedExams(); } catch(e) {}
  spCaptureSelects();
  spFillSelects();
  spRender();
+ try { spMaybeAskYear(); } catch(e) {}
 }
 if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', spInit);
 else spInit();
@@ -7243,7 +7476,15 @@ function addExam() {
 }
 
 function deleteExam(id) {
+ const gone = exams.find(e =>String(e.id) === String(id));
  exams = exams.filter(e =>String(e.id)!== String(id));
+ /* لو ده امتحان حطناه احنا، بنفتكره عشان مايرجعش لوحده في الفتحة الجاية */
+ if(gone && (gone.auto === 1 || (Array.isArray(studyProfile.seeded) && studyProfile.seeded.indexOf(gone.name) >= 0))) {
+ const rem = Array.isArray(studyProfile.removed) ? studyProfile.removed: [];
+ if(rem.indexOf(gone.name) < 0) rem.push(gone.name);
+ studyProfile.removed = rem.slice(-10);
+ writeStoredJSON('studyProfile', studyProfile);
+ }
  saveExams();
  refreshExams();
 }
@@ -7617,6 +7858,7 @@ function renderFocusTimeStats() {
  weekMin += parseInt(localStorage.getItem(key) || '0');
  }
  if(weekEl) weekEl.textContent = weekMin + ' د';
+ renderFocusBySubject();
 }
 
 /* ══════════════════════════════════════════════════════════════════════
@@ -11533,6 +11775,7 @@ function planAddExam() {
  if(!addExamRecord(name, date)) { showToast('راجع تاريخ الامتحان'); return; }
  if(nameEl) nameEl.value = '';
  if(dateEl) dateEl.value = '';
+ try { spRender(); spFillSelects(); updatePomoSubjectSelect(); } catch(e) {}
  showToast(' تمت إضافة الامتحان');
 }
 
@@ -11551,6 +11794,7 @@ function planAddCustomSubject() {
  localStorage.setItem('planSubjects', JSON.stringify(selected));
  }
  if(el) el.value = '';
+ try { spRender(); spFillSelects(); updatePomoSubjectSelect(); } catch(e) {}
  /* بنحفظ ساعات الطالب قبل إعادة الرسم عشان تعديلاته ما تضيعش */
  planSaveHoursFromUI();
  renderPlanPage();
@@ -11640,7 +11884,10 @@ function renderPlanPage() {
  </span>
  <span style="font-size:.7rem;color:var(--ink3);width:100%">${bits.join(' · ')}</span>
  </div>`;
- }).join(''): '<div style="text-align:center;padding:.75rem;color:var(--ink3);font-size:.85rem">المواد بتتجمع من بروفايلك الدراسي وامتحاناتك وحاسبة الدرجات، أو أضف مادة يدوي تحت</div>';
+ }).join(''): '<div style="text-align:center;padding:.75rem;color:var(--ink3);font-size:.85rem">'
+ + ((typeof studyProfile !== 'undefined' && studyProfile && studyProfile.stage === 'uni')
+ ? 'ضيف كورساتك من تحت، ومواعيد امتحاناتك من فوق — وبعدها الخطة بتتظبط لوحدها'
+ : 'المواد بتتجمع من بروفايلك الدراسي وامتحاناتك وحاسبة الدرجات، أو أضف مادة يدوي تحت') + '</div>';
 
  wbRender();
  wbApplyHours(false);
@@ -12819,7 +13066,7 @@ function pomoReflectContext() {
  return {
  taskId: id || null,
  taskName: t ? String(t.name || ''): '',
- subject: t ? String(t.subject || ''): '',
+ subject: (t && t.subject) ? String(t.subject): (pomoActiveSubject() || ''),
  at: Date.now()
  };
 }
