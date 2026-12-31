@@ -1779,18 +1779,18 @@ html[data-theme="dark"].priority-low{background:rgba(90,156,110,.18)}
 .quest-row:last-child{border-bottom:none;padding-bottom:0}
 .quest-ic{width:30px;height:30px;border-radius:10px;background:var(--surface2);display:grid;place-items:center;
  color:var(--ink2);flex:none}
-.quest-ic.ic{width:16px;height:16px}
+.quest-ic .ic{width:16px;height:16px}
 .quest-lbl{flex:1;font-size:.86rem;color:var(--ink);font-weight:600;line-height:1.55;min-width:0}
-.quest-row.done.quest-lbl{color:var(--ink3);text-decoration:line-through;font-weight:500}
+.quest-row.done .quest-lbl{color:var(--ink3);text-decoration:line-through;font-weight:500}
 .quest-stars{font-size:var(--fs-micro);font-weight:700;color:var(--amber);flex:none;
  display:inline-flex;align-items:center;gap:.15rem}
-.quest-stars.ic{width:12px;height:12px}
+.quest-stars .ic{width:12px;height:12px}
 .quest-tick{width:19px;height:19px;border-radius:50%;background:var(--surface2);border:1.5px solid var(--line-2);
  display:grid;place-items:center;color:transparent;flex:none}
-.quest-tick.ic{width:11px;height:11px;stroke-width:2.6}
-.quest-row.done.quest-tick{background:var(--green);border-color:var(--green);color:#fff}
+.quest-tick .ic{width:11px;height:11px;stroke-width:2.6}
+.quest-row.done .quest-tick{background:var(--green);border-color:var(--green);color:#fff}
 .quest-total{font-size:var(--fs-meta);font-weight:700;color:var(--amber);display:inline-flex;align-items:center;gap:.25rem}
-.quest-total.ic{width:13px;height:13px}
+.quest-total .ic{width:13px;height:13px}
 
 /* أقرب امتحان */
 .exam-row{display:flex;align-items:center;justify-content:space-between;gap:.75rem;padding:.8rem.95rem;
@@ -3528,6 +3528,7 @@ var I18N_MAP = {
 "ضيف كورساتك من تحت، ومواعيد امتحاناتك من فوق — وبعدها الخطة بتتظبط لوحدها": "Add your courses below and your exam dates above, then the plan sorts itself out",
 };
 var I18N_TPL = [
+["^تحدي مكتمل: \+(\d+) نجمة$","Quest complete: +$1 stars"],
 ["^باقي\\ (.+?)\\ يوم$","$1 days left"],
 ["^تستبدل\\ (.+?)\\ بـ\\ \"(.+?)\"؟$","Trade $1 for \"$2\"?"],
 ["^باقي\\ (.+?)\\ يوم$","$1 days left"],
@@ -5549,6 +5550,10 @@ function renderStreak() {
 
 function init() {
  document.querySelectorAll('input,textarea,select').forEach(el =>{ if(!el.labels?.length &&!el.hasAttribute('aria-label')) el.setAttribute('aria-label', el.placeholder || el.title || el.id || 'اختيار'); });
+ /* توحيد أسماء المواد القديمة قبل أول رسم */
+ try { mzReconcileSubjects(); } catch(e) {}
+ try { mzQuestsMigrate(); } catch(e) {}
+ try { mzPruneQuestDays(7); } catch(e) {}
  initTheme();
  initThemeColor();
  initAvatar();
@@ -6876,6 +6881,8 @@ async function loadUserData() {
  if((data.lang === 'en' || data.lang === 'ar') && data.lang !== LANG) {
  try { setLang(data.lang, { silent: true }); } catch(e) {}
  }
+ /* مواد الحساب كمان: نفس التوحيد قبل الرسم */
+ try { mzReconcileSubjects(); } catch(e) {}
  localStorage.setItem('tasks', JSON.stringify(tasks));
  localStorage.setItem('pomoSessions', String(pomodoroSessions));
  localStorage.setItem('scheduleData', JSON.stringify(scheduleData));
@@ -6899,6 +6906,10 @@ async function loadUserData() {
  }
  } catch(e) { console.log('load error', e); showToast('تعذر تحميل بيانات الحساب. المزامنة متوقفة لحماية بياناتك، جرّب تحديث الصفحة.'); return; }
  window._userDataReady = true;
+ if(window.__mzSubjChanged || window.__mzQuestStarsChanged) {
+ window.__mzSubjChanged = false; window.__mzQuestStarsChanged = false;
+ try { saveUserData(); } catch(e) {}
+ }
 }
 
 async function saveUserData() {
@@ -7943,24 +7954,33 @@ function renderQuests() {
  const today = localDateKey();
  const todayKey = 'quests_' + today;
  let questState = readStoredJSON(todayKey, {});
+ if(!questState || typeof questState !== 'object' || Array.isArray(questState)) questState = {};
 
+ const prog = mzQuestProgress();
  const quests = [
- { id:'q1', label:'أضف 3 مهام', icon:'note', stars:10, check: () =>tasks.length >= 3 },
- { id:'q2', label:'أنجز مهمة واحدة', icon:'tasks', stars:15, check: () =>tasks.some(t=>t.done) },
- { id:'q3', label:'ابدأ جلسة تركيز', icon:'timer', stars:20, check: () =>pomodoroSessions >0 },
- { id:'q4', label:'أضف امتحان للمؤقت', icon:'bell', stars:15, check: () =>exams.length >0 },
+ { id:'q1', label:'أضف 3 مهام', icon:'note', stars:10, done: prog.created >= 3 },
+ { id:'q2', label:'أنجز مهمة واحدة', icon:'tasks', stars:15, done: prog.completed >= 1 },
+ { id:'q3', label:'ابدأ جلسة تركيز', icon:'timer', stars:20, done: prog.sessions >= 1 },
+ { id:'q4', label:'أضف امتحان للمؤقت', icon:'bell', stars:15, done: prog.examAdded }
  ];
 
- let earned = 0;
- const total = quests.reduce((s,q) =>s + q.stars, 0);
+ /* اللي خلص النهارده بيتحسب مرة واحدة بس، والنجوم بتتحسب معاه */
+ let gained = 0;
+ quests.forEach(q =>{
+ if(!q.done || questState[q.id]) return;
+ questState[q.id] = true;
+ gained += q.stars;
+ });
+ if(gained >0) {
+ writeStoredJSON(todayKey, questState);
+ addStars(gained);
+ window.__mzQuestStarsChanged = true;
+ try { saveUserData(); } catch(e) {}
+ try { showToast(' تحدي مكتمل: +' + gained + ' نجمة'); } catch(e) {}
+ }
 
  el.innerHTML = quests.map(q =>{
- const done = q.check();
- if(done &&!questState[q.id]) {
- questState[q.id] = true;
- localStorage.setItem(todayKey, JSON.stringify(questState));
- }
- if(done) earned += q.stars;
+ const done = !!questState[q.id];
  return `<div class="quest-row${done?' done':''}">
  <div class="quest-ic"><svg class="ic"><use href="#i-${q.icon}"/></svg></div>
  <div class="quest-lbl">${q.label}</div>
@@ -7969,9 +7989,97 @@ function renderQuests() {
  </div>`;
  }).join('');
 
+ const earned = quests.reduce((n, q) =>n + (questState[q.id] ? q.stars: 0), 0);
+ const total = quests.reduce((n, q) =>n + q.stars, 0);
  const starsNum = document.getElementById('questStarsNum');
  if(starsNum) starsNum.textContent = earned + '/' + total;
  else if(starsEl) starsEl.textContent = earned + '/' + total;
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+ تحديات اليوم: شغل النهارده بس
+ قبل كده كانت الشروط بتقرا إجمالي الحساب (عدد المهام، عدد الجلسات، وجود
+ امتحان)، فأي طالب قديم كان بيلاقي التحديات كلها متعلمة ٦٠/٦٠ من غير ما
+ يعمل حاجة، وكل يوم كده. دلوقتي كل تحدٍ بيتقاس على اللي حصل النهارده.
+ ══════════════════════════════════════════════════════════════════════ */
+function mzQuestCreatedMs(t) {
+ if(!t) return NaN;
+ if(Number(t.createdAtMs)) return Number(t.createdAtMs);
+ if(t.created) { const v = Date.parse(t.created); if(isFinite(v)) return v; }
+ if(typeof t.id === 'number' && t.id > 1e12) return t.id;
+ return NaN;
+}
+
+function mzQuestMs(value) {
+ if(value === null || value === undefined) return NaN;
+ const n = Number(value);
+ if(isFinite(n) && n > 1e12) return n;
+ const iso = Date.parse(value);
+ if(isFinite(iso)) return iso;
+ /* تواريخ قديمة مكتوبة بالشكل المحلي يوم/شهر/سنة */
+ const m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(String(value).trim());
+ if(m) return new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1])).getTime();
+ return NaN;
+}
+
+function mzQuestProgress() {
+ const from = new Date(); from.setHours(0,0,0,0);
+ const start = from.getTime();
+ const end = start + 24 * 60 * 60 * 1000;
+ const inToday = ms =>isFinite(ms) && ms >= start && ms < end;
+
+ let created = 0, completed = 0;
+ try {
+ tasks.forEach(t =>{
+ if(!t) return;
+ if(inToday(mzQuestCreatedMs(t))) created++;
+ if(t.done && inToday(mzQuestMs(t.completedAt))) completed++;
+ });
+ } catch(e) {}
+
+ let sessions = 0;
+ try { sessions = Number(localStorage.getItem('pomoDay_' + localDateKey())) || 0; } catch(e) {}
+
+ let examAdded = false;
+ try {
+ examAdded = (Array.isArray(exams) ? exams: []).some(e =>e &&!e.auto && inToday(Number(e.id)));
+ } catch(e) {}
+
+ return { created: created, completed: completed, sessions: sessions, examAdded: examAdded };
+}
+
+/* مرة واحدة: حالة التحديات القديمة كانت بتتكتب من إجمالي الحساب مش من شغل
+ النهارده، فأي يوم اتفتح قبل التحديث سجّل «كله خلص» وهو مش حقيقي.
+ بنمسح الأيام القديمة عشان النهارده يبدأ من أوله، والنجوم اللي عمرها ما اتدفعت
+ مكانها. الشغل الحقيقي بتاع النهارده بيتحسب تاني في نفس الفتحة. */
+function mzQuestsMigrate() {
+ try {
+ if(localStorage.getItem('mzQuestsV2') === '1') return;
+ const doomed = [];
+ for(let i = 0; i < localStorage.length; i++) {
+ const k = localStorage.key(i);
+ if(k && k.indexOf('quests_') === 0) doomed.push(k);
+ }
+ doomed.forEach(k =>localStorage.removeItem(k));
+ localStorage.setItem('mzQuestsV2', '1');
+ } catch(e) {}
+}
+
+/* مفاتيح أيام التحديات القديمة بتتشال، عشان التخزين ما يكبرش بلا داعي */
+function mzPruneQuestDays(keepDays) {
+ const keep = Math.max(1, Number(keepDays) || 7);
+ const cut = new Date(); cut.setHours(0,0,0,0); cut.setDate(cut.getDate() - keep);
+ const cutKey = localDateKey(cut);
+ try {
+ const doomed = [];
+ for(let i = 0; i < localStorage.length; i++) {
+ const k = localStorage.key(i);
+ if(!k || k.indexOf('quests_') !== 0) continue;
+ const day = k.slice(7);
+ if(/^\d{4}-\d{2}-\d{2}$/.test(day) && day < cutKey) doomed.push(k);
+ }
+ doomed.forEach(k =>localStorage.removeItem(k));
+ } catch(e) {}
 }
 
 /* ══════════════════════════════════════════════════════════════════════
@@ -11807,8 +11915,287 @@ function planAllSubjects() {
  exams.forEach(e =>e.name && !e.auto && names.add(e.name));
  gradeItems.forEach(g =>g.name && names.add(g.name));
  planReadJSON('planCustomSubjects', []).forEach(n =>names.add(n));
- return [...names];
+ /* الرياضة والدين مش مواد خطة: بتتشال من القايمة دي بس، وسجلاتها ومهامها زي ما هي */
+ return [...names].filter(n =>!mzHiddenFromPlan(n));
 }
+
+/* ══════════════════════════════════════════════════════════════════════
+ توحيد أسماء المواد
+ المواد اللي الطالب كتبها بإيده على مدار شهور (إنجليزي / انجليزي / انجلش)
+ بتتوحّد على اسم واحد عند فتح الموقع، والساعات المسجّلة عليها بتتجمّع.
+ نفس فكرة تصفير الامتحانات القديمة: الحساب بيظبط نفسه لوحده، ومفيش سجل
+ بيتمسح — الأسماء بس هي اللي بتتغيّر، والمهام والملاحظات زي ما هي.
+ ══════════════════════════════════════════════════════════════════════ */
+/* أسماء مختلفة لنفس المادة: التوحيد لوحده مش بيلقطها */
+const MZ_SUBJ_GROUPS = [
+ ['إنجليزي', 'انجلش', 'English', 'لغة إنجليزية'],
+ ['رياضة', 'تربية رياضية', 'PE', 'Physical education', 'جمباز'],
+ ['دين', 'تربية دينية', 'دين إسلامي', 'Religion'],
+ ['عربي', 'لغة عربية', 'Arabic'],
+ ['رياضيات', 'Math', 'Maths'],
+ ['كيمياء', 'Chemistry'],
+ ['فيزياء', 'Physics'],
+ ['أحياء', 'Biology'],
+ ['علوم', 'Science'],
+ ['تاريخ', 'History'],
+ ['جغرافيا', 'Geography'],
+ ['فلسفة', 'Philosophy'],
+ ['إحصاء', 'Statistics'],
+ ['برمجة', 'Programming'],
+ ['محاسبة', 'Accounting'],
+ ['اقتصاد', 'Economics'],
+ ['علم نفس', 'Psychology'],
+ ['إدارة أعمال', 'Business'],
+ ['لغة ثانية', 'لغة تانية', 'Second language']
+];
+/* مش مواد خطة دراسية: بتتشال من قايمة الخطة بس */
+const MZ_SUBJ_NOT_PLAN = ['رياضة', 'تربية رياضية', 'PE', 'Physical education', 'جمباز', 'دين', 'تربية دينية', 'دين إسلامي', 'Religion'];
+
+/* الحروف اللي بتتكتب بأكتر من شكل، والتشكيل والتطويل، و«ال» في أول الكلمة */
+function mzSubjNorm(raw) {
+ let s = String(raw == null ? '': raw);
+ s = s.replace(/[\u0640\u064B-\u065F\u0670\u06D6-\u06ED]/g, '');
+ s = s.replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/ئ/g, 'ي').replace(/ؤ/g, 'و');
+ s = s.replace(/ء/g, '');
+ s = s.replace(/\s+/g, ' ').trim().toLowerCase();
+ s = s.split(' ').map(w =>w.replace(/^ال/, '')).join(' ');
+ return s.replace(/\s+/g, ' ').trim();
+}
+
+let _mzSubjAlias = null, _mzSubjExtra = null, _mzSubjTable = null;
+
+function mzSubjAliasIndex() {
+ if(_mzSubjAlias) return _mzSubjAlias;
+ const idx = {};
+ MZ_SUBJ_GROUPS.forEach((g, i) =>{ g.forEach(n =>{ const k = mzSubjNorm(n); if(k) idx[k] = 'g' + i; }); });
+ _mzSubjAlias = idx;
+ return idx;
+}
+
+/* مفتاح المادة: كل الأسماء اللي بتشاور على نفس المادة ليها نفس المفتاح */
+function mzSubjKey(raw) {
+ const n = mzSubjNorm(raw);
+ if(!n) return '';
+ const idx = mzSubjAliasIndex();
+ return idx[n] ? idx[n]: ('n:' + n);
+}
+
+function mzSubjExtraSet() {
+ if(_mzSubjExtra) return _mzSubjExtra;
+ const set = {};
+ MZ_SUBJ_NOT_PLAN.forEach(n =>{ const k = mzSubjNorm(n); if(k) set[k] = 1; });
+ _mzSubjExtra = set;
+ return set;
+}
+
+/* الكتابة القياسية من جدول المواد، عشان الاسم اللي يفضل هو الاسم الصح */
+function mzSubjTableSpelling(key) {
+ if(!_mzSubjTable) {
+ _mzSubjTable = {};
+ const put = n =>{ const k = mzSubjKey(n); if(k &&!_mzSubjTable[k]) _mzSubjTable[k] = n; };
+ EG_TABLE.forEach(st =>{
+ (st.subjects || []).forEach(put);
+ (st.systems || []).forEach(sy =>(sy.tracks || []).forEach(tr =>(tr.subjects || []).forEach(put)));
+ });
+ }
+ return _mzSubjTable[key] || '';
+}
+
+/* مخفي من قايمة الخطة بس، ومش من مواد بروفايله هو */
+function mzHiddenFromPlan(raw) {
+ const n = mzSubjNorm(raw);
+ if(!n ||!mzSubjExtraSet()[n]) return false;
+ /* لو المادة دي من مواد بروفايله المدرسي نفسه، مش بنخبيها */
+ const key = mzSubjKey(raw);
+ try {
+ const e = egEntry(studyProfile);
+ if((e && Array.isArray(e.subjects) ? e.subjects: []).some(x =>mzSubjKey(x) === key)) return false;
+ } catch(e) {}
+ return true;
+}
+
+/* كل مكان في الموقع فيه اسم مادة */
+function mzSubjectNames() {
+ const names = [];
+ const add = n =>{ const v = String(n == null ? '': n).trim(); if(v && names.indexOf(v) < 0) names.push(v); };
+ try { tasks.forEach(t =>t && add(t.subject)); } catch(e) {}
+ try { quickNotes.forEach(n =>n && add(n.subject)); } catch(e) {}
+ try { exams.forEach(e =>e &&!e.auto && add(e.name)); } catch(e) {}
+ try { gradeItems.forEach(g =>g && add(g.name)); } catch(e) {}
+ try { planReadJSON('planCustomSubjects', []).forEach(add); } catch(e) {}
+ try { (planReadJSON('planSubjects', null) || []).forEach(add); } catch(e) {}
+ try { Object.keys(planReadJSON('planStrength', {}) || {}).forEach(add); } catch(e) {}
+ try { Object.keys(readJSON('pomoSlotFit', {}) || {}).forEach(add); } catch(e) {}
+ try { Object.keys(pomoSubjectMap()).forEach(add); } catch(e) {}
+ try { reflectLog().forEach(r =>add(r.subject)); } catch(e) {}
+ try {
+ const p = planLoad();
+ if(p) {
+ (p.subs || []).forEach(s =>s && add(s.name));
+ p.days.forEach(d =>(d.slots || []).forEach(s =>s && add(s.name)));
+ }
+ } catch(e) {}
+ return names;
+}
+
+/* خريطة التغيير: الاسم القديم ← الاسم اللي هيفضل.
+ الترتيب: كتابة بروفايله، وبعدها الكتابة القياسية من الجدول، وبعدها الأكتر استخدامًا. */
+function mzSubjectRenameMap() {
+ const names = mzSubjectNames();
+ if(!names.length) return {};
+ const byKey = {};
+ names.forEach(n =>{ const k = mzSubjKey(n); if(!k) return; (byKey[k] = byKey[k] || []).push(n); });
+ /* كتابة البروفايل المدرسي هي المرجع. طالب الجامعة مفيش عنده قايمة من الوزارة،
+ فبترجع للكتابة القياسية من الجدول مش لأسماء هو كتبها بنفسه. */
+ const profile = {};
+ try {
+ const e = egEntry(studyProfile);
+ (e && Array.isArray(e.subjects) ? e.subjects: []).forEach(n =>{ const k = mzSubjKey(n); if(k &&!profile[k]) profile[k] = n; });
+ } catch(e) {}
+ const count = {};
+ const bump = n =>{ const v = String(n == null ? '': n).trim(); if(v) count[v] = (count[v] || 0) + 1; };
+ try { tasks.forEach(t =>t && bump(t.subject)); } catch(e) {}
+ try { quickNotes.forEach(n =>n && bump(n.subject)); } catch(e) {}
+ try { exams.forEach(e =>e &&!e.auto && bump(e.name)); } catch(e) {}
+ try { gradeItems.forEach(g =>g && bump(g.name)); } catch(e) {}
+ try { planReadJSON('planCustomSubjects', []).forEach(bump); } catch(e) {}
+ const map = {};
+ Object.keys(byKey).forEach(k =>{
+ const list = byKey[k];
+ if(!list ||!list.length) return;
+ let keep = profile[k] || mzSubjTableSpelling(k);
+ if(!keep) {
+ /* مفيش كتابة مرجعية: بنغيّر بس لو فيه أكتر من اسم لنفس المادة */
+ if(list.length < 2) return;
+ const sorted = list.slice().sort((a, b) =>(count[b] || 0) - (count[a] || 0));
+ keep = sorted[0] || list[0];
+ }
+ list.forEach(n =>{ if(n !== keep) map[n] = keep; });
+ });
+ return map;
+}
+
+/* التنفيذ: بيعدّل الأسماء في كل السجلات، وبيجمّع الأرقام مش بيضيّعها */
+function mzReconcileSubjects() {
+ let map = {};
+ try { map = mzSubjectRenameMap(); } catch(e) { return false; }
+ if(!Object.keys(map).length) return false;
+ const rn = v =>(typeof v === 'string' && map[v]) ? map[v]: v;
+ let touched = false;
+
+ try { tasks.forEach(t =>{ if(t && map[t.subject]) { t.subject = map[t.subject]; touched = true; } }); } catch(e) {}
+ try { quickNotes.forEach(n =>{ if(n && map[n.subject]) { n.subject = map[n.subject]; touched = true; } }); } catch(e) {}
+ try { exams.forEach(e =>{ if(e &&!e.auto && map[e.name]) { e.name = map[e.name]; touched = true; } }); } catch(e) {}
+ try { gradeItems.forEach(g =>{ if(g && map[g.name]) { g.name = map[g.name]; touched = true; } }); } catch(e) {}
+
+ const renameList = arr =>{
+ const out = [];
+ (arr || []).forEach(n =>{ const v = rn(n); if(v && out.indexOf(v) < 0) out.push(v); });
+ return out;
+ };
+ try {
+ const customs = planReadJSON('planCustomSubjects', []);
+ if(Array.isArray(customs)) {
+ const next = renameList(customs);
+ if(JSON.stringify(next) !== JSON.stringify(customs)) { writeStoredJSON('planCustomSubjects', next); touched = true; }
+ }
+ } catch(e) {}
+ try {
+ const sel = planReadJSON('planSubjects', null);
+ if(Array.isArray(sel)) {
+ const next = renameList(sel);
+ if(JSON.stringify(next) !== JSON.stringify(sel)) { writeStoredJSON('planSubjects', next); touched = true; }
+ }
+ } catch(e) {}
+
+ try {
+ const st = planReadJSON('planStrength', {});
+ if(st && typeof st === 'object') {
+ let changed = false; const next = {};
+ Object.keys(st).forEach(k =>{ const v = rn(k); if(!(v in next)) next[v] = st[k]; if(v !== k) changed = true; });
+ if(changed) { writeStoredJSON('planStrength', next); touched = true; }
+ }
+ } catch(e) {}
+
+ try {
+ const fit = readJSON('pomoSlotFit', {});
+ if(fit && typeof fit === 'object') {
+ let changed = false; const next = {};
+ Object.keys(fit).forEach(k =>{
+ const v = rn(k);
+ const cur = (fit[k] && typeof fit[k] === 'object') ? fit[k]: {};
+ if(!next[v]) next[v] = { short: 0, ok: 0 };
+ next[v].short += Math.max(0, Number(cur.short) || 0);
+ next[v].ok += Math.max(0, Number(cur.ok) || 0);
+ if(v !== k) changed = true;
+ });
+ if(changed) { writeStoredJSON('pomoSlotFit', next); touched = true; }
+ }
+ } catch(e) {}
+
+ try {
+ const bySubj = pomoSubjectMap();
+ const keys = Object.keys(bySubj);
+ let changed = false; const next = {};
+ keys.forEach(k =>{
+ const v = rn(k);
+ next[v] = (Number(next[v]) || 0) + (Number(bySubj[k]) || 0);
+ if(v !== k) changed = true;
+ });
+ if(changed) { localStorage.setItem('focusBySubject', JSON.stringify(next)); touched = true; }
+ } catch(e) {}
+
+ try {
+ const log = reflectLog();
+ let changed = false;
+ log.forEach(r =>{ if(r && map[r.subject]) { r.subject = map[r.subject]; changed = true; } });
+ if(changed) { writeStoredJSON('pomoReflectLog', log); touched = true; }
+ } catch(e) {}
+
+ try {
+ const p = planLoad();
+ if(p) {
+ let changed = false;
+ (p.subs || []).forEach(s =>{ if(s && map[s.name]) { s.name = map[s.name]; changed = true; } });
+ if(Array.isArray(p.subs)) {
+ const seen = {};
+ const subs = [];
+ p.subs.forEach(s =>{
+ if(!s ||!s.name) return;
+ const prev = seen[s.name];
+ if(prev) {
+ if(s.daysLeft !== null && (prev.daysLeft === null || s.daysLeft < prev.daysLeft)) prev.daysLeft = s.daysLeft;
+ changed = true;
+ return;
+ }
+ seen[s.name] = s;
+ subs.push(s);
+ });
+ if(subs.length !== p.subs.length) p.subs = subs;
+ }
+ p.days.forEach(d =>(d.slots || []).forEach(s =>{
+ if(!s) return;
+ if(map[s.name]) { s.name = map[s.name]; changed = true; }
+ if(typeof s.carry === 'string' && s.carry.indexOf('extra|') === 0) {
+ const bits = s.carry.split('|');
+ if(bits.length > 2 && map[bits[2]]) { bits[2] = map[bits[2]]; s.carry = bits.join('|'); changed = true; }
+ }
+ }));
+ if(changed) { writeStoredJSON('weeklyPlan', p); touched = true; }
+ }
+ } catch(e) {}
+
+ if(touched) {
+ try { saveTasks(); } catch(e) {}
+ try { writeStoredJSON('quickNotes', quickNotes); } catch(e) {}
+ try { writeStoredJSON('exams', exams); } catch(e) {}
+ try { writeStoredJSON('gradeItems', gradeItems); } catch(e) {}
+ window.__mzSubjChanged = true;
+ try { saveUserData(); } catch(e) {}
+ }
+ return touched;
+}
+
 
 function planSubjectMeta(name) {
  const future = exams
