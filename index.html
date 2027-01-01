@@ -3521,6 +3521,10 @@ var I18N_MAP = {
 "امتحانات البكالوريا": "Baccalaureate exams",
 "امتحانات البكالوريا (متوقع)": "Baccalaureate exams (expected)",
 "جامعة": "University",
+"الخطة بالذكاء الاصطناعي للحسابات المسجّلة — دي نسخة بالنظام الأساسي.": "The AI plan is for signed-in accounts, this is the basic-plan version.",
+"خلص حد الذكاء الاصطناعي النهارده — الخطة بالنظام الأساسي، وبيتجدد 00:00 UTC.": "Today's AI limit is used up, this plan uses the basic system and the limit resets at 00:00 UTC.",
+"الخطة بالذكاء الاصطناعي للحسابات المسجّلة — دي خطتك بالنظام الأساسي": "The AI plan is for signed-in accounts, this is your basic-system plan",
+"خلص حد الذكاء الاصطناعي النهارده — دي خطتك بالنظام الأساسي، وبيتجدد 00:00 UTC": "Today's AI limit is used up, this is your basic-system plan and the limit resets at 00:00 UTC",
 "وقت التركيز بالمادة": "Focus time by subject",
 "كل جلسة بتتسجل على المادة المختارة وقتها.": "Each session is logged against the subject chosen for it.",
 "كورساتك ومواعيد امتحاناتك بتتظبط من صفحة الخطة.": "Your courses and exam dates are set from the plan page.",
@@ -3528,6 +3532,7 @@ var I18N_MAP = {
 "ضيف كورساتك من تحت، ومواعيد امتحاناتك من فوق — وبعدها الخطة بتتظبط لوحدها": "Add your courses below and your exam dates above, then the plan sorts itself out",
 };
 var I18N_TPL = [
+["^الذكاء الاصطناعي: متبقي (\\d+) من (\\d+) النهارده$","AI: $1 of $2 left today"],
 ["^تحدي مكتمل: \+(\d+) نجمة$","Quest complete: +$1 stars"],
 ["^باقي\\ (.+?)\\ يوم$","$1 days left"],
 ["^تستبدل\\ (.+?)\\ بـ\\ \"(.+?)\"؟$","Trade $1 for \"$2\"?"],
@@ -5077,7 +5082,8 @@ html[data-theme="dark"] .ai-bubble.user { color: #10251a !important; }
  <p style="font-size:.75rem;color:var(--ink3);margin-top:.6rem">حدد مستواك في كل مادة: الضعيف بياخد وقت أكتر، والقوي مراجعة خفيفة. الأولوية بتحسب كمان من قرب الامتحان ومن متوسط درجاتك لو مسجلها في الحاسبة.</p>
  </div>
 
- <button class="btn-primary" id="planGenBtn" onclick="generateWeeklyPlan()" style="width:100%;font-size:1rem;padding:.9rem;margin-bottom:1rem">اعملي الخطة</button>
+ <button class="btn-primary" id="planGenBtn" onclick="generateWeeklyPlan()" style="width:100%;font-size:1rem;padding:.9rem;margin-bottom:.45rem">اعملي الخطة</button>
+ <p id="planAiNote" style="display:none;font-size:.72rem;color:var(--ink3);text-align:center;margin:0 0 1rem;line-height:1.7"></p>
 
  <div id="planResult"></div>
  </div>
@@ -6874,6 +6880,14 @@ async function loadUserData() {
  });
  try { localStorage.setItem('focusBySubject', JSON.stringify(localMap)); } catch(e) {}
  }
+ /* حد طلبات الذكاء الاصطناعي في الخطة: بناخد الأكبر، فجهاز تاني ما يفتحش حد جديد */
+ if(data.planAiUsage && typeof data.planAiUsage === 'object') {
+ const day = String(data.planAiUsage.day || '');
+ const n = Number(data.planAiUsage.count);
+ if(day === localDateKey() && Number.isFinite(n) && n >= 0 && n <= PLAN_AI_DAILY_LIMIT) {
+ if(n > planAiUsedToday()) planAiSetUsed(n);
+ }
+ }
  if(data.userName && data.userName!== 'زائر' && data.userName!== 'مستخدم') {
  localStorage.setItem('userName', data.userName);
  }
@@ -6938,6 +6952,7 @@ async function saveUserData() {
  gradeItems,
  targetGradePct: parseFloat(localStorage.getItem('targetGradePct') || '90'),
  lang: (typeof LANG !== 'undefined' ? LANG : 'ar'),
+ planAiUsage: { day: localDateKey(), count: planAiUsedToday() },
  focusHistory,
  focusBySubject: pomoSubjectMap(),
  profile: { stage: studyProfile.stage || '', system: studyProfile.system || '', track: studyProfile.track || '', seeded: Array.isArray(studyProfile.seeded) ? studyProfile.seeded: [], removed: Array.isArray(studyProfile.removed) ? studyProfile.removed.slice(0, 10): [] },
@@ -12283,6 +12298,7 @@ function renderPlanPage() {
  const savedPlan = planLoad();
  if(savedPlan) renderPlanResult(savedPlan, savedPlan.subs, savedPlan.unscheduled);
  else { const r = document.getElementById('planResult'); if(r) r.innerHTML = ''; }
+ try { renderPlanAiNote(); } catch(e) {}
 }
 
 function planUrgency(daysLeft) {
@@ -12299,6 +12315,55 @@ function planUrgency(daysLeft) {
  سيب الرابط فاضي ('') لو عايز تطفي الذكاء الاصطناعي وتشتغل القواعد بس. */
 const PLAN_AI_API = 'https://monazzam-yt.monazzam976.workers.dev';
 const PLAN_AI_TIMEOUT = 25000;
+/* حد الذكاء الاصطناعي في الخطة: الخطة طلب تقيل، فليها حدها اليومي لوحده.
+ المساعد والبطاقات ليهم حد السيرفر (12 في اليوم للحساب). */
+const PLAN_AI_DAILY_LIMIT = 3;
+/* الزائر من غير حساب مبياخدش خطة ذكاء اصطناعي — زي المساعد والبطاقات بالظبط */
+const PLAN_AI_ALLOW_GUESTS = false;
+
+function planAiUid() {
+ const u = window.currentUser;
+ return (u &&!u.isAnonymous && u.uid) ? String(u.uid): '';
+}
+
+function planAiUsedKey() {
+ return 'planAiUsed_' + (planAiUid() || 'guest') + '_' + localDateKey();
+}
+
+function planAiUsedToday() {
+ try { return Math.max(0, parseInt(localStorage.getItem(planAiUsedKey()) || '0') || 0); } catch(e) { return 0; }
+}
+
+function planAiSetUsed(n) {
+ const v = Math.max(0, Math.min(PLAN_AI_DAILY_LIMIT, Math.round(Number(n) || 0)));
+ try { localStorage.setItem(planAiUsedKey(), String(v)); } catch(e) {}
+ return v;
+}
+
+function planAiRemaining() {
+ return Math.max(0, PLAN_AI_DAILY_LIMIT - planAiUsedToday());
+}
+
+function planAiAllowed() {
+ return !!planAiUid() || PLAN_AI_ALLOW_GUESTS;
+}
+
+/* سطر صغير تحت زرار الخطة: بيقول الحد فضل منه كام، ولو خلص بيقول السبب */
+function planAiNoteText() {
+ if(!planAiEnabled()) return '';
+ if(!planAiAllowed()) return 'الخطة بالذكاء الاصطناعي للحسابات المسجّلة — دي نسخة بالنظام الأساسي.';
+ const left = planAiRemaining();
+ if(left <= 0) return 'خلص حد الذكاء الاصطناعي النهارده — الخطة بالنظام الأساسي، وبيتجدد 00:00 UTC.';
+ return 'الذكاء الاصطناعي: متبقي ' + left + ' من ' + PLAN_AI_DAILY_LIMIT + ' النهارده';
+}
+
+function renderPlanAiNote() {
+ const el = document.getElementById('planAiNote');
+ if(!el) return;
+ const t = planAiNoteText();
+ el.textContent = t;
+ el.style.display = t ? 'block': 'none';
+}
 const PLAN_LEVELS = [
  { id: 'weak', label: 'ضعيف', hint: 'محتاج وقت أكبر في الخطة', weight: 1.35 },
  { id: 'mid', label: 'متوسط', hint: 'مستوى عادي', weight: 1 },
@@ -12577,19 +12642,30 @@ function planAcceptAiPlan(data, subs, hours) {
 
 async function planFetchAi(subs, hours) {
  if(!planAiEnabled()) throw Error('ai_off');
+ /* الحد بيتشيك قبل ما نكلم السيرفر أصلاً، فمفيش طلبات بتتحسب على الفاضي */
+ if(!planAiAllowed()) throw Error('ai_signin');
+ if(planAiRemaining() <= 0) throw Error('ai_cap');
  const ctrl = new AbortController();
  const timer = setTimeout(() =>ctrl.abort(), PLAN_AI_TIMEOUT);
  try {
+ /* التوكن مش بيتبعت دلوقتي عن قصد: الوركر بيسمح بـ content-type بس في CORS،
+ وأي هيدر زيادة بيفشّل الطلب كله قبل ما يوصل (preflight). أول ما الوركر يسمح
+ بـ authorization ويتحقق منه، نضيفه هنا ونشيل الاعتماد على عدّاد المتصفح. */
  const res = await fetch(PLAN_AI_API + '/plan', {
  method: 'POST',
  headers: { 'Content-Type': 'application/json' },
  body: JSON.stringify(planAiPayload(subs, hours)),
  signal: ctrl.signal
  });
+ if(res.status === 429) throw Error('ai_cap');
  if(!res.ok) throw Error('ai_http_' + res.status);
  const data = await res.json();
  const plan = planAcceptAiPlan(data, subs, hours);
  if(!plan) throw Error('ai_bad_shape');
+ /* الطلب بيتحسب بس لما الخطة تطلع سليمة — أي خطأ مش بياكل من حده */
+ planAiSetUsed(planAiUsedToday() + 1);
+ try { renderPlanAiNote(); } catch(e) {}
+ try { saveUserData(); } catch(e) {}
  return plan;
  } finally {
  clearTimeout(timer);
@@ -12678,11 +12754,11 @@ async function generateWeeklyPlan() {
 
  const label = btn ? btn.textContent: '';
  if(btn) { btn.disabled = true; btn.textContent = ' بجهز خطتك...'; }
- let plan = null, aiTried = false;
+ let plan = null, aiTried = false, aiWhy = '';
  try {
  aiTried = planAiEnabled();
  plan = await planFetchAi(subs, hours);
- } catch(e) { plan = null; }
+ } catch(e) { plan = null; aiWhy = String((e && e.message) || ''); }
 
  let unscheduled = 0;
  if(!plan) {
@@ -12711,7 +12787,10 @@ async function generateWeeklyPlan() {
  const saved = planSave(plan) || plan;
  renderPlanResult(saved, saved.subs, saved.unscheduled);
  showToast(plan.source === 'ai' ? ' خطتك جاهزة!'
+: aiWhy === 'ai_signin' ? 'الخطة بالذكاء الاصطناعي للحسابات المسجّلة — دي خطتك بالنظام الأساسي'
+: aiWhy === 'ai_cap' ? 'خلص حد الذكاء الاصطناعي النهارده — دي خطتك بالنظام الأساسي، وبيتجدد 00:00 UTC'
 : aiTried ? 'الذكاء الاصطناعي مش متاح دلوقتي، عملتلك خطة بالنظام الأساسي': ' خطتك جاهزة!');
+ try { renderPlanAiNote(); } catch(e) {}
  const res = document.getElementById('planResult');
  if(res) res.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
