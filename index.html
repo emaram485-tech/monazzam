@@ -1707,6 +1707,12 @@ body{font-size:16px;line-height:1.6}
 .mob-tile:active{background:var(--bg)}
 .mob-tile .ic{width:21px;height:21px}
 .mob-tile .mob-tile-lbl{font-size:.73rem;font-weight:600;color:var(--ink2);line-height:1.4}
+/* قايمة المزيد: مضغوطة شوية عشان الـ15 زرار يبانوا كلهم فوق الشريط */
+#mobDrawer{padding-top:.85rem}
+#mobDrawer>.mob-drawer-handle{margin:0 auto .7rem}
+#mobDrawer .mob-tile{padding:.62rem .3rem;gap:.35rem;border-radius:12px}
+#mobDrawer .mob-tile .ic{width:19px;height:19px}
+#mobDrawer .mob-tile .mob-tile-lbl{font-size:.7rem;line-height:1.3}
 
 /* ══ DASHBOARD ══ */
 .dash-head{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:1rem}
@@ -2683,7 +2689,7 @@ var I18N_MAP = {
 "مكتبة ملازمي وكتبي (PDF)": "My notes and books library (PDF)",
 "ارفع ملازمك وكتبك الدراسية مصنفة بالمواد وافتحها داخل المنصة مع مؤقت التركيز": "Upload your study notes and books, sorted by subject, and open them inside the platform with the focus timer",
 "إضافة ملزمة أو كتاب جديد": "Add a new note or book",
-"رفع للمكتبة (+5 )": "Upload to library (+5 )",
+"رفع للمكتبة (+5)": "Upload to library (+5)",
 "تصفية حسب المادة:": "Filter by subject:",
 "عرض كل المواد": "Show all subjects",
 "0 ملف": "0 files",
@@ -2826,7 +2832,7 @@ var I18N_MAP = {
 "أقصى ساعات مذاكرة في اليوم": "Max study hours per day",
 "مادة تانية مش موجودة في القايمة...": "Another subject that isn't in the list...",
 "اضغط على البطاقة عشان تشوف الجواب": "Tap the card to see the answer",
-"اختبر نفسك الآن (+10 )": "Test yourself now (+10 )",
+"اختبر نفسك الآن (+10)": "Test yourself now (+10)",
 "سؤال 1 من 5": "Question 1 of 5",
 "إنهاء الاختبار": "Finish the test",
 "للمراجعة": "To review",
@@ -3521,6 +3527,32 @@ var I18N_MAP = {
 "امتحانات البكالوريا": "Baccalaureate exams",
 "امتحانات البكالوريا (متوقع)": "Baccalaureate exams (expected)",
 "جامعة": "University",
+"الوضع الليلي": "Dark mode",
+"الوضع النهاري": "Light mode",
+"السنة الدراسية": "School year",
+"الشعبة": "Track",
+"النظام والشعبة": "System and track",
+"إعدادي": "Preparatory",
+"أولى إعدادي": "Prep 1",
+"تانية إعدادي": "Prep 2",
+"تالتة إعدادي": "Prep 3",
+"أولى ثانوي": "Secondary 1",
+"تانية ثانوي": "Secondary 2",
+"تالتة ثانوي": "Secondary 3",
+"ثانوية عامة": "General secondary",
+"علمي علوم": "Science (biology)",
+"علمي رياضة": "Science (maths)",
+"أدبي": "Arts",
+"تقريبي": "Approximate",
+"النت فصل أو السيرفر مش رادّ — جرّب تاني.": "The connection dropped or the server isn't answering, try again.",
+"حصل خطأ، جرّب تاني.": "Something went wrong, try again.",
+"مش قادر أوصل للمجتمع دلوقتي — جرّب تاني.": "Can't reach the community right now, try again.",
+"مش قادر أحدّث المجتمع دلوقتي — جرّب تاني.": "Can't refresh the community right now, try again.",
+"مش قادر أجيب التحدي دلوقتي — جرّب تاني.": "Can't load the challenge right now, try again.",
+"مش قادر أعمل كود الدعوة دلوقتي — جرّب تاني.": "Can't create an invite code right now, try again.",
+"مش قادر أدخل التحدي دلوقتي — جرّب تاني.": "Can't join the challenge right now, try again.",
+"مش قادر أنهي التحدي دلوقتي — جرّب تاني.": "Can't end the challenge right now, try again.",
+"تاريخ الامتحان اتحدّث": "Exam date updated",
 "الخطة بالذكاء الاصطناعي للحسابات المسجّلة — دي نسخة بالنظام الأساسي.": "The AI plan is for signed-in accounts, this is the basic-plan version.",
 "خلص حد الذكاء الاصطناعي النهارده — الخطة بالنظام الأساسي، وبيتجدد 00:00 UTC.": "Today's AI limit is used up, this plan uses the basic system and the limit resets at 00:00 UTC.",
 "الخطة بالذكاء الاصطناعي للحسابات المسجّلة — دي خطتك بالنظام الأساسي": "The AI plan is for signed-in accounts, this is your basic-system plan",
@@ -3532,6 +3564,18 @@ var I18N_MAP = {
 "ضيف كورساتك من تحت، ومواعيد امتحاناتك من فوق — وبعدها الخطة بتتظبط لوحدها": "Add your courses below and your exam dates above, then the plan sorts itself out",
 };
 var I18N_TPL = [
+["^خلصت (\\d+) من (\\d+) مهمة$","Done $1 of $2 tasks"],
+["^ذاكرت ([\\d\\u0660-\\u0669]+) س و ([\\d\\u0660-\\u0669]+) د تركيز$","Studied $1h $2m of focus"],
+["^ذاكرت ([\\d\\u0660-\\u0669]+) د تركيز$","Studied $1m of focus"],
+["^([\\d\\u0660-\\u0669]+) س و ([\\d\\u0660-\\u0669]+) د تركيز$","$1h $2m focus"],
+["^([\\d\\u0660-\\u0669]+) د تركيز$","$1m focus"],
+["^ذاكرت (.+) تركيز$","Studied $1 of focus"],
+["^خلصت (\\d+)/(\\d+)$","Done $1/$2"],
+["^خلصت (\\d+)%$","Done $1%"],
+["^متوسط (\\d+)%$","Average $1%"],
+["^(.+) تركيز$","$1 focus"],
+["^امتحان بعد (\\d+) يوم$","Exam in $1 days"],
+["^امتحان النهارده$","Exam today"],
 ["^الذكاء الاصطناعي: متبقي (\\d+) من (\\d+) النهارده$","AI: $1 of $2 left today"],
 ["^تحدي مكتمل: \+(\d+) نجمة$","Quest complete: +$1 stars"],
 ["^باقي\\ (.+?)\\ يوم$","$1 days left"],
@@ -3559,6 +3603,9 @@ var I18N_TPL = [
 ["^تم\\ حفظ\\ علامة\\ التوقف\\ عند\\ صفحة\\ (.+?)$","Bookmark saved at page $1"]
 ];
 var I18N_RULES = [
+ [/^أقوى مادة: (.+) — ومحتاجة شغل أكتر: (.+)$/, function(m){ return 'Strongest: ' + T(m[1]) + ' — needs the most work: ' + T(m[2]); }],
+ [/^أقرب امتحان: (.+) بعد (\d+) يوم$/, function(m){ return 'Next exam: ' + T(m[1]) + ' in ' + m[2] + ' days'; }],
+ [/^أقرب امتحان: (.+) النهارده$/, function(m){ return 'Next exam: ' + T(m[1]) + ' today'; }],
  [/^([\d\u0660-\u0669]+)\s*د$/, '$1m'],
  [/^([\d\u0660-\u0669]+)\s*س$/, '$1h'],
  [/^([\d\u0660-\u0669]+)\s*س\s*([\d\u0660-\u0669]+)\s*د$/, '$1h $2m'],
@@ -4300,6 +4347,7 @@ html[dir="ltr"] body.focus-mode .main { margin-left: 0 !important; }
  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
  overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%);
  white-space: nowrap; border: 0;
+ opacity: 0; font-size: 0; color: transparent;
 }
 .pdf-file-label {
  display: inline-flex; align-items: center; gap: .45rem;
@@ -4320,9 +4368,11 @@ html[dir="ltr"] body.focus-mode .main { margin-left: 0 !important; }
 .btn-primary:disabled, .btn-primary[disabled] {
  opacity: .55; cursor: not-allowed; box-shadow: none; transform: none;
 }
-.filter-tab:disabled, .filter-tab.is-locked {
+.filter-tab:disabled {
  opacity: .5; cursor: not-allowed; pointer-events: none;
 }
+/* الزائر: التاب شكله مقفول لكنه بيرد برسالة بدل ما يعدّي الدوس من غير رد */
+.filter-tab.is-locked { opacity: .55; cursor: pointer; }
 .guest-banner {
  background: var(--surface); border: 1px solid var(--border);
  border-radius: var(--radius); box-shadow: var(--shadow);
@@ -4405,7 +4455,7 @@ html[data-theme="dark"] .ai-bubble.user { color: #10251a !important; }
  <span id="pdfFileName">اختار ملف PDF من جهازك</span>
  </label>
  <input type="file" id="pdfUploader" accept="application/pdf" class="pdf-file-input" aria-label="اختار ملف PDF" onchange="pdfFileChosen(this)">
- <button onclick="uploadPDF()" class="btn-primary" style="background:var(--amber)">رفع للمكتبة (+5 )</button>
+ <button onclick="uploadPDF()" class="btn-primary" style="background:var(--amber)">رفع للمكتبة (+5)</button>
  </div>
  <p id="upload-status" style="margin-top:.65rem;font-size:.85rem;font-weight:700;display:none"></p>
  </div>
@@ -4666,6 +4716,14 @@ html[data-theme="dark"] .ai-bubble.user { color: #10251a !important; }
  <div class="stat-icon a"><svg class="ic"><use href="#i-cards"/></svg></div>
  <div><div class="stat-val" id="anCards">0</div><div class="stat-lbl">بطاقات</div></div>
  </div>
+ </div>
+
+ <div class="card" style="margin-bottom:1rem" id="anSummaryCard">
+ <div class="section-head" style="margin-bottom:.55rem">
+ <h2 class="section-title"><svg class="ic"><use href="#i-target"/></svg> ملخص تقدمك</h2>
+ </div>
+ <div id="anSummaryLine" style="font-size:.84rem;line-height:1.95;color:var(--ink2);margin-bottom:.5rem"></div>
+ <div id="anSummaryRows"></div>
  </div>
 
  <div class="card" style="margin-bottom:1rem" id="anProgressCard">
@@ -5095,7 +5153,7 @@ html[data-theme="dark"] .ai-bubble.user { color: #10251a !important; }
  <h1 class="page-title">بطاقات المراجعة</h1>
  <p class="page-sub" id="fcDueText">اضغط على البطاقة عشان تشوف الجواب</p>
  </div>
- <button class="btn-primary" onclick="startFlashcardQuiz()" style="background:var(--amber);font-size:.88rem;padding:.65rem 1.2rem;box-shadow:var(--shadow)">اختبر نفسك الآن (+10 )</button>
+ <button class="btn-primary" onclick="startFlashcardQuiz()" style="background:var(--amber);font-size:.88rem;padding:.65rem 1.2rem;box-shadow:var(--shadow)">اختبر نفسك الآن (+10)</button>
  </div>
 
  <!-- QUIZ MODE BOX -->
@@ -5760,6 +5818,23 @@ function navEl(page) {
  return document.querySelector('.nav-item[data-page="' + page + '"]');
 }
 
+/* تفكيك مشغّل الدروس: أي iframe لفيديو أو قائمة تشغيل بيتشال من الصفحة،
+ فالصوت بيقف على طول ومفيش حاجة بتفضل شغالة في الخلفية. */
+function mzLessonsTeardown() {
+ ['lessonsPlayerBox', 'lessonsTeacherPlayer'].forEach(function(id) {
+ var box = document.getElementById(id);
+ if(box) box.innerHTML = '';
+ });
+ var pg = document.getElementById('page-lessons');
+ if(pg) {
+ Array.prototype.forEach.call(pg.querySelectorAll('iframe'), function(f) {
+ try { f.src = 'about:blank'; } catch(e) {}
+ try { f.parentNode && f.parentNode.removeChild(f); } catch(e) {}
+ });
+ }
+}
+window.addEventListener('pagehide', function() { try { mzLessonsTeardown(); } catch(e) {} });
+
 function goPage(name, btn) {
  /* الخروج من صفحة التركيز بيوقف كل الصوت (بيئة + أصوات التركيز)
  وبيرجّع الأزرار زي ما كانت. الرجوع مش بيرجّع أي صوت لوحده. */
@@ -5767,6 +5842,9 @@ function goPage(name, btn) {
  if(prevPage && prevPage.id === 'page-pomodoro' && name!== 'pomodoro') {
  try { stopAllAmbience(); } catch(e) {}
  try { stopSound(); } catch(e) {}
+ }
+ if(prevPage && prevPage.id === 'page-lessons' && name!== 'lessons') {
+ try { mzLessonsTeardown(); } catch(e) {}
  }
  document.querySelectorAll('.page').forEach(p =>p.classList.remove('active'));
  document.querySelectorAll('.nav-item').forEach(n =>n.classList.remove('active'));
@@ -6228,7 +6306,9 @@ function renderDashboard() {
  }
  var mzHtml = (mzShowAll ? mzRows : mzStarted).map(mzRow).join('');
  if(!mzStarted.length && !mzShowAll) {
-   mzHtml = '<div class="subj-summary">' + mzZero.length + ' مواد — مفيش تقدم مسجّل لسه. خلّص مهمة وهتبدأ تظهر هنا.</div>';
+   var mzN = mzZero.length;
+   var mzSubjWord = mzN === 1 ? 'مادة واحدة' : (mzN === 2 ? 'مادتين' : (mzN <= 10 ? mzN + ' مواد' : mzN + ' مادة'));
+   mzHtml = '<div class="subj-summary">' + mzSubjWord + ' — مفيش تقدم مسجّل لسه. خلّص مهمة وهتبدأ تظهر هنا.</div>';
  }
  if(mzZero.length) {
    mzHtml += '<button class="subj-toggle" onclick="window._mzAllSubj=!' + (mzShowAll ? 'false' : 'true') +
@@ -6793,6 +6873,17 @@ function getSchedColor(val) {
  TOAST
  ══════════════════════════════════════════════════════════════════════ */
 let toastTimeout = null;
+/* رسالة خطأ مفهومة بدل نص المتصفح الإنجليزي زي «Failed to fetch» */
+function mzNetErrorText(e, fallback) {
+ const msg = String((e && e.message) || '');
+ const net = /failed to fetch|networkerror|load failed|network ?error|fetch/i.test(msg)
+ || (e && e.name === 'TypeError');
+ if(net) return fallback || 'النت فصل أو السيرفر مش رادّ — جرّب تاني.';
+ /* الرسائل اللي احنا بنكتبها عربي أصلاً بتمر زي ما هي */
+ if(/[\u0600-\u06FF]/.test(msg)) return msg;
+ return fallback || 'حصل خطأ، جرّب تاني.';
+}
+
 function showToast(msg) {
  const t = document.getElementById('toast');
  if(!t) return;
@@ -7164,7 +7255,8 @@ function spSeedExams() {
  const removed = Array.isArray(studyProfile.removed) ? studyProfile.removed: [];
  /* كل اللي حطناه احنا (auto) بيتشال ويتحط من جديد من الجدول، فمفيش تاريخ
  قديم بيفضل معلّق لو الجدول اتحدّث أو الطالب غيّر سنته. */
- const isOurs = x =>x && (x.auto === 1 || seeded.indexOf(x.name) >= 0);
+ /* لو الطالب حط التاريخ الحقيقي بنفسه، مش بنشيله ولا بنعيده من الجدول */
+ const isOurs = x =>x &&!x.edited && (x.auto === 1 || seeded.indexOf(x.name) >= 0);
  const keep = exams.filter(x =>!isOurs(x));
  let changed = keep.length !== exams.length;
  exams = keep;
@@ -7189,15 +7281,30 @@ function spSeedExams() {
 }
 
 /* ── شاشة حسابي ── */
+function spLblEntry(o) {
+ if(!o) return '';
+ if(typeof LANG !== 'undefined' && LANG === 'en' && o.en) return o.en;
+ return o.ar || '';
+}
+function spLbl(t) {
+ if(typeof LANG === 'undefined' || LANG !== 'en') return t;
+ try { return (typeof T === 'function') ? T(t) : t; } catch(e) { return t; }
+}
 function spRender() {
  spSubsSig = (spSubjects() || []).join('|');
  const stageSel = document.getElementById('spStage');
  const trackSel = document.getElementById('spTrack');
  const summary = document.getElementById('spSummary');
  if(!stageSel) return;
+ var spLangNow = (typeof LANG !== 'undefined') ? LANG : 'ar';
+ if(stageSel.dataset.spLang !== spLangNow) {
+ stageSel.dataset.spReady = '';
+ stageSel.dataset.spLang = spLangNow;
+ if(trackSel) trackSel.dataset.spStage = '';
+ }
  if(stageSel.dataset.spReady !== '1') {
- stageSel.innerHTML = spOptionHTML('', 'السنة الدراسية')
- + EG_TABLE.map(s =>spOptionHTML(s.id, s.ar)).join('');
+ stageSel.innerHTML = spOptionHTML('', spLbl('السنة الدراسية'))
+ + EG_TABLE.map(s =>spOptionHTML(s.id, spLblEntry(s))).join('');
  stageSel.dataset.spReady = '1';
  try { translateDOM(stageSel); } catch(e) {}
  }
@@ -7207,10 +7314,10 @@ function spRender() {
  if(trackSel) {
  if(systems.length) {
  if(trackSel.dataset.spStage !== studyProfile.stage) {
- let html = spOptionHTML('', systems.length > 1 ? 'النظام والشعبة': 'الشعبة');
+ let html = spOptionHTML('', spLbl(systems.length > 1 ? 'النظام والشعبة': 'الشعبة'));
  systems.forEach(sy =>{
  sy.tracks.forEach(tr =>{
- const label = systems.length > 1 ? (sy.ar + ' — ' + tr.ar): tr.ar;
+ const label = systems.length > 1 ? (spLblEntry(sy) + ' — ' + spLblEntry(tr)): spLblEntry(tr);
  html += spOptionHTML(sy.id + '|' + tr.id, label);
  });
  });
@@ -7515,6 +7622,36 @@ function deleteExam(id) {
  refreshExams();
 }
 
+/* تواريخ الوزارة تقريبية — الجدول الحقيقي بييجي من المديرية قبل الامتحان بأسبوعين */
+function mzExamIsApprox(e) { return !!(e && e.auto &&!e.edited); }
+
+function mzExamDateHTML(e) {
+ const approx = mzExamIsApprox(e);
+ if(window._mzExamEdit === e.id) {
+ return '<input type="date" value="' + escapeHTML(e.date) + '" onchange="mzExamSetDate(' + Number(e.id) + ', this.value)" style="font-size:.78rem;padding:.15rem .4rem;border:1px solid var(--border);border-radius:6px;background:var(--surface);color:var(--ink);font-family:Tajawal,sans-serif">';
+ }
+ const txt = escapeHTML(e.date);
+ if(!approx) return txt;
+ return '<button type="button" onclick="mzExamEditDate(' + Number(e.id) + ')" title="حط التاريخ الحقيقي من المديرية" style="border:none;background:none;padding:0;font:inherit;color:var(--ink3);text-decoration:underline dotted;cursor:pointer">'
+ + txt + ' · <span>تقريبي</span></button>';
+}
+
+function mzExamEditDate(id) {
+ window._mzExamEdit = id;
+ renderExams();
+}
+
+function mzExamSetDate(id, value) {
+ const e = exams.find(x =>String(x.id) === String(id));
+ if(!e || parseDateKey(value) === null) return;
+ e.date = value;
+ e.edited = 1;
+ window._mzExamEdit = null;
+ saveExams();
+ refreshExams();
+ showToast('تاريخ الامتحان اتحدّث');
+}
+
 function renderExams() {
  const el = document.getElementById('examsList');
  if(!el) return;
@@ -7530,7 +7667,7 @@ function renderExams() {
  return `<div style="display:flex;align-items:center;justify-content:space-between;padding:.65rem.75rem;background:var(--surface2);border-radius:10px;margin-bottom:.5rem">
  <div>
  <div style="font-weight:700;font-size:.9rem;color:var(--ink)">${escapeHTML(e.name)}</div>
- <div style="font-size:.75rem;color:var(--ink3)">${escapeHTML(e.date)}</div>
+ <div style="font-size:.75rem;color:var(--ink3)">${mzExamDateHTML(e)}</div>
  </div>
  <div style="display:flex;align-items:center;gap:.75rem">
  <div style="font-weight:800;font-size:.9rem;color:${color}">${label}</div>
@@ -7557,7 +7694,8 @@ function setThemeColor(primary, light) {
 function renderThemeIcon() {
  const dark = document.documentElement.getAttribute('data-theme') === 'dark';
  const icon = dark ? 'sun': 'moon';
- const label = dark ? 'الوضع النهاري': 'الوضع الليلي';
+ const labelAr = dark ? 'الوضع النهاري': 'الوضع الليلي';
+ const label = (typeof LANG !== 'undefined' && LANG === 'en' && typeof T === 'function') ? T(labelAr) : labelAr;
  ['darkBtn','mobDarkBtn'].forEach(function (id) {
  const el = document.getElementById(id);
  if(!el) return;
@@ -8132,7 +8270,7 @@ function renderDashExam() {
  <div class="exam-row">
  <div>
  <div class="exam-name">${escapeHTML(next.name)}</div>
- <div class="exam-date">${escapeHTML(next.date)}</div>
+ <div class="exam-date">${escapeHTML(next.date)}${mzExamIsApprox(next) ? ' · <span>تقريبي</span>': ''}</div>
  </div>
  <div class="exam-left" style="color:${color}">${label}</div>
  </div>
@@ -8370,7 +8508,137 @@ function deleteFlashcard(i) {
 /* ══════════════════════════════════════════════════════════════════════
  ANALYTICS
  ══════════════════════════════════════════════════════════════════════ */
+
+/* ══════════════════════════════════════════════════════════════════════
+ ملخص التقدم — كل حاجة في مكان واحد
+ المهام وساعات التركيز والدرجات وقرب الامتحان متفرقين على أربع صفحات.
+ هنا بيتجمعوا في سطر واحد + صف لكل مادة، من أول ما بدأ الطالب مش أسبوع بس.
+ ══════════════════════════════════════════════════════════════════════ */
+/* إجمالي التركيز من نفس مصدر منحنى التركيز (سجل الأيام)، مش مجموع المواد،
+ عشان الرقمين على نفس الشاشة ما يتناقضوش. */
+function mzFocusMinutesAllTime() {
+ let total = 0;
+ try {
+ for(let i = 0; i < localStorage.length; i++) {
+ const k = localStorage.key(i);
+ if(!k || k.indexOf('focusMin_') !== 0) continue;
+ const v = Number(localStorage.getItem(k));
+ if(isFinite(v) && v > 0) total += v;
+ }
+ } catch(e) {}
+ return total;
+}
+
+function mzProgressSubjects() {
+ const map = {};
+ const add = n =>{
+ const v = String(n == null ? '': n).trim();
+ if(!v) return null;
+ if(!map[v]) map[v] = { name: v, total: 0, done: 0, minutes: 0, gradeSum: 0, gradeMax: 0, examIn: null };
+ return map[v];
+ };
+ try { tasks.forEach(t =>{ const r = t && add(t.subject); if(r) { r.total++; if(t.done) r.done++; } }); } catch(e) {}
+ try {
+ const by = pomoSubjectMap();
+ Object.keys(by).forEach(k =>{ const r = add(k); if(r) r.minutes = Number(by[k]) || 0; });
+ } catch(e) {}
+ try {
+ gradeItems.forEach(g =>{
+ if(!g) return;
+ const r = add(g.name);
+ if(!r) return;
+ r.gradeSum += Number(g.score) || 0;
+ r.gradeMax += Number(g.max) || 0;
+ });
+ } catch(e) {}
+ try {
+ exams.forEach(e =>{
+ if(!e ||!e.name) return;
+ const r = add(e.name);
+ if(!r) return;
+ const d = daysUntil(e.date);
+ if(d!== null && d >= 0 && (r.examIn === null || d < r.examIn)) r.examIn = d;
+ });
+ } catch(e) {}
+ return Object.keys(map).map(k =>map[k]).filter(r =>r.total || r.minutes || r.gradeMax);
+}
+
+function mzProgressScore(r) {
+ if(r.gradeMax >0) return Math.round(r.gradeSum / r.gradeMax * 100);
+ if(r.total >0) return Math.round(r.done / r.total * 100);
+ return null;
+}
+
+function mzProgressMinutes(mins) {
+ const m = Math.max(0, Math.round(Number(mins) || 0));
+ if(m < 60) return m + ' د';
+ const h = Math.floor(m / 60), r = m % 60;
+ return r ? (h + ' س و ' + r + ' د'): (h + ' س');
+}
+
+function renderProgressSummary() {
+ const card = document.getElementById('anSummaryCard');
+ const lineEl = document.getElementById('anSummaryLine');
+ const rowsEl = document.getElementById('anSummaryRows');
+ if(!card ||!lineEl ||!rowsEl) return;
+
+ const rows = mzProgressSubjects();
+ const totalTasks = Array.isArray(tasks) ? tasks.length: 0;
+ const doneTasks = Array.isArray(tasks) ? tasks.filter(t =>t.done).length: 0;
+ let focusMin = mzFocusMinutesAllTime();
+ try {
+ const by = pomoSubjectMap();
+ let perSubject = 0;
+ Object.keys(by).forEach(k =>{ perSubject += Number(by[k]) || 0; });
+ /* لو الحساب فيه ساعات مواد من غير سجل أيام، منسيبش الرقم أقل من الحقيقة */
+ if(perSubject > focusMin) focusMin = perSubject;
+ } catch(e) {}
+
+ if(!rows.length && !totalTasks) { card.style.display = 'none'; return; }
+ card.style.display = '';
+
+ /* السطر: إنجاز المهام، التركيز، أقوى وأضعف مادة، وأقرب امتحان */
+ const bits = [];
+ if(totalTasks) bits.push('خلصت ' + doneTasks + ' من ' + totalTasks + ' مهمة');
+ if(focusMin >0) bits.push('ذاكرت ' + mzProgressMinutes(focusMin) + ' تركيز');
+ const scored = rows.filter(r =>mzProgressScore(r) !== null).sort((a, b) =>mzProgressScore(b) - mzProgressScore(a));
+ if(scored.length >= 2) {
+ const best = scored[0], worst = scored[scored.length - 1];
+ bits.push('أقوى مادة: ' + best.name + ' — ومحتاجة شغل أكتر: ' + worst.name);
+ }
+ const withExam = rows.filter(r =>r.examIn !== null).sort((a, b) =>a.examIn - b.examIn);
+ if(withExam.length) {
+ const e = withExam[0];
+ bits.push('أقرب امتحان: ' + e.name + ' ' + (e.examIn === 0 ? 'النهارده': 'بعد ' + e.examIn + ' يوم'));
+ }
+ lineEl.innerHTML = bits.map(b =>'<span style="display:block">' + escapeHTML(b) + '</span>').join('');
+
+ /* صف لكل مادة: اللي امتحانه أقرب الأول، وبعده اللي محتاج شغل أكتر */
+ const sorted = rows.slice().sort((a, b) =>{
+ const ae = a.examIn === null ? 1e6: a.examIn, be = b.examIn === null ? 1e6: b.examIn;
+ if(ae !== be) return ae - be;
+ const as = mzProgressScore(a), bs = mzProgressScore(b);
+ return (as === null ? 101: as) - (bs === null ? 101: bs);
+ });
+ rowsEl.innerHTML = sorted.map(r =>{
+ const parts = [];
+ if(r.total) parts.push('خلصت ' + r.done + '/' + r.total);
+ if(r.minutes >0) parts.push(mzProgressMinutes(r.minutes) + ' تركيز');
+ const sc = mzProgressScore(r);
+ if(sc!== null && r.gradeMax >0) parts.push('متوسط ' + sc + '%');
+ else if(sc!== null && r.total) parts.push('خلصت ' + sc + '%');
+ if(r.examIn!== null) parts.push(r.examIn === 0 ? 'امتحان النهارده': 'امتحان بعد ' + r.examIn + ' يوم');
+ return '<div style="display:flex;align-items:baseline;gap:.5rem;padding:.45rem 0;border-bottom:1px solid var(--border);flex-wrap:wrap">'
+ + '<span style="font-size:.85rem;font-weight:700;color:var(--ink);min-width:90px">' + escapeHTML(r.name) + '</span>'
+ + '<span style="font-size:.72rem;color:var(--ink3);display:flex;gap:.35rem;flex-wrap:wrap">'
+ + parts.map(p =>'<span>' + escapeHTML(p) + '</span>').join('<span style="opacity:.45">·</span>')
+ + '</span>'
+ + '</div>';
+ }).join('');
+}
+
 function renderAnalytics() {
+ try { renderProgressSummary(); } catch(e) {}
  renderFocusChart(window._currentFocusChartDays || 7);
  renderHeatmap();
  document.getElementById('anStars') && (document.getElementById('anStars').textContent = userStars);
@@ -8629,16 +8897,43 @@ async function sendFeedback() {
 <script>
 function mobGo(page) { goPage(page, null); }
 
+function mzBottomBarH() {
+ var bar = document.getElementById('bottomNav');
+ var h = 0;
+ try { h = bar ? Math.round(bar.getBoundingClientRect().height) : 0; } catch(e) { h = 0; }
+ return h > 40 ? h : 62;
+}
 function openMobDrawer() {
- document.getElementById('mobDrawer').style.display = 'block';
- document.getElementById('mobDrawerOverlay').style.display = 'block';
+ var d = document.getElementById('mobDrawer');
+ var ov = document.getElementById('mobDrawerOverlay');
+ var h = mzBottomBarH();
+ if(d) {
+ d.style.bottom = h + 'px';
+ d.style.maxHeight = 'calc(100vh - ' + (h + 12) + 'px)';
+ d.style.overflowY = 'auto';
+ d.style.display = 'block';
+ }
+ if(ov) { ov.style.bottom = h + 'px'; ov.style.display = 'block'; }
 }
 function closeMobDrawer() {
- document.getElementById('mobDrawer').style.display = 'none';
- document.getElementById('mobDrawerOverlay').style.display = 'none';
+ var d = document.getElementById('mobDrawer');
+ var ov = document.getElementById('mobDrawerOverlay');
+ if(d) d.style.display = 'none';
+ if(ov) ov.style.display = 'none';
 }
+document.addEventListener('keydown', function(e) {
+ if(e && (e.key === 'Escape' || e.key === 'Esc')) {
+ var d = document.getElementById('mobDrawer');
+ if(d && d.style.display === 'block') { try { closeMobDrawer(); } catch(err) {} }
+ }
+});
+window.addEventListener('resize', function() {
+ var d = document.getElementById('mobDrawer');
+ if(d && d.style.display === 'block') { try { openMobDrawer(); } catch(err) {} }
+});
 
 function mobGoNav(page, btn) {
+ try { closeMobDrawer(); } catch(e) {}
  goPage(page, null);
  window.scrollTo(0, 0);
  document.querySelector('.main') && (document.querySelector('.main').scrollTop = 0);
@@ -8688,14 +8983,14 @@ function showFab() {
  <button class="bn-item" id="bn-tasks" onclick="mobGoNav('tasks',this)"><span class="bn-icon" aria-hidden="true"><svg class="ic"><use href="#i-tasks"/></svg></span><span class="bn-label">المهام</span></button>
  <button class="bn-item" id="bn-pomodoro" onclick="mobGoNav('pomodoro',this)"><span class="bn-icon" aria-hidden="true"><svg class="ic"><use href="#i-timer"/></svg></span><span class="bn-label">التركيز</span></button>
  <button class="bn-item" id="bn-flashcards" onclick="mobGoNav('flashcards',this)"><span class="bn-icon" aria-hidden="true"><svg class="ic"><use href="#i-cards"/></svg></span><span class="bn-label">بطاقات</span></button>
- <button id="bn-more" class="bn-more-btn" onclick="openMobDrawer()"><span class="bn-icon">⋯</span><span class="bn-label">المزيد</span></button>
+ <button id="bn-more" class="bn-more-btn" onclick="openMobDrawer()"><span class="bn-icon" aria-hidden="true"><svg class="ic"><use href="#i-dots"/></svg></span><span class="bn-label">المزيد</span></button>
  </div>
 </nav>
 
 <!-- MORE DRAWER -->
 <div id="mobDrawerOverlay" onclick="closeMobDrawer()" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:398"></div>
 <div id="mobDrawer" style="display:none;position:fixed;bottom:0;left:0;right:0;background:var(--surface);border-radius:20px 20px 0 0;z-index:399;padding:1.25rem 1rem calc(1.25rem + env(safe-area-inset-bottom));box-shadow:0 -8px 40px rgba(0,0,0,.15)">
- <div style="width:40px;height:4px;background:var(--border);border-radius:2px;margin:0 auto 1.25rem"></div>
+ <div class="mob-drawer-handle" style="width:40px;height:4px;background:var(--border);border-radius:2px;margin:0 auto 1.25rem"></div>
  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:0.6rem">
  <button onclick="mobGoNav('schedule',null);closeMobDrawer()" class="mob-tile"><span aria-hidden="true"><svg class="ic"><use href="#i-calendar"/></svg></span><span class="mob-tile-lbl">الجدول</span></button>
  <button onclick="mobGoNav('plan',null);closeMobDrawer()" class="mob-tile"><span aria-hidden="true"><svg class="ic"><use href="#i-plan"/></svg></span><span class="mob-tile-lbl">خطة الأسبوع</span></button>
@@ -9356,7 +9651,7 @@ document.addEventListener('DOMContentLoaded', function() {
  COMMUNITY
  ══════════════════════════════════════════════════════════════════════ */
 function switchCommTab(tab, btn) {
- document.querySelectorAll('#page-community.filter-tab').forEach(b =>b.classList.remove('active'));
+ document.querySelectorAll('#page-community .filter-tab').forEach(b =>b.classList.remove('active'));
  if(btn) btn.classList.add('active');
  ['leaderboard', 'decks', 'notes', 'rooms'].forEach(t =>{
  const el = document.getElementById('comm-' + t);
@@ -11068,7 +11363,7 @@ function postCards(items,u){return items.map(post=>{
 
  }).join('');}
 function switchTab(tab,btn){
- currentTab=tab;document.querySelectorAll('#page-community.filter-tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
+ currentTab=tab;document.querySelectorAll('#page-community .filter-tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
  ['leaderboard','decks','notes','rooms','streak'].forEach(t=>{if(el('comm-'+t))el('comm-'+t).style.display=t===tab?'block':'none';});
  if(tab==='streak'&&typeof initFriendStreakTab==='function')initFriendStreakTab();
 }
@@ -11083,7 +11378,15 @@ function draw(){
   lb.innerHTML='<div class="guest-banner" role="note"><div class="guest-banner-t">المجتمع محتاج حساب</div><div class="guest-banner-s">النشر في المجتمع وغرف المذاكرة ولوحة المتصدرين كلها بتحتاج حساب حقيقي. إنت داخل كزائر دلوقتي، وبياناتك ونجومك على الجهاز زي ما هي.</div><button class="btn-primary" type="button" id="commGuestCta">اعمل حساب في نص دقيقة</button></div>';
   const cta=el('commGuestCta');
   if(cta) cta.onclick=function(){try{if(window.showLogin)window.showLogin();}catch(e){}try{if(window.switchTab)window.switchTab('register');}catch(e){}};
-  root.querySelectorAll('.filter-tab').forEach(function(b){b.classList.add('is-locked');b.setAttribute('aria-disabled','true');b.disabled=true;b.onclick=null;});
+  root.querySelectorAll('.filter-tab').forEach(function(b){
+   b.classList.add('is-locked');
+   b.setAttribute('aria-disabled','true');
+   b.onclick=function(){
+    showToast('المجتمع محتاج حساب — اعمل حساب في نص دقيقة');
+    var c=el('comm-leaderboard');
+    if(c&&c.scrollIntoView){try{c.scrollIntoView({behavior:'smooth',block:'center'});}catch(e){}}
+   };
+  });
   return;}
  const me=cache.me,p=me?.profile;
  el('serverControls').innerHTML=`<div class="card" style="margin-bottom:1rem"><details><summary style="cursor:pointer;font-weight:700;color:var(--green)"><svg class=\"ic\"><use href=\"#i-calc\"/></svg> اسمك والظهور في لوحة الشرف</summary><div style="margin-top:.8rem"><input class="input-field" id="serverName" maxlength="60" aria-label="اسم المجتمع" value="${esc(p?.name||localStorage.getItem('userName')||'')}"><label style="display:block;margin:.75rem 0"><input id="serverListed" type="checkbox" ${p?.listed?'checked':''}>أظهر اسمي ونقاطي وحالة المذاكرة في الترتيب</label><button class="btn-primary" data-action="profile">حفظ اسم المجتمع</button><p style="font-size:.78rem;color:var(--ink3)">اسمك يظهر مع أي منشور أو تعليق تنشره حتى لو الترتيب مقفول.</p></div></details></div><div class="card" style="margin-bottom:1rem;display:flex;align-items:center;justify-content:space-between;gap:.75rem;flex-wrap:wrap"><div><div style="font-weight:700;color:var(--green)"><svg class=\"ic\"><use href=\"#i-timer\"/></svg> جلسة المنافسة · ${esc(me?.stars||0)} </div><div style="font-size:.78rem;color:var(--ink3);margin-top:.3rem">+10 بعد 25 دقيقة، حتى 80 يومياً UTC. بدون نقاط للنشر أو الضغط.</div></div><div>${me?.active?'<button class="btn-primary" data-action="finish">إنهاء الجلسة وطلب النقاط</button><button class="btn-sm" data-action="cancel">إلغاء</button>':'<button class="btn-primary" data-action="start">ابدأ جلسة 25 دقيقة</button>'}</div><div style="font-size:.75rem;color:var(--ink3);width:100%">جلسة منفصلة عن المؤقت الشخصي، تنتهي بدون نقاط بعد ساعتين. الزمن ليس إثباتاً للمذاكرة. النجوم القديمة لم تتغير.</div></div>`;
@@ -11122,11 +11425,11 @@ async function act(action,id){
  case 'delete':if(!confirm('حذف المشاركة وتعليقاتها نهائياً؟'))return;await api('/posts/'+id,{},'DELETE');break;
  }
  await refresh();
- }catch(e){showToast(e.message);}finally{busy=false;}
+ }catch(e){showToast(mzNetErrorText(e, 'مش قادر أوصل للمجتمع دلوقتي — جرّب تاني.'));}finally{busy=false;}
 }
 async function open(){
  const uid=current()?.uid;if(uid!==authUid){cache={items:[],board:[],me:null};authUid=uid;}
- draw();if(current()&&!current().isAnonymous){try{await refresh();}catch(e){showToast(e.message);}}
+ draw();if(current()&&!current().isAnonymous){try{await refresh();}catch(e){showToast(mzNetErrorText(e, 'مش قادر أحدّث المجتمع دلوقتي — جرّب تاني.'));}}
 }
 // Block all old Firestore community paths, including stale buttons and timers.
 const nativeCollection=window._db.collection.bind(window._db);
@@ -12244,7 +12547,7 @@ function renderPlanPage() {
  return `<div style="display:flex;align-items:center;justify-content:space-between;padding:.55rem.75rem;background:var(--surface2);border-radius:10px;margin-bottom:.45rem">
  <div>
  <div style="font-weight:700;font-size:.88rem;color:var(--ink)">${escapeHTML(e.name)}</div>
- <div style="font-size:.72rem;color:var(--ink3)">${escapeHTML(e.date)}</div>
+ <div style="font-size:.72rem;color:var(--ink3)">${escapeHTML(e.date)}${mzExamIsApprox(e) ? ' · <span>تقريبي</span>': ''}</div>
  </div>
  <div style="display:flex;align-items:center;gap:.6rem">
  <div style="font-weight:800;font-size:.82rem;color:${color}">${label}</div>
@@ -13351,7 +13654,7 @@ async function fsLoad(silent) {
  const data = await fsApi('/streak');
  fsCacheSet(data);
  } catch(e) {
- if(!silent) showToast(e.message);
+ if(!silent) showToast(mzNetErrorText(e, 'مش قادر أجيب التحدي دلوقتي — جرّب تاني.'));
  }
  renderFriendStreak();
 }
@@ -13372,7 +13675,7 @@ async function createFriendInvite() {
  await fsApi('/streak/invite', { name: name });
  await fsLoad(true);
  showToast(' كود الدعوة جاهز، ابعته لصاحبك');
- } catch(e) { showToast(e.message); }
+ } catch(e) { showToast(mzNetErrorText(e, 'مش قادر أعمل كود الدعوة دلوقتي — جرّب تاني.')); }
 }
 
 async function acceptFriendInvite() {
@@ -13386,7 +13689,7 @@ async function acceptFriendInvite() {
  addStars(5);
  await fsCheckinThenLoad();
  showToast(' التحدي بدأ! كل يوم تذاكروا الاتنين السلسلة بتكبر');
- } catch(e) { showToast(e.message); }
+ } catch(e) { showToast(mzNetErrorText(e, 'مش قادر أدخل التحدي دلوقتي — جرّب تاني.')); }
 }
 
 async function leaveFriendStreak(isInvite) {

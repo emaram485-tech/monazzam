@@ -161,6 +161,7 @@ ul.checks .mk{font-size:1rem;line-height:1.4}
   <aside class="side">
     <div class="side-logo"><span class="dot"></span> مُنَظَّمْ</div>
     <button class="nav-btn active" data-view="overview" onclick="go('overview')"><span class="ic">📊</span> نظرة عامة</button>
+    <button class="nav-btn" data-view="infra" onclick="go('infra')"><span class="ic" style="display:flex;align-items:center;justify-content:center"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18"/><path d="M6 20v-6"/><path d="M11 20V5"/><path d="M16 20v-9"/><path d="M21 20v-3"/></svg></span> السيرفر</button>
     <button class="nav-btn" data-view="users" onclick="go('users')"><span class="ic">👥</span> المستخدمون</button>
     <button class="nav-btn" data-view="community" onclick="go('community')"><span class="ic">🫂</span> المجتمع</button>
     <button class="nav-btn" data-view="feedback" onclick="go('feedback')"><span class="ic">💬</span> الاقتراحات</button>
@@ -201,6 +202,20 @@ ul.checks .mk{font-size:1rem;line-height:1.4}
       <div class="card panel">
         <h2>🏆 أعلى ١٠ في لوحة المتصدرين</h2>
         <div class="table-wrap"><table id="boardTable"><thead><tr><th>#</th><th>الاسم</th><th>نجوم</th><th>جلسات تركيز</th><th>آخر تحديث</th></tr></thead><tbody></tbody></table></div>
+      </div>
+    </section>
+
+    <!-- ── infra ── -->
+    <section id="view-infra" class="hidden">
+      <div class="toolbar">
+        <button class="btn btn-sm" onclick="loadInfra()">تحديث الأرقام</button>
+        <span class="muted" id="infraStamp" style="font-size:.82rem"></span>
+      </div>
+      <div id="infraBody"><div class="note">بنقرا الأرقام من Cloudflare…</div></div>
+      <div class="note" style="margin-top:.85rem">
+        الأرقام دي من Cloudflare Analytics بتاعة الوركر نفسه، وبتتأخر شوية (دقايق) فآخر ساعة ممكن تكون ناقصة.
+        وقت المعالجة هو وقت تشغيل الكود على Cloudflare مش زمن الرد كامل. استدعاءات Workers AI بتتحسب على مستوى الحساب كله،
+        وطلبات المساعد جاية من عدّاد الموقع نفسه في قاعدة البيانات.
       </div>
     </section>
 
@@ -706,9 +721,95 @@ function saveConfig() {
     .catch(function (e) { toast('تعذر الحفظ: ' + e.message); });
 }
 
+/* ── إحصائيات السيرفر (Cloudflare Analytics) ── */
+var API_BASE = 'https://monazzam-api.monazzam976.workers.dev';
+var infraData = null, infraBusy = false, infraError = null;
+
+function fmtMs(v) {
+  if (v == null || isNaN(v)) return '—';
+  var n = Number(v);
+  if (n < 10) return (Math.round(n * 100) / 100) + ' ms';
+  return (n < 100 ? Math.round(n * 10) / 10 : Math.round(n)) + ' ms';
+}
+function fmtPct(v) {
+  if (v == null || isNaN(v)) return '—';
+  var n = Number(v) * 100;
+  return (n < 10 ? n.toFixed(1) : String(Math.round(n))) + '%';
+}
+function ltr(html) { return '<span dir="ltr" style="display:inline-block">' + html + '</span>'; }
+function infraCard(label, value, sub, tone) {
+  return '<div class="kpi ' + (tone || '') + '"><div class="lab">' + esc(label) + '</div><div class="val">' + value +
+    '</div><div class="sub">' + (sub || '') + '</div></div>';
+}
+function infraErrorText(body, status) {
+  var code = body && body.error;
+  if (code === 'stats_not_configured') return 'الإحصائيات لسه مش متظبطة على السيرفر: مفتاح Cloudflare (CF_ANALYTICS_TOKEN) مش متسجل كـSecret.';
+  if (code === 'not_admin') return 'الحساب ده مش مالك، فمفيش أرقام بتتعرض.';
+  if (code === 'invalid_token' || status === 401) return 'الجلسة انتهت. اعمل تحديث للصفحة وادخل تاني.';
+  if (code === 'origin_not_allowed') return 'الصفحة مش مسموح لها تكلم السيرفر.';
+  if (code === 'analytics_unavailable') return 'Cloudflare رفض الاستعلام. جرّب تحديث الأرقام تاني، ولو فضل كده محتاج مراجعة مني.';
+  return 'مش قادر أجيب الأرقام دلوقتي' + (code ? ' (' + code + ')' : '') + '.';
+}
+function previewInfra() {
+  return {
+    ok: true, generatedAt: new Date().toISOString(),
+    ranges: {
+      '7d': { requests: 476, errors: 0, errorRate: 0, cpuP50: 1.18, cpuP99: 9.64, aiCalls: 26, aiNeurons: 1569, assistant: 26 },
+      '30d': { requests: 2640, errors: 0, errorRate: 0, cpuP50: 1.36, cpuP99: 8.93, aiCalls: 236, aiNeurons: 12614, assistant: 236 }
+    },
+    missing: { workers: null, ai: null, assistant: null }
+  };
+}
+function renderInfra() {
+  var host = $('infraBody'), stamp = $('infraStamp');
+  if (infraError) { host.innerHTML = '<div class="note bad">' + esc(infraError) + '</div>'; stamp.textContent = ''; return; }
+  if (!infraData) { host.innerHTML = '<div class="note">' + (infraBusy ? 'بنقرا الأرقام من Cloudflare…' : 'اضغط تحديث الأرقام.') + '</div>'; return; }
+  var ranges = infraData.ranges || {};
+  var blocks = [['7d', 'آخر ٧ أيام'], ['30d', 'آخر ٣٠ يوم']];
+  var html = '';
+  blocks.forEach(function (b) {
+    var r = ranges[b[0]] || {};
+    html += '<div class="section-title">' + b[1] + '</div><div class="kpis">';
+    html += infraCard('الطلبات', r.requests == null ? '—' : num(r.requests), 'كل نداء للوركر', 'green');
+    html += infraCard('الأخطاء', r.errors == null ? '—' : num(r.errors),
+      r.errorRate == null ? 'مفيش بيانات' : (r.errors ? ltr(fmtPct(r.errorRate)) + ' من الطلبات' : 'مفيش أخطاء'), r.errors ? 'amber' : 'green');
+    html += infraCard('وقت المعالجة', r.cpuP50 == null ? '—' : ltr(fmtMs(r.cpuP50)),
+      r.cpuP99 == null ? 'الوسيط p50' : 'الوسيط · أبطأ ١٪ عند ' + ltr(fmtMs(r.cpuP99)), '');
+    html += infraCard('استدعاءات AI', r.aiCalls == null ? '—' : num(r.aiCalls),
+      r.aiNeurons == null ? 'مش متاح' : ltr(num(r.aiNeurons)) + ' نيورون', 'blue');
+    html += infraCard('طلبات المساعد', r.assistant == null ? '—' : num(r.assistant), 'من عدّاد الموقع', '');
+    html += '</div>';
+  });
+  var miss = infraData.missing || {};
+  if (miss.workers) html += '<div class="note warn">أرقام الطلبات مش راجعة من Cloudflare: ' + esc(String(miss.workers)) + '</div>';
+  if (miss.ai) html += '<div class="note warn">أرقام Workers AI مش متاحة على الخطة الحالية.</div>';
+  host.innerHTML = html;
+  stamp.textContent = infraData.generatedAt ? 'آخر تحديث: ' + ago(infraData.generatedAt) : '';
+}
+function loadInfra() {
+  if (PREVIEW) { infraData = previewInfra(); infraError = null; renderInfra(); return; }
+  if (infraBusy) return;
+  infraBusy = true; infraError = null; renderInfra();
+  var user = auth.currentUser;
+  if (!user) { infraBusy = false; infraError = 'سجّل دخول الأول.'; renderInfra(); return; }
+  user.getIdToken()
+    .then(function (t) {
+      return fetch(API_BASE + '/admin/stats', { headers: { Authorization: 'Bearer ' + t } })
+        .then(function (res) { return res.json().catch(function () { return {}; }).then(function (body) { return { status: res.status, ok: res.ok, body: body }; }); });
+    })
+    .then(function (r) {
+      infraBusy = false;
+      if (r.ok && r.body && r.body.ok) { infraData = r.body; infraError = null; }
+      else { infraData = null; infraError = infraErrorText(r.body, r.status); }
+      renderInfra();
+    })
+    .catch(function () { infraBusy = false; infraData = null; infraError = 'مش قادر أوصل للسيرفر دلوقتي.'; renderInfra(); });
+}
+
 /* ── تنقل ── */
 var TITLES = {
   overview: ['نظرة عامة', 'أرقام الموقع من آخر تحديث'],
+  infra: ['السيرفر', 'طلبات وأخطاء وأرقام الذكاء الاصطناعي من Cloudflare'],
   users: ['المستخدمون', 'كل حساب وبياناته'],
   community: ['المجتمع', 'البطاقات والملخصات وغرف المذاكرة'],
   feedback: ['الاقتراحات', 'اللي الطلبة بيبعتوه'],
@@ -717,12 +818,13 @@ var TITLES = {
 };
 function go(view) {
   state.view = view;
-  ['overview', 'users', 'community', 'feedback', 'site', 'security'].forEach(function (v) {
+  ['overview', 'infra', 'users', 'community', 'feedback', 'site', 'security'].forEach(function (v) {
     $('view-' + v).classList.toggle('hidden', v !== view);
   });
   document.querySelectorAll('.nav-btn').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-view') === view); });
   $('viewTitle').textContent = TITLES[view][0];
   $('viewSub').textContent = TITLES[view][1];
+  if (view === 'infra' && !infraData && !infraBusy) loadInfra();
   window.scrollTo(0, 0);
 }
 
